@@ -3,7 +3,10 @@ title: MCP Installation
 description: Install @judexlabs/browser-extension-mcp and the judex skill across Antigravity, Claude Code, Codex, DeepSeek Harness (dsh), and other MCP clients.
 ---
 
-import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import Aside from '../../../../../components/mdx/Aside.astro';
+import Steps from '../../../../../components/mdx/Steps.astro';
+import TabItem from '../../../../../components/mdx/TabItem.astro';
+import Tabs from '../../../../../components/mdx/Tabs.astro';
 
 Prerequisites: **Google Chrome** with the **Judex** extension installed, and **Node.js `>=22.18.0`**.
 
@@ -27,15 +30,23 @@ Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/main/INS
 
 Choose your current harness below and run its native installation path:
 
-<Tabs>
-  <TabItem label="Antigravity">
+<Tabs
+  items={[
+    { value: 'antigravity', label: 'Antigravity' },
+    { value: 'claude-code', label: 'Claude Code' },
+    { value: 'codex', label: 'Codex' },
+    { value: 'dsh', label: 'DeepSeek Harness (dsh)' },
+    { value: 'other', label: 'Other MCP Clients' },
+  ]}
+>
+  <TabItem value="antigravity">
     Install the official Judex plugin directly with the `agy` CLI:
 
     ```bash
     agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex
     ```
   </TabItem>
-  <TabItem label="Claude Code">
+  <TabItem value="claude-code">
     Run both slash commands inside Claude Code:
 
     ```text
@@ -43,7 +54,7 @@ Choose your current harness below and run its native installation path:
     /plugin install judex@judex
     ```
   </TabItem>
-  <TabItem label="Codex">
+  <TabItem value="codex">
     Add the marketplace and install the plugin via the `codex` CLI:
 
     ```bash
@@ -51,7 +62,7 @@ Choose your current harness below and run its native installation path:
     codex plugin add judex@judex
     ```
   </TabItem>
-  <TabItem label="DeepSeek Harness (dsh)">
+  <TabItem value="dsh">
     Install `@judexlabs/browser-extension-mcp` for the `web` profile (or `desktop` profile):
 
     ```bash
@@ -60,7 +71,7 @@ Choose your current harness below and run its native installation path:
     # dsh plugin --profile desktop add @judexlabs/browser-extension-mcp
     ```
   </TabItem>
-  <TabItem label="Other MCP Clients">
+  <TabItem value="other">
     For Cursor, Windsurf, OpenCode, Gemini CLI, and other MCP-compatible harnesses:
 
     1. Install the canonical `judex` skill:

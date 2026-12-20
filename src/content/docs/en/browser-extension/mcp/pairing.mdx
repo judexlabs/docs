@@ -3,7 +3,8 @@ title: Bridge Pairing
 description: "Enable the Judex loopback MCP Bridge in Options #mcp, secure ~/.judex/mcp-bridge.json, manage origin allowlists, and protect pairing tokens."
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import Aside from '../../../../../components/mdx/Aside.astro';
+import Steps from '../../../../../components/mdx/Steps.astro';
 
 `@judexlabs/browser-extension-mcp` reads pairing credentials directly from `~/.judex/mcp-bridge.json` at runtime, so no secrets belong inside plugin manifests, MCP client configurations, or git repositories.
 

@@ -1,0 +1,83 @@
+---
+interface Props {
+  text: string;
+  variant?: 'note' | 'tip' | 'caution' | 'danger' | 'default';
+}
+
+const { text, variant = 'default' } = Astro.props;
+---
+
+<span class="judex-badge" data-badge-variant={variant}>{text}</span>
+
+<style>
+  .judex-badge {
+    --badge-border: var(--color-hairline-strong);
+    --badge-bg: var(--color-surface-elevated);
+    --badge-ink: var(--color-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.375rem;
+    border: 1px solid var(--badge-border);
+    border-radius: 9999px;
+    background-color: var(--badge-bg);
+    padding: 0.0625rem 0.5625rem;
+    color: var(--badge-ink);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.015em;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .judex-badge[data-badge-variant='note'] {
+    --badge-border: var(--color-hairline-strong);
+    --badge-bg: var(--color-surface-elevated);
+    --badge-ink: var(--color-ink);
+  }
+
+  .judex-badge[data-badge-variant='tip'] {
+    --badge-border: rgba(21, 128, 61, 0.32);
+    --badge-bg: rgba(21, 128, 61, 0.08);
+    --badge-ink: #166534;
+  }
+
+  .judex-badge[data-badge-variant='caution'] {
+    --badge-border: rgba(180, 83, 9, 0.34);
+    --badge-bg: rgba(180, 83, 9, 0.09);
+    --badge-ink: #92400e;
+  }
+
+  .judex-badge[data-badge-variant='danger'] {
+    --badge-border: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    --badge-bg: var(--color-accent-soft);
+    --badge-ink: var(--color-accent-ink);
+  }
+
+  :global(:root[data-theme='dark']) .judex-badge[data-badge-variant='tip'] {
+    --badge-border: rgba(74, 222, 128, 0.32);
+    --badge-bg: rgba(74, 222, 128, 0.1);
+    --badge-ink: #86efac;
+  }
+
+  :global(:root[data-theme='dark']) .judex-badge[data-badge-variant='caution'] {
+    --badge-border: rgba(251, 191, 36, 0.32);
+    --badge-bg: rgba(251, 191, 36, 0.1);
+    --badge-ink: #fcd34d;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .judex-badge[data-badge-variant='tip'] {
+      --badge-border: rgba(74, 222, 128, 0.32);
+      --badge-bg: rgba(74, 222, 128, 0.1);
+      --badge-ink: #86efac;
+    }
+
+    :global(:root:not([data-theme='light'])) .judex-badge[data-badge-variant='caution'] {
+      --badge-border: rgba(251, 191, 36, 0.32);
+      --badge-bg: rgba(251, 191, 36, 0.1);
+      --badge-ink: #fcd34d;
+    }
+  }
+</style>

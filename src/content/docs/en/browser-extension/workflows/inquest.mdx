@@ -3,7 +3,8 @@ title: Inquest
 description: Run deterministic full-page audits on live DOMs, interpret Veto and Warn verdicts, jump to affected nodes, and verify UI fixes cleanly.
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import Aside from '../../../../../components/mdx/Aside.astro';
+import Steps from '../../../../../components/mdx/Steps.astro';
 
 **Inquest** is Judex's deterministic page audit. It evaluates the live rendered DOM across 14 rules in three groups (`hard-defects`, `visual-order`, and `interaction-craft`), assigns `Veto` or `Warn` severities, and optionally draws on-page highlights over every affected node.
 

@@ -3,7 +3,7 @@ title: MCP Tools Reference
 description: Complete schema reference for all 10 judex_* MCP tools exposed by @judexlabs/browser-extension-mcp, including parameters, defaults, returns, and page impact.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import Aside from '../../../../../components/mdx/Aside.astro';
 
 `@judexlabs/browser-extension-mcp` registers **10** `judex_*` tools over stdio MCP. Every tool returns human-readable Markdown, structured JSON, or both (controlled by `format` where supported). On errors, tools return `isError: true` with `[McpErrorCode] <message>` and actionable remediation guidance.
 

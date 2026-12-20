@@ -3,7 +3,7 @@ title: Troubleshooting & Protocol
 description: Complete remediation table for all 14 McpErrorCode values plus an overview of @judexlabs/browser-extension-protocol public exports.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import Aside from '../../../../../components/mdx/Aside.astro';
 
 When any `judex_*` MCP tool fails, the server returns `isError: true` with a structured `[McpErrorCode]` prefix and inline guidance. Use the table below to diagnose connection, pairing, origin, tab, and execution errors.
 

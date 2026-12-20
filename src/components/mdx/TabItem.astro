@@ -1,0 +1,36 @@
+---
+interface Props {
+  value: string;
+}
+
+const { value } = Astro.props;
+---
+
+<hamur-tabs-panel data-panel-value={value} class="judex-tabs-panel">
+  <slot />
+</hamur-tabs-panel>
+
+<style>
+  :global(.judex-tabs-panel) {
+    display: block;
+    min-width: 0;
+  }
+
+  :global(.judex-tabs-panel[hidden]) {
+    display: none;
+  }
+
+  :global(.judex-tabs-panel:focus-visible) {
+    border-radius: 0.375rem;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  :global(.judex-tabs-panel > :first-child) {
+    margin-top: 0;
+  }
+
+  :global(.judex-tabs-panel > :last-child) {
+    margin-bottom: 0;
+  }
+</style>
