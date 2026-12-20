@@ -80,7 +80,40 @@ export default defineConfig({
       components: {
         Footer: './src/components/Footer.astro',
       },
-      sidebar: [],
+      sidebar: [
+        {
+          label: 'Getting Started',
+          items: [
+            { label: 'Overview', slug: 'browser-extension' },
+            { label: 'Installation', slug: 'browser-extension/installation' },
+            { label: 'Quick Start', slug: 'browser-extension/quick-start' },
+          ],
+        },
+        {
+          label: 'Core Workflows',
+          items: [
+            { label: 'Inquest', slug: 'browser-extension/workflows/inquest' },
+            { label: 'Element Probe', slug: 'browser-extension/workflows/element-probe' },
+            { label: 'Theme Sandbox', slug: 'browser-extension/workflows/theme-sandbox' },
+            { label: 'AI Critique', slug: 'browser-extension/workflows/ai-critique' },
+          ],
+        },
+        {
+          label: 'Rule Reference',
+          items: [
+            { label: 'Overview', slug: 'browser-extension/rules' },
+            { label: 'Hard Defects', slug: 'browser-extension/rules/hard-defects' },
+            { label: 'Visual Order', slug: 'browser-extension/rules/visual-order' },
+            { label: 'Interaction Craft', slug: 'browser-extension/rules/interaction-craft' },
+          ],
+        },
+        {
+          label: 'Security & Permissions',
+          items: [
+            { label: 'Security & Permissions', slug: 'browser-extension/security-and-permissions' },
+          ],
+        },
+      ],
       plugins: [
         starlightLlmsTxt({
           projectName: 'Judex Labs Docs',

@@ -1,0 +1,53 @@
+---
+title: Installation
+description: Store review status, browser compatibility, supported MV3 platforms, and runtime language switching for Judex 0.1.0.
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+
+<Badge text="0.1.0 · Store Review Pending" variant="caution" />
+
+Judex `0.1.0` is packaged for **Manifest V3** across Google Chrome, Microsoft Edge, and Firefox and is currently **Store Review Pending** on all three extension marketplaces.
+
+Official store install links will be published on this page once store reviews complete.
+
+## Target Extension Stores
+
+| Browser | Marketplace | Status | Notes |
+| --- | --- | --- | --- |
+| Google Chrome | Chrome Web Store | `0.1.0` · Store Review Pending | Primary verification target for extension and optional MCP Bridge |
+| Microsoft Edge | Microsoft Edge Add-ons | `0.1.0` · Store Review Pending | Chromium MV3 package; MCP Bridge manual verification pending |
+| Firefox | Firefox Add-ons (AMO) | `0.1.0` · Store Review Pending | Gecko ID: `browser-extension@judexlabs.com`; uses `sidebar_action`; MCP Bridge manual verification pending |
+
+<Aside type="tip" title="No dead links or unlisted downloads">
+  Store buttons are intentionally omitted until each marketplace listing is live and approved. Check back here or visit [judexlabs.com](https://judexlabs.com) for release updates.
+</Aside>
+
+## Browser Compatibility
+
+### Side Panel vs. Sidebar
+
+- **Chrome and Edge** host the Judex workspace in the browser's persistent Side Panel via the `sidePanel` permission.
+- **Firefox** hosts the same workspace in the native sidebar via `sidebar_action` and omits `sidePanel`. Because Firefox does not let page-level content scripts open `sidebar_action` without an extension-level user gesture, open the sidebar from the Judex Popup button or Firefox's sidebar toggle.
+
+### Restricted Pages
+
+Browsers block extension script injection on internal surfaces such as `chrome://`, `edge://`, `about:`, and extension store domains. Judex skips those tabs automatically and runs on standard `http://` and `https://` pages — including `http://localhost`, `http://127.0.0.1`, and `http://[::1]`.
+
+### Optional Local Agent Bridge
+
+The optional local loopback MCP Bridge (`127.0.0.1`) is currently verified on **Google Chrome**. Manual verification on Microsoft Edge and Firefox is pending. See the open-source [browser-extension-mcp repository](https://github.com/judexlabs/browser-extension-mcp) for the companion protocol and MCP server.
+
+## Language & Appearance Settings
+
+Judex ships with runtime localization for **English** and **Simplified Chinese (`zh_CN`)**:
+
+1. Open the Judex **Options** page (from the popup settings button or your browser's extension management menu).
+2. Choose **English** or **Simplified Chinese** under Language.
+3. Choose your preferred appearance theme and floating toolbar visibility rules.
+
+All settings persist locally using browser `storage` and never sync to Judex Labs servers.
+
+## Verify Your Install
+
+After installing from your browser's store once approved, open any `localhost` or `https://` webpage and follow the [Quick Start](/browser-extension/quick-start) loop.
