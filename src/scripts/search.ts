@@ -2,7 +2,7 @@ import '@hamur/ui-web/dialog';
 
 interface DialogRootElement extends HTMLElement {
   open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details?: { isCanceled?: boolean }) => void;
 }
 
 interface PagefindResultData {
@@ -375,7 +375,15 @@ function initSearch() {
     }
   });
 
-  dialog.onOpenChange = (isOpen) => {
+  dialog.onOpenChange = (isOpen, details) => {
+    if (details?.isCanceled) {
+      return;
+    }
+
+    if (dialog.open !== isOpen) {
+      dialog.open = isOpen;
+    }
+
     if (!isOpen) {
       if (debounceTimer !== null) {
         window.clearTimeout(debounceTimer);

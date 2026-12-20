@@ -4,7 +4,7 @@ import '@hamur/ui-web/drawer';
 interface DrawerRootElement extends HTMLElement {
   open?: boolean;
   swipeDirection?: 'up' | 'right' | 'down' | 'left';
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details?: { isCanceled?: boolean }) => void;
 }
 
 function initMobileNav() {
@@ -24,7 +24,15 @@ function initMobileNav() {
     }
   };
 
-  drawer.onOpenChange = (isOpen) => {
+  drawer.onOpenChange = (isOpen, details) => {
+    if (details?.isCanceled) {
+      return;
+    }
+
+    if (drawer.open !== isOpen) {
+      drawer.open = isOpen;
+    }
+
     setExpanded(isOpen);
   };
 
