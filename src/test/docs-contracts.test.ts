@@ -176,7 +176,10 @@ const FORBIDDEN_PATTERNS = [
   'litingyes/judex',
   'release/INSTALL.md',
   '/Users/',
+  '/home/',
   'file:../',
+  'apps/extension',
+  'packages/core',
   '@judexlabs/core',
   'normalizeThemePatch',
   'wcag-guard',
@@ -331,7 +334,10 @@ describe('built site artifacts', () => {
 
   it('links index.html to valid extension routes, /llms.txt, and extension privacy policy', () => {
     const html = readDistFile('index.html');
+    const titleMatches = [...html.matchAll(/<title[^>]*>([^<]*)<\/title>/gi)];
 
+    expect(titleMatches.map((match) => match[1])).toEqual(['Judex Labs Docs']);
+    expect(html).not.toContain('Judex Labs Docs | Judex Labs Docs');
     expect(html).toContain('href="/browser-extension"');
     expect(html).toContain('href="/browser-extension/quick-start"');
     expect(html).toContain('href="/browser-extension/rules"');
@@ -414,12 +420,16 @@ const PAGEFIND_ACTION_LITERALS = [
 ] as const;
 
 describe('public-repo hygiene', () => {
-  it('contains zero forbidden patterns across src/, public/, docs root files, and dist/', () => {
+  it('contains zero forbidden patterns across src/, public/, root configs/docs, and dist/', () => {
     const filesToScan = [
       ...walkFiles(path.join(repoRoot, 'src'), selfTestFile),
       ...walkFiles(path.join(repoRoot, 'public')),
       path.join(repoRoot, 'README.md'),
       path.join(repoRoot, 'AGENTS.md'),
+      path.join(repoRoot, 'astro.config.mjs'),
+      path.join(repoRoot, 'wrangler.jsonc'),
+      path.join(repoRoot, 'package.json'),
+      path.join(repoRoot, 'vite.config.ts'),
       ...walkFiles(distDir),
     ].filter((file) => TEXT_EXTENSIONS.has(path.extname(file)));
 

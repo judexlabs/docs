@@ -239,6 +239,9 @@ describe('MCP & Agent Plugins content contracts', () => {
       'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex --skill judex',
     );
 
+    expect(html).toContain('--full-depth');
+    expect(html).toContain('mcpServers');
+    expect(html).toContain('packages/mcp/dist/cli.js');
     expect(html).toContain('@judexlabs/browser-extension-mcp');
   });
 
@@ -269,8 +272,13 @@ describe('MCP & Agent Plugins content contracts', () => {
   it('documents silent re-verify, probe handoff, and theme sandbox workflows on mcp/workflows', () => {
     const html = readRouteHtml('browser-extension/mcp/workflows');
 
-    expect(html).toContain('showOverlay');
-    expect(html).toContain('false');
+    const plainText = html
+      .replace(/<[^>]+>/g, '')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#x22;', '"')
+      .replaceAll('&#34;', '"');
+
+    expect(plainText).toMatch(/"?showOverlay"?\s*:\s*false/);
     expect(html).toContain('judex_probe_element');
     expect(html).toContain('selector');
     expect(html).toContain('wcagAdjusted');
@@ -338,6 +346,15 @@ describe('HTML link, anchor, and SVG integrity across all 20 built files', () =>
 
       if (/<svg\b[^>]*>\s*<\/svg>/i.test(html)) {
         issues.push(`${rel}: contains empty <svg></svg>`);
+      }
+
+      for (const match of html.matchAll(/href="(#[^"]*)"/g)) {
+        const rawHref = match[1];
+        const hash = rawHref.slice(1);
+
+        if (hash.length > 0 && !getIds(file).has(hash)) {
+          issues.push(`${rel}: broken same-page anchor "${rawHref}"`);
+        }
       }
 
       for (const match of html.matchAll(/href="(\/browser-extension[^"]*)"/g)) {
