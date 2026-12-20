@@ -224,6 +224,9 @@ header.header {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
   font-family: var(--sl-font-mono);
   font-size: var(--sl-text-xs);
 }

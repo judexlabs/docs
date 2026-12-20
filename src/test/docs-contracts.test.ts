@@ -95,4 +95,11 @@ describe('built site artifacts', () => {
     expect(html).toContain('href="/llms.txt"');
     expect(html).toContain('href="https://judexlabs.com/privacy/browser-extension"');
   });
+
+  it('emits valid non-nested, non-empty paragraphs in dist/index.html', () => {
+    const html = readDistFile('index.html');
+
+    expect(html).not.toMatch(/<p>\s*<p\b/i);
+    expect(html).not.toMatch(/<p>\s*<\/p>/i);
+  });
 });
