@@ -1,0 +1,60 @@
+---
+title: Troubleshooting & Protocol
+description: Complete remediation table for all 14 McpErrorCode values plus an overview of @judexlabs/browser-extension-protocol public exports.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+When any `judex_*` MCP tool fails, the server returns `isError: true` with a structured `[McpErrorCode]` prefix and inline guidance. Use the table below to diagnose connection, pairing, origin, tab, and execution errors.
+
+<Aside type="note" title="Browser verification status">
+  The Judex extension targets Chrome, Edge, and Firefox (MV3). The MCP Bridge and these remediation steps are currently verified on **Google Chrome**; manual Edge and Firefox verification is pending.
+</Aside>
+
+## Error Code Remediation (14 `McpErrorCode` Values)
+
+| Error Code | Cause | Remediation |
+| --- | --- | --- |
+| `EXTENSION_NOT_CONNECTED` | Google Chrome or the Judex MCP Bridge is offline | Open Google Chrome with Judex loaded, open Options `#mcp`, enable MCP Bridge, and wait for Connected status. |
+| `AUTH_FAILED` | Missing or mismatched bridge token | Re-save `~/.judex/mcp-bridge.json` (`chmod 600`) from Options `#mcp` and restart the MCP client. |
+| `PROTOCOL_MISMATCH` | `@judexlabs/browser-extension-mcp` and extension protocol versions differ | Update or rebuild both `@judexlabs/browser-extension-mcp` and the Judex extension to matching versions. |
+| `ORIGIN_NOT_ALLOWED` | Target tab origin is not allowlisted | Use `localhost`, `127.0.0.1`, or `[::1]`, or enable **Allow Agent on this site** in the Judex Popup/Side Panel (or add the exact origin in Options `#mcp`). |
+| `RESTRICTED_PAGE` | Tab uses a browser-internal or restricted URL (`chrome://`, `edge://`, `about:`, or extension stores) | Switch to a standard `http://` or `https://` page. |
+| `NO_AUTHORIZED_TAB` | No open tab is authorized for inspection | Open a `localhost` tab or allowlist the target origin in Judex Popup, Side Panel, or Options `#mcp`. |
+| `AMBIGUOUS_TARGET_TAB` | Multiple authorized tabs exist and the active tab is not authorized | Pick a `tabId` from the returned candidate list (or `judex_list_tabs`) and pass it explicitly. |
+| `TAB_NOT_FOUND` | Supplied `tabId` was closed or does not exist | Call `judex_list_tabs` to obtain a valid `tabId`. |
+| `TAB_NOT_ACTIVE` | `judex_capture_viewport` targeted a background tab | Ask the user to focus that tab in Chrome (Judex never steals focus) and retry. |
+| `ELEMENT_NOT_FOUND` | Explicit `selector` matched no visible non-overlay element | Call `judex_get_dossier` or `judex_run_inquest` to verify live selectors, or confirm the page's route/modal state. |
+| `NO_PINNED_PROBE` | No element is pinned, or HMR detached the pinned node | Pass an explicit `selector` to `judex_probe_element`, or ask the user to re-pin the element in Probe. |
+| `INJECTION_FAILED` | Content script could not attach to the tab | Reload the target tab in Google Chrome and retry. |
+| `EXECUTION_FAILED` | Unexpected runtime or argument validation error | Check tool parameters and current page state, then retry. |
+| `TIMEOUT` | Extension did not respond within the RPC timeout window (`15s` fast / `30s` heavy) | Confirm Google Chrome is responsive and the tab is not paused at a DevTools debugger breakpoint. |
+
+## Quick Checks Before Filing an Issue
+
+1. Confirm **Node.js `>=22.18.0`** is active in the shell environment that spawns your MCP client.
+2. Confirm `~/.judex/mcp-bridge.json` exists with `chmod 600` permissions (without printing the token).
+3. Confirm the target tab is a normal `http://` or `https://` URL — not `chrome://`, `edge://`, `about:`, or a browser web store page.
+4. Call `judex_list_tabs` after restarting your agent harness.
+5. Open public MCP bridge issues at [github.com/judexlabs/browser-extension-mcp/issues](https://github.com/judexlabs/browser-extension-mcp/issues).
+
+---
+
+## `@judexlabs/browser-extension-protocol` Public Exports
+
+[`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/main/packages/protocol) is the zero-dependency, MIT-licensed TypeScript contract package shared between the Judex extension and `@judexlabs/browser-extension-mcp`.
+
+| Category | Exports |
+| --- | --- |
+| Schema & state types | `Verdict`, `ElementProbe`, `ElementDistance`, `PageDossier`, `ThemePatch`, `AiCritiqueResult`, `PageJudgeState` |
+| Rule catalog | `KNOWN_RULE_IDS`, `RULE_CATALOG`, `getRuleCatalogEntry`, `ALL_RULE_GROUPS` |
+| MCP bridge protocol | `MCP_BRIDGE_PROTOCOL_VERSION`, `DEFAULT_MCP_BRIDGE_PORT`, `McpWireFrame`, `McpRpcMethod`, `McpErrorCode` |
+| Pure agent formatters | `serializeThemePatchCss`, `formatDossierForAgent`, `formatAiCritiqueForAgent`, `formatProbeForAgent` |
+
+### Wire Protocol Constants
+
+- `MCP_BRIDGE_PROTOCOL_VERSION`: `1`
+- `DEFAULT_MCP_BRIDGE_PORT`: `17395`
+- WebSocket close codes: `4001` (`AUTH_FAILED`) and `4003` (`PROTOCOL_MISMATCH`)
+- Authenticated RPC methods (`McpRpcMethod`): `list_tabs`, `get_page_state`, `run_inquest`, `get_dossier`, `probe_element`, `capture_viewport`, `focus_target`, `clear_overlay`, `preview_theme`, `restore_theme`
+- Wire frame types (`McpWireFrame`): `auth`, `auth_ok`, `auth_error`, `ping`, `pong`, `request`, `response`

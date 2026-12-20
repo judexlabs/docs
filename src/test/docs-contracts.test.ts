@@ -321,17 +321,12 @@ describe('built site artifacts', () => {
     }
   });
 
-  it('emits all 12 browser-extension HTML routes without /mcp/ routes yet', () => {
+  it('emits all 12 core browser-extension HTML routes', () => {
     for (const route of EXTENSION_ROUTES) {
       const htmlPath = path.join(distDir, route, 'index.html');
 
       expect(fs.existsSync(htmlPath), `expected dist/${route}/index.html`).toBe(true);
     }
-
-    expect(
-      fs.existsSync(path.join(distDir, 'browser-extension', 'mcp')),
-      'did not expect /mcp/ routes before Task 3',
-    ).toBe(false);
   });
 
   it('links index.html to valid extension routes, /llms.txt, and extension privacy policy', () => {
@@ -412,6 +407,12 @@ describe('browser-extension content contracts', () => {
 
 const AGENTS_POLICY_LITERALS = new Set(['href="#"', 'javascript:void(0)', 'file:../']);
 
+const PAGEFIND_ACTION_LITERALS = [
+  'action:"javascript:void(0);"',
+  '"action","javascript:void(0);"',
+  'action`,`javascript:void(0);`',
+] as const;
+
 describe('public-repo hygiene', () => {
   it('contains zero forbidden patterns across src/, public/, docs root files, and dist/', () => {
     const filesToScan = [
@@ -433,16 +434,19 @@ describe('public-repo hygiene', () => {
         (rel.startsWith('dist/pagefind/') || rel.startsWith('dist/_astro/')) &&
         (content.includes('pagefind-ui') || content.includes('pagefind-modular-input-wrapper'));
 
+      const pagefindStripped = isPagefindVendorBundle
+        ? PAGEFIND_ACTION_LITERALS.reduce((text, literal) => text.replaceAll(literal, ''), content)
+        : content;
+
       for (const pattern of FORBIDDEN_PATTERNS) {
         if (rel === 'AGENTS.md' && AGENTS_POLICY_LITERALS.has(pattern)) {
           continue;
         }
 
-        if (isPagefindVendorBundle && pattern === 'javascript:void(0)') {
-          continue;
-        }
+        const haystack =
+          isPagefindVendorBundle && pattern === 'javascript:void(0)' ? pagefindStripped : content;
 
-        if (content.includes(pattern)) {
+        if (haystack.includes(pattern)) {
           violations.push(`${rel}: contains forbidden pattern "${pattern}"`);
         }
       }

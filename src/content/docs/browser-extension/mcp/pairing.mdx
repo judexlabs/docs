@@ -1,0 +1,88 @@
+---
+title: Bridge Pairing
+description: "Enable the Judex loopback MCP Bridge in Options #mcp, secure ~/.judex/mcp-bridge.json, manage origin allowlists, and protect pairing tokens."
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+`@judexlabs/browser-extension-mcp` reads pairing credentials directly from `~/.judex/mcp-bridge.json` at runtime, so no secrets belong inside plugin manifests, MCP client configurations, or git repositories.
+
+<Aside type="note" title="Browser verification status">
+  The Judex extension targets **Google Chrome**, **Microsoft Edge**, and **Firefox** (MV3). Loopback MCP Bridge pairing is currently verified on **Google Chrome**; manual verification on Edge and Firefox is pending.
+</Aside>
+
+## First-Time Pairing Checklist
+
+<Steps>
+
+1. **Enable the MCP Bridge in Options `#mcp`**
+
+   Install and enable the **Judex** extension in **Google Chrome**, open the extension **Options** page (`#mcp` section), and enable the **MCP Bridge**.
+
+   The bridge defaults to loopback port `17395` (`ws://127.0.0.1:<port>`).
+
+2. **Save the pairing file to `~/.judex/mcp-bridge.json`**
+
+   Copy the generated JSON configuration containing your loopback port and pairing token from Options `#mcp` into `~/.judex/mcp-bridge.json`:
+
+   ```json
+   {
+     "port": 17395,
+     "token": "<generated-in-options-mcp>"
+   }
+   ```
+
+   Never paste an actual pairing token into project files, issue comments, or agent chat logs.
+
+3. **Restrict file permissions**
+
+   Lock down the pairing file so only your OS user can read or write it:
+
+   ```bash
+   chmod 600 ~/.judex/mcp-bridge.json
+   ```
+
+4. **Confirm origin authorization**
+
+   Local development origins are authorized automatically. For non-local URLs, grant explicit per-origin access in the extension before calling inspection tools (see [Origin Allowlist](#origin-allowlist) below).
+
+5. **Verify connectivity**
+
+   Reload or restart your coding agent harness so it picks up the MCP server, then call `judex_list_tabs`. Confirm it returns your authorized open **Google Chrome** tabs without `EXTENSION_NOT_CONNECTED` or `AUTH_FAILED`.
+
+</Steps>
+
+## Origin Allowlist
+
+Judex separates loopback development origins from external websites so agents only inspect tabs you approve:
+
+| Origin Scope | Authorization Behavior |
+| --- | --- |
+| `localhost` | **Auto-allowed** on any port (`http://` or `https://`). |
+| `127.0.0.1` | **Auto-allowed** on any port (`http://` or `https://`). |
+| `[::1]` | **Auto-allowed** on any port (`http://` or `https://`). |
+| Staging, preview, or production hostnames | **Explicit opt-in required.** Enable **Allow Agent on this site** in the Judex Popup or Side Panel, or add the exact origin in Options `#mcp`. |
+| Browser-internal pages (`chrome://`, `edge://`, `about:`, extension stores) | **Always blocked.** Tools return `RESTRICTED_PAGE` when targeting restricted schemes. |
+
+## Safety Rules
+
+<Aside type="caution" title="Protect credentials and harness configs">
+  - **Never read, print, log, echo, commit, or expose the pairing token** stored in `~/.judex/mcp-bridge.json`.
+  - **Never embed `JUDEX_MCP_TOKEN` or raw tokens** inside `.mcp.json`, `mcp_config.json`, plugin manifests, shell history, or repository files.
+  - **Do NOT directly edit `~/.gemini/config/config.json`** or other protected harness-managed configuration files when native plugin/CLI installers exist.
+  - **Loopback binding only:** The MCP hub listens strictly on `127.0.0.1`, never on `0.0.0.0` or external network interfaces.
+</Aside>
+
+## Rotating the Token
+
+If you believe a pairing token was exposed or you switched browser profiles:
+
+1. Regenerate the token in **Judex Options → `#mcp`**.
+2. Replace `~/.judex/mcp-bridge.json` with the updated `{ "port": ..., "token": "..." }` JSON and re-run `chmod 600 ~/.judex/mcp-bridge.json`.
+3. Restart your coding agent harness so running MCP processes reload the new token instead of latching `AUTH_FAILED`.
+
+## Next Steps
+
+- Explore all 10 tools in [Tools Reference](/browser-extension/mcp/tools).
+- Follow recommended agent workflows in [Workflows](/browser-extension/mcp/workflows).
+- Resolve pairing or origin errors in [Troubleshooting & Protocol](/browser-extension/mcp/troubleshooting).

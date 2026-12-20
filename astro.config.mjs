@@ -108,6 +108,17 @@ export default defineConfig({
           ],
         },
         {
+          label: 'MCP & Agent Plugins',
+          items: [
+            { label: 'Overview', slug: 'browser-extension/mcp' },
+            { label: 'Installation', slug: 'browser-extension/mcp/installation' },
+            { label: 'Bridge Pairing', slug: 'browser-extension/mcp/pairing' },
+            { label: 'Tools Reference', slug: 'browser-extension/mcp/tools' },
+            { label: 'Workflows', slug: 'browser-extension/mcp/workflows' },
+            { label: 'Troubleshooting', slug: 'browser-extension/mcp/troubleshooting' },
+          ],
+        },
+        {
           label: 'Security & Permissions',
           items: [
             { label: 'Security & Permissions', slug: 'browser-extension/security-and-permissions' },

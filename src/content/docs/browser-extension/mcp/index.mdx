@@ -1,0 +1,95 @@
+---
+title: MCP & Agent Plugins
+description: Connect local coding agents to live Google Chrome tabs over a loopback WebSocket MCP bridge using @judexlabs/browser-extension-mcp.
+---
+
+import { Aside, Badge, Card, CardGrid } from '@astrojs/starlight/components';
+
+<Badge text="Open Source · MIT" variant="tip" />
+
+The **Judex MCP Bridge** connects local coding agents to your live **Google Chrome** tabs via [`@judexlabs/browser-extension-mcp`](https://github.com/judexlabs/browser-extension-mcp) and the canonical `judex` agent skill. Your agent inspects the exact rendered DOM you already have open — preserving sign-in sessions, open modals, runtime fonts, and multi-step UI state.
+
+All transport stays strictly on loopback (`127.0.0.1`). Judex never opens a public port, never embeds secrets in plugin manifests, and never drives the page as a headless browser.
+
+<Aside type="note" title="Browser verification status">
+  The Judex extension targets **Google Chrome**, **Microsoft Edge**, and **Firefox** (MV3). The MCP Bridge is currently verified on **Google Chrome**; manual cross-browser verification on Edge and Firefox is pending. Browser-internal pages such as `chrome://`, `edge://`, `about:`, and extension stores cannot be inspected.
+</Aside>
+
+## Loopback Architecture
+
+Each agent session runs `@judexlabs/browser-extension-mcp` as a local `stdio` MCP server. Multiple agent windows elect one loopback WebSocket hub on `127.0.0.1` (default port `17395`) while sibling processes connect as authenticated relays.
+
+```text
++-----------------------------------+        stdio (JSON-RPC)        +-------------------------------------+
+|  Coding Agent Harness             | <----------------------------> |  @judexlabs/browser-extension-mcp   |
+|  Antigravity / Claude Code /      |                                |  Local MCP Server (hub or relay)    |
+|  Codex / dsh / Other MCP Clients  |                                |  Reads ~/.judex/mcp-bridge.json     |
++-----------------------------------+                                +------------------+------------------+
+                                                                                        |
+                                                                ws://127.0.0.1:<port>   |
+                                                                token-authenticated     | (/client & /extension)
+                                                                                        v
+                                                                     +------------------+------------------+
+                                                                     |  Google Chrome + Judex Extension    |
+                                                                     |  (Options #mcp bridge enabled)      |
+                                                                     +------------------+------------------+
+                                                                                        |
+                                                                allowlisted origins     | (auto: localhost,
+                                                                on demand               |  127.0.0.1, [::1])
+                                                                                        v
+                                                                     +------------------+------------------+
+                                                                     |  Live Rendered Tab DOM              |
+                                                                     |  No headless clone; no focus steal  |
+                                                                     +-------------------------------------+
+```
+
+- **Localhost only:** The hub binds explicitly to `127.0.0.1` (never `0.0.0.0`) and rejects unauthorized WebSocket upgrade origins.
+- **Zero-secret plugin model:** Pairing credentials live in `~/.judex/mcp-bridge.json` (recommended `chmod 600 ~/.judex/mcp-bridge.json`), never inside `.mcp.json`, marketplace manifests, or harness config files.
+- **Multi-process failover:** When multiple coding agent sessions run simultaneously, the first server binds as the loopback hub and additional instances connect as authenticated relays over `/client`, promoting cleanly if the hub exits.
+- **Protocol versioning:** Both the MCP server and the Chrome extension share [`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/main/packages/protocol) (`MCP_BRIDGE_PROTOCOL_VERSION = 1`).
+
+## How Judex Compares to Playwright & Chrome DevTools MCP
+
+Judex complements — rather than replaces — browser automation and DevTools debugging servers:
+
+| Capability | Judex MCP Bridge | Playwright MCP | Chrome DevTools MCP |
+| --- | --- | --- | --- |
+| Primary role | Deterministic UI judge, design dossier, Probe handoff, and WCAG-guarded theme sandbox | End-to-end navigation, clicking, typing, and scripted flow automation | Low-level DevTools console, network, performance, and DOM debugging |
+| Target session | Live authenticated **Google Chrome** tabs you already have open | Typically fresh or managed browser contexts | Attached browser tab via CDP |
+| Mutates user navigation? | **No** — never clicks, types, navigates, or resizes the viewport | Yes — drives interactions and routes | Possible via evaluation or navigation commands |
+| Steals tab focus? | **No** — `judex_capture_viewport` fails with `TAB_NOT_ACTIVE` if unfocused | Varies by context | Varies by attach mode |
+| Built-in UI audit verdict | Yes — 14 deterministic rules across 3 groups | No | No |
+| Live pinned Probe handoff | Yes — reads element box model, CSSOM rules, and peer distances | No | Manual selector inspection |
+| Reversible theme sandbox | Yes — 5 presets, WCAG contrast safeguards, and `:root` CSS output | No | Manual CSS editing |
+
+Pair Judex with Playwright MCP when an agent needs to **drive** flows and with Judex when an agent needs to **judge** layout, overflow, occlusion, contrast, spacing, and visual polish on the resulting live state.
+
+## Documentation Map
+
+<CardGrid>
+  <Card title="Installation" icon="rocket">
+    Install `@judexlabs/browser-extension-mcp` and the `judex` skill across Antigravity, Claude Code, Codex, DeepSeek Harness (`dsh`), or other MCP clients — including the pre-release local checkout fallback.
+
+    [Open Installation →](/browser-extension/mcp/installation)
+  </Card>
+  <Card title="Bridge Pairing" icon="setting">
+    Enable Options `#mcp`, save `~/.judex/mcp-bridge.json` with `chmod 600`, manage origin allowlists, and follow credential safety rules.
+
+    [Open Bridge Pairing →](/browser-extension/mcp/pairing)
+  </Card>
+  <Card title="Tools Reference" icon="open-book">
+    Complete schema reference for all 10 `judex_*` MCP tools, parameters, defaults, return shapes, and page impact.
+
+    [Open Tools Reference →](/browser-extension/mcp/tools)
+  </Card>
+  <Card title="Workflows" icon="puzzle">
+    Standard agent loops for silent re-verification (`showOverlay: false`), live Probe handoff, and reversible Theme Sandbox previews.
+
+    [Open Workflows →](/browser-extension/mcp/workflows)
+  </Card>
+  <Card title="Troubleshooting & Protocol" icon="warning">
+    Remediation table for all 14 `McpErrorCode` values plus an overview of `@judexlabs/browser-extension-protocol` exports.
+
+    [Open Troubleshooting →](/browser-extension/mcp/troubleshooting)
+  </Card>
+</CardGrid>
