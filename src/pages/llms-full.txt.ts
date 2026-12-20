@@ -1,0 +1,13 @@
+import type { APIRoute } from 'astro';
+import { buildLlmsFull, loadEnglishLlmsRecords } from '../lib/llms';
+
+export const GET: APIRoute = () => {
+  const records = loadEnglishLlmsRecords();
+  const body = buildLlmsFull(records);
+
+  return new Response(body, {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+    },
+  });
+};
