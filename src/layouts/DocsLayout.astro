@@ -33,7 +33,7 @@ const ui = getUiCopy(locale);
 const resolvedFilePath = filePath
   ? filePath.replace(/^\.?\//, '')
   : `src/content/docs/${locale}/${slug}.mdx`;
-const editHref = `${DOCS_CONFIG.docsRepoUrl}/edit/main/${resolvedFilePath}`;
+const editHref = `${DOCS_CONFIG.docsRepoUrl}/edit/release/${resolvedFilePath}`;
 ---
 
 <BaseLayout
