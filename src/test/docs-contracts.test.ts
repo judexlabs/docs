@@ -195,6 +195,56 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
       }
     }
   });
+
+  it('renders initially-closed @hamur/ui-web parts with SSR hidden across all 39 HTML files', () => {
+    const requiredHiddenTags = [
+      'hamur-dialog-backdrop',
+      'hamur-dialog-viewport',
+      'hamur-dialog-popup',
+      'hamur-drawer-backdrop',
+      'hamur-drawer-viewport',
+      'hamur-drawer-popup',
+      'hamur-menu-positioner',
+      'hamur-menu-radio-item-indicator',
+      'hamur-collapsible-panel',
+      'hamur-tabs-indicator',
+    ] as const;
+
+    const hasStandaloneHiddenAttr = (rawAttrs: string) =>
+      /(?:^|\s)hidden(?:\s|$|=)/i.test(rawAttrs.replace(/"[^"]*"|'[^']*'/g, ''));
+
+    const tagPattern = new RegExp(`<(${requiredHiddenTags.join('|')})\\b([^>]*)>`, 'gi');
+    const counts = new Map<string, number>();
+    const violations: string[] = [];
+
+    for (const file of walkFiles(distDir).filter((entry) => entry.endsWith('.html'))) {
+      const html = fs.readFileSync(file, 'utf8');
+      const rel = path.relative(repoRoot, file);
+
+      for (const match of html.matchAll(tagPattern)) {
+        const tag = match[1].toLowerCase();
+        const attrs = match[2] ?? '';
+
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+
+        if (!hasStandaloneHiddenAttr(attrs)) {
+          violations.push(`${rel}: <${tag}> missing SSR hidden attribute`);
+        }
+      }
+    }
+
+    expect(counts.get('hamur-dialog-backdrop')).toBe(39);
+    expect(counts.get('hamur-dialog-viewport')).toBe(39);
+    expect(counts.get('hamur-dialog-popup')).toBe(39);
+    expect(counts.get('hamur-menu-positioner')).toBe(78);
+    expect(counts.get('hamur-menu-radio-item-indicator')).toBe(117);
+    expect(counts.get('hamur-drawer-backdrop')).toBe(36);
+    expect(counts.get('hamur-drawer-viewport')).toBe(36);
+    expect(counts.get('hamur-drawer-popup')).toBe(36);
+    expect(counts.get('hamur-collapsible-panel') ?? 0).toBeGreaterThan(0);
+    expect(counts.get('hamur-tabs-indicator')).toBe(2);
+    expect(violations).toEqual([]);
+  });
 });
 
 describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {

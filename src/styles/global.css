@@ -100,6 +100,17 @@
     color: inherit;
   }
 
+  :where(
+    hamur-dialog,
+    hamur-drawer,
+    hamur-menu,
+    hamur-menu-trigger,
+    hamur-collapsible-trigger,
+    hamur-tabs-tab
+  ):not(:defined) {
+    display: contents;
+  }
+
   html,
   body {
     overflow-x: clip;

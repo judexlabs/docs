@@ -19,9 +19,9 @@ const ui = getUiCopy(locale);
   data-msg-no-results={ui.search.noResults}
   data-msg-dev={ui.search.devUnavailable}
 >
-  <hamur-dialog-backdrop class="judex-dialog-backdrop"></hamur-dialog-backdrop>
-  <hamur-dialog-viewport class="judex-dialog-viewport">
-    <hamur-dialog-popup class="judex-dialog-popup">
+  <hamur-dialog-backdrop hidden class="judex-dialog-backdrop"></hamur-dialog-backdrop>
+  <hamur-dialog-viewport hidden class="judex-dialog-viewport">
+    <hamur-dialog-popup hidden class="judex-dialog-popup">
       <hamur-dialog-title class="sr-only">{ui.search.title}</hamur-dialog-title>
 
       <div class="flex items-center gap-2.5 border-b border-hairline px-4">

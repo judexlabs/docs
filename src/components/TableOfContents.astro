@@ -62,7 +62,7 @@ const items = headings.filter((heading) => heading.depth === 2 || heading.depth 
         </svg>
       </button>
     </hamur-collapsible-trigger>
-    <hamur-collapsible-panel class="judex-toc-panel border-t border-hairline px-3.5 py-2.5">
+    <hamur-collapsible-panel hidden class="judex-toc-panel border-t border-hairline px-3.5 py-2.5">
       <nav aria-label={ui.toc.title}>
         <ul class="flex flex-col gap-0.5">
           {items.map((item) => (

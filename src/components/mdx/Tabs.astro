@@ -26,7 +26,7 @@ const initialValue = defaultValue ?? items[0]?.value ?? '';
         </button>
       </hamur-tabs-tab>
     ))}
-    <hamur-tabs-indicator class="judex-tabs-indicator" />
+    <hamur-tabs-indicator hidden class="judex-tabs-indicator" />
   </hamur-tabs-list>
   <div class="judex-tabs-panels">
     <slot />
@@ -105,6 +105,10 @@ const initialValue = defaultValue ?? items[0]?.value ?? '';
 
   :global(.judex-tabs-panels) {
     margin-top: 1rem;
+  }
+
+  :global(.judex-tabs:not(:defined) .judex-tabs-panels > .judex-tabs-panel:not(:first-child)) {
+    display: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {

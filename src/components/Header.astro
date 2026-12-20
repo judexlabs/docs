@@ -132,7 +132,7 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
             </span>
           </button>
         </hamur-menu-trigger>
-        <hamur-menu-positioner data-menu-align="end" class="judex-menu-positioner">
+        <hamur-menu-positioner hidden data-menu-align="end" class="judex-menu-positioner">
           <hamur-menu-popup class="judex-menu-popup" aria-label={ui.languageLabel}>
             <hamur-menu-link-item>
               <a
@@ -253,7 +253,7 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
             </span>
           </button>
         </hamur-menu-trigger>
-        <hamur-menu-positioner data-menu-align="end" class="judex-menu-positioner">
+        <hamur-menu-positioner hidden data-menu-align="end" class="judex-menu-positioner">
           <hamur-menu-popup class="judex-menu-popup" aria-label={ui.themeLabel}>
             <hamur-menu-radio-group data-theme-radio-group aria-label={ui.themeLabel}>
               <hamur-menu-radio-item
@@ -285,7 +285,7 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
                   </svg>
                   <span>{ui.themes.light}</span>
                 </span>
-                <hamur-menu-radio-item-indicator class="judex-menu-indicator">
+                <hamur-menu-radio-item-indicator hidden class="judex-menu-indicator">
                   <svg
                     width="14"
                     height="14"
@@ -324,7 +324,7 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
                   </svg>
                   <span>{ui.themes.dark}</span>
                 </span>
-                <hamur-menu-radio-item-indicator class="judex-menu-indicator">
+                <hamur-menu-radio-item-indicator hidden class="judex-menu-indicator">
                   <svg
                     width="14"
                     height="14"
@@ -365,7 +365,7 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
                   </svg>
                   <span>{ui.themes.system}</span>
                 </span>
-                <hamur-menu-radio-item-indicator class="judex-menu-indicator">
+                <hamur-menu-radio-item-indicator hidden class="judex-menu-indicator">
                   <svg
                     width="14"
                     height="14"
@@ -451,48 +451,28 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
     display: none;
   }
 
-  .theme-icon-light {
+  .theme-icon-system {
     display: inline-flex;
   }
 
-  :global(:root[data-theme='dark']) [data-theme-trigger]:not([data-theme-mode='system']) .theme-icon-light {
+  :global(:root[data-theme='light']) [data-theme-trigger]:not([data-theme-mode]) .theme-icon-system,
+  :global(:root[data-theme='dark']) [data-theme-trigger]:not([data-theme-mode]) .theme-icon-system {
     display: none;
   }
 
-  :global(:root[data-theme='dark']) [data-theme-trigger]:not([data-theme-mode='system']) .theme-icon-dark {
+  :global(:root[data-theme='light']) [data-theme-trigger]:not([data-theme-mode]) .theme-icon-light,
+  :global(:root[data-theme='dark']) [data-theme-trigger]:not([data-theme-mode]) .theme-icon-dark {
     display: inline-flex;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) [data-theme-trigger]:not([data-theme-mode]) .theme-icon-light {
-      display: none;
-    }
-
-    :global(:root:not([data-theme='light'])) [data-theme-trigger]:not([data-theme-mode]) .theme-icon-dark {
-      display: inline-flex;
-    }
-  }
-
-  [data-theme-trigger][data-theme-mode='light'] .theme-icon {
-    display: none;
-  }
-
-  [data-theme-trigger][data-theme-mode='light'] .theme-icon-light {
-    display: inline-flex;
-  }
-
-  [data-theme-trigger][data-theme-mode='dark'] .theme-icon {
-    display: none;
-  }
-
-  [data-theme-trigger][data-theme-mode='dark'] .theme-icon-dark {
-    display: inline-flex;
-  }
-
+  [data-theme-trigger][data-theme-mode='light'] .theme-icon,
+  [data-theme-trigger][data-theme-mode='dark'] .theme-icon,
   [data-theme-trigger][data-theme-mode='system'] .theme-icon {
     display: none;
   }
 
+  [data-theme-trigger][data-theme-mode='light'] .theme-icon-light,
+  [data-theme-trigger][data-theme-mode='dark'] .theme-icon-dark,
   [data-theme-trigger][data-theme-mode='system'] .theme-icon-system {
     display: inline-flex;
   }
