@@ -1,0 +1,120 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { Locale } from '../i18n/locales';
+import { getUiCopy } from '../i18n/ui';
+
+interface Props {
+  headings: MarkdownHeading[];
+  locale: Locale;
+  variant?: 'desktop' | 'mobile';
+}
+
+const { headings, locale, variant = 'desktop' } = Astro.props;
+const ui = getUiCopy(locale);
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{items.length > 0 && variant === 'desktop' && (
+  <nav aria-label={ui.toc.title} class="border-l border-hairline pl-4">
+    <p class="mb-3 font-mono text-[0.6875rem] font-semibold tracking-[0.08em] text-ink-subtle uppercase">
+      {ui.toc.title}
+    </p>
+    <ul class="flex flex-col gap-0.5">
+      {items.map((item) => (
+        <li>
+          <a
+            href={`#${item.slug}`}
+            data-toc-link
+            class:list={[
+              'judex-toc-link judex-motion-color relative block py-1 text-[0.8125rem] leading-snug text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              item.depth === 3 && 'pl-3',
+            ]}
+          >
+            {item.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+{items.length > 0 && variant === 'mobile' && (
+  <hamur-collapsible class="mb-6 block rounded-lg border border-hairline bg-surface/60 xl:hidden">
+    <hamur-collapsible-trigger class="block">
+      <button
+        type="button"
+        class="judex-toc-trigger flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-2 text-left text-[0.8125rem] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+      >
+        <span>{ui.toc.title}</span>
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="judex-toc-chevron shrink-0 text-ink-subtle"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+    </hamur-collapsible-trigger>
+    <hamur-collapsible-panel class="judex-toc-panel border-t border-hairline px-3.5 py-2.5">
+      <nav aria-label={ui.toc.title}>
+        <ul class="flex flex-col gap-0.5">
+          {items.map((item) => (
+            <li>
+              <a
+                href={`#${item.slug}`}
+                class:list={[
+                  'judex-motion-color flex min-h-8 items-center py-1 text-[0.8125rem] leading-snug text-ink-muted hover:text-ink',
+                  item.depth === 3 && 'pl-3',
+                ]}
+              >
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </hamur-collapsible-panel>
+  </hamur-collapsible>
+)}
+
+<style>
+  .judex-toc-link::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.25rem;
+    left: calc(-1rem - 1px);
+    width: 2px;
+    border-radius: 9999px;
+    background-color: transparent;
+  }
+
+  .judex-toc-link[data-active='true'] {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .judex-toc-link[data-active='true']::before {
+    background-color: var(--color-accent);
+  }
+
+  :global(.judex-toc-panel[hidden]) {
+    display: none;
+  }
+
+  .judex-toc-trigger[aria-expanded='true'] .judex-toc-chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .judex-toc-chevron {
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+</style>

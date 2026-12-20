@@ -1,0 +1,584 @@
+---
+import JudexMarkDark from '../assets/judex-mark-dark.svg';
+import JudexMarkLight from '../assets/judex-mark-light.svg';
+import { DOCS_CONFIG } from '../config/docs';
+import { toLocalePath, type Locale } from '../i18n/locales';
+import { getUiCopy } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+  showMobileNavTrigger?: boolean;
+  is404?: boolean;
+}
+
+const { locale, slug, showMobileNavTrigger = false, is404 = false } = Astro.props;
+const ui = getUiCopy(locale);
+const homeHref = toLocalePath('', locale);
+const switchSlug = is404 ? '' : slug;
+const enPath = toLocalePath(switchSlug, 'en');
+const zhPath = toLocalePath(switchSlug, 'zh-cn');
+---
+
+<header
+  data-pagefind-ignore
+  class="sticky top-0 z-40 border-b border-hairline bg-canvas/90 backdrop-blur-md"
+>
+  <div class="mx-auto flex min-h-14 w-full max-w-[88rem] items-center justify-between gap-3 px-4 sm:px-6">
+    <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+      {showMobileNavTrigger && (
+        <button
+          type="button"
+          data-mobile-nav-trigger
+          aria-label={ui.openMenuLabel}
+          aria-expanded="false"
+          class="judex-motion-color inline-flex min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent text-ink-muted hover:border-hairline hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16" />
+            <path d="M4 12h16" />
+            <path d="M4 17h16" />
+          </svg>
+        </button>
+      )}
+
+      <a
+        href={homeHref}
+        class="group inline-flex min-h-9 min-w-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-2.5"
+      >
+        <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+          <JudexMarkLight class="judex-mark-light h-5 w-5" />
+          <JudexMarkDark class="judex-mark-dark h-5 w-5" />
+        </span>
+        <span class="truncate font-mono text-[0.8125rem] font-semibold tracking-[0.09em] text-ink uppercase">
+          Judex Labs
+        </span>
+        <span class="text-ink-subtle" aria-hidden="true">/</span>
+        <span class="judex-motion-color text-sm font-medium text-ink-muted group-hover:text-ink">
+          {ui.docsLabel}
+        </span>
+      </a>
+
+      <span class="hidden min-h-6 shrink-0 items-center rounded-full border border-hairline bg-surface px-2.5 font-mono text-[0.6875rem] font-medium tracking-[0.02em] text-ink-muted md:inline-flex">
+        {ui.productBadge}
+      </span>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
+      <button
+        type="button"
+        data-search-trigger
+        aria-label={ui.searchButtonLabel}
+        class="judex-motion-color inline-flex min-h-8.5 cursor-pointer items-center gap-2 rounded-full border border-hairline bg-surface px-2.5 text-sm text-ink-muted hover:border-hairline-strong hover:bg-surface-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="shrink-0"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <span class="hidden text-[0.8125rem] sm:inline">{ui.searchButtonLabel}</span>
+        <kbd class="hidden items-center rounded border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none text-ink-subtle tabular-nums sm:inline-flex">
+          {ui.searchShortcut}
+        </kbd>
+      </button>
+
+      <hamur-menu>
+        <hamur-menu-trigger>
+          <button
+            type="button"
+            aria-label={ui.languageLabel}
+            title={ui.languageLabel}
+            class="judex-motion-color inline-flex min-h-8.5 min-w-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-ink-muted hover:border-hairline hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18" />
+              <path d="M12 3a14 14 0 0 1 0 18" />
+              <path d="M12 3a14 14 0 0 0 0 18" />
+            </svg>
+            <span class="hidden text-[0.8125rem] font-medium xl:inline">
+              {locale === 'en' ? 'EN' : '中文'}
+            </span>
+          </button>
+        </hamur-menu-trigger>
+        <hamur-menu-positioner data-menu-align="end" class="judex-menu-positioner">
+          <hamur-menu-popup class="judex-menu-popup" aria-label={ui.languageLabel}>
+            <hamur-menu-link-item>
+              <a
+                href={enPath}
+                hreflang="en"
+                aria-current={locale === 'en' ? 'true' : undefined}
+                class="judex-menu-item"
+              >
+                <span>{ui.languages.en}</span>
+                {locale === 'en' && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="judex-menu-check"
+                  >
+                    <path d="m5 12 4.5 4.5L19 7" />
+                  </svg>
+                )}
+              </a>
+            </hamur-menu-link-item>
+            <hamur-menu-link-item>
+              <a
+                href={zhPath}
+                hreflang="zh-Hans"
+                aria-current={locale === 'zh-cn' ? 'true' : undefined}
+                class="judex-menu-item"
+              >
+                <span>{ui.languages.zhCn}</span>
+                {locale === 'zh-cn' && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="judex-menu-check"
+                  >
+                    <path d="m5 12 4.5 4.5L19 7" />
+                  </svg>
+                )}
+              </a>
+            </hamur-menu-link-item>
+          </hamur-menu-popup>
+        </hamur-menu-positioner>
+      </hamur-menu>
+
+      <hamur-menu>
+        <hamur-menu-trigger>
+          <button
+            type="button"
+            data-theme-trigger
+            aria-label={ui.themeLabel}
+            title={ui.themeLabel}
+            class="judex-motion-color inline-flex min-h-8.5 min-w-8.5 cursor-pointer items-center justify-center rounded-md border border-transparent text-ink-muted hover:border-hairline hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <span class="theme-icon theme-icon-light" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2.5v2" />
+                <path d="M12 19.5v2" />
+                <path d="m4.93 4.93 1.42 1.42" />
+                <path d="m17.65 17.65 1.42 1.42" />
+                <path d="M2.5 12h2" />
+                <path d="M19.5 12h2" />
+                <path d="m4.93 19.07 1.42-1.42" />
+                <path d="m17.65 6.35 1.42-1.42" />
+              </svg>
+            </span>
+            <span class="theme-icon theme-icon-dark" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+              </svg>
+            </span>
+            <span class="theme-icon theme-icon-system" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="12.5" rx="2" />
+                <path d="M8.5 20h7" />
+                <path d="M12 16.5V20" />
+              </svg>
+            </span>
+          </button>
+        </hamur-menu-trigger>
+        <hamur-menu-positioner data-menu-align="end" class="judex-menu-positioner">
+          <hamur-menu-popup class="judex-menu-popup" aria-label={ui.themeLabel}>
+            <hamur-menu-radio-group data-theme-radio-group aria-label={ui.themeLabel}>
+              <hamur-menu-radio-item
+                close-on-click
+                data-theme-value="light"
+                class="judex-menu-item"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2.5v2" />
+                    <path d="M12 19.5v2" />
+                    <path d="m4.93 4.93 1.42 1.42" />
+                    <path d="m17.65 17.65 1.42 1.42" />
+                    <path d="M2.5 12h2" />
+                    <path d="M19.5 12h2" />
+                    <path d="m4.93 19.07 1.42-1.42" />
+                    <path d="m17.65 6.35 1.42-1.42" />
+                  </svg>
+                  <span>{ui.themes.light}</span>
+                </span>
+                <hamur-menu-radio-item-indicator class="judex-menu-indicator">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="judex-menu-check"
+                  >
+                    <path d="m5 12 4.5 4.5L19 7" />
+                  </svg>
+                </hamur-menu-radio-item-indicator>
+              </hamur-menu-radio-item>
+
+              <hamur-menu-radio-item
+                close-on-click
+                data-theme-value="dark"
+                class="judex-menu-item"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+                  </svg>
+                  <span>{ui.themes.dark}</span>
+                </span>
+                <hamur-menu-radio-item-indicator class="judex-menu-indicator">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="judex-menu-check"
+                  >
+                    <path d="m5 12 4.5 4.5L19 7" />
+                  </svg>
+                </hamur-menu-radio-item-indicator>
+              </hamur-menu-radio-item>
+
+              <hamur-menu-radio-item
+                close-on-click
+                data-theme-value="system"
+                class="judex-menu-item"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="18" height="12.5" rx="2" />
+                    <path d="M8.5 20h7" />
+                    <path d="M12 16.5V20" />
+                  </svg>
+                  <span>{ui.themes.system}</span>
+                </span>
+                <hamur-menu-radio-item-indicator class="judex-menu-indicator">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="judex-menu-check"
+                  >
+                    <path d="m5 12 4.5 4.5L19 7" />
+                  </svg>
+                </hamur-menu-radio-item-indicator>
+              </hamur-menu-radio-item>
+            </hamur-menu-radio-group>
+          </hamur-menu-popup>
+        </hamur-menu-positioner>
+      </hamur-menu>
+
+      <span class="mx-1 hidden h-4 w-px bg-hairline sm:block" aria-hidden="true"></span>
+
+      <a
+        href={DOCS_CONFIG.mcpRepoUrl}
+        aria-label={ui.githubLabel}
+        title={ui.githubLabel}
+        class="judex-motion-color hidden min-h-8.5 min-w-8.5 items-center justify-center rounded-md text-ink-muted hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:inline-flex"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.36 9.36 0 0 1 12 6.8c.85 0 1.71.12 2.51.34 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z" />
+        </svg>
+      </a>
+
+      <a
+        href={DOCS_CONFIG.portalUrl}
+        class="judex-motion-color hidden min-h-8.5 items-center gap-1 rounded-md px-2 text-[0.8125rem] font-medium text-ink-muted hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:inline-flex"
+      >
+        <span>{ui.portalLabel}</span>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 17 17 7" />
+          <path d="M8 7h9v9" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .judex-mark-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .judex-mark-light {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .judex-mark-dark {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .judex-mark-light {
+      display: none;
+    }
+
+    :global(:root:not([data-theme='light'])) .judex-mark-dark {
+      display: block;
+    }
+  }
+
+  .theme-icon {
+    display: none;
+  }
+
+  .theme-icon-light {
+    display: inline-flex;
+  }
+
+  :global(:root[data-theme='dark']) [data-theme-trigger]:not([data-theme-mode='system']) .theme-icon-light {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) [data-theme-trigger]:not([data-theme-mode='system']) .theme-icon-dark {
+    display: inline-flex;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) [data-theme-trigger]:not([data-theme-mode]) .theme-icon-light {
+      display: none;
+    }
+
+    :global(:root:not([data-theme='light'])) [data-theme-trigger]:not([data-theme-mode]) .theme-icon-dark {
+      display: inline-flex;
+    }
+  }
+
+  [data-theme-trigger][data-theme-mode='light'] .theme-icon {
+    display: none;
+  }
+
+  [data-theme-trigger][data-theme-mode='light'] .theme-icon-light {
+    display: inline-flex;
+  }
+
+  [data-theme-trigger][data-theme-mode='dark'] .theme-icon {
+    display: none;
+  }
+
+  [data-theme-trigger][data-theme-mode='dark'] .theme-icon-dark {
+    display: inline-flex;
+  }
+
+  [data-theme-trigger][data-theme-mode='system'] .theme-icon {
+    display: none;
+  }
+
+  [data-theme-trigger][data-theme-mode='system'] .theme-icon-system {
+    display: inline-flex;
+  }
+
+  :global(.judex-menu-positioner) {
+    z-index: 60;
+    outline: none;
+  }
+
+  :global(.judex-menu-positioner[hidden]) {
+    display: none;
+  }
+
+  :global(.judex-menu-popup) {
+    display: flex;
+    min-width: 10.5rem;
+    flex-direction: column;
+    gap: 0.125rem;
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: 0.625rem;
+    background-color: var(--color-surface);
+    padding: 0.25rem;
+    color: var(--color-ink);
+    box-shadow:
+      0 12px 32px -12px rgba(0, 0, 0, 0.22),
+      0 2px 6px -2px rgba(0, 0, 0, 0.1);
+    transform-origin: var(--transform-origin, top right);
+  }
+
+  :global(.judex-menu-popup[hidden]) {
+    display: none;
+  }
+
+  :global(.judex-menu-item) {
+    display: flex;
+    min-block-size: 2.125rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.625rem;
+    color: var(--color-ink-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: none;
+    outline: none;
+    user-select: none;
+  }
+
+  :global(.judex-menu-item:hover),
+  :global(.judex-menu-item[data-highlighted]),
+  :global(.judex-menu-item:focus-visible) {
+    background-color: var(--color-surface-elevated);
+    color: var(--color-ink);
+  }
+
+  :global(.judex-menu-item[aria-current='true']),
+  :global(.judex-menu-item[data-checked]) {
+    color: var(--color-ink);
+  }
+
+  :global(.judex-menu-indicator) {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :global(.judex-menu-indicator[hidden]) {
+    display: none;
+  }
+
+  :global(.judex-menu-check) {
+    flex-shrink: 0;
+    color: var(--color-accent-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.judex-menu-popup) {
+      transition:
+        opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :global(.judex-menu-popup[data-starting-style]),
+    :global(.judex-menu-popup[data-ending-style]) {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+</style>

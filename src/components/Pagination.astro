@@ -1,0 +1,77 @@
+---
+import type { Locale } from '../i18n/locales';
+import { getPagination } from '../i18n/sidebar';
+import { getUiCopy } from '../i18n/ui';
+
+interface Props {
+  slug: string;
+  locale: Locale;
+}
+
+const { slug, locale } = Astro.props;
+const ui = getUiCopy(locale);
+const { prev, next } = getPagination(slug, locale);
+---
+
+{(prev !== null || next !== null) && (
+  <nav
+    aria-label={ui.pagination.navLabel}
+    class="mt-14 grid grid-cols-1 gap-3 border-t border-hairline pt-8 sm:grid-cols-2"
+  >
+    {prev !== null && (
+      <a
+        href={prev.href}
+        rel="prev"
+        class="judex-motion-color group flex min-h-16 flex-col justify-center gap-1 rounded-lg border border-hairline bg-surface/40 px-4 py-3.5 hover:border-hairline-strong hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <span class="inline-flex items-center gap-1 font-mono text-[0.6875rem] tracking-[0.06em] text-ink-subtle uppercase">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          {ui.pagination.previous}
+        </span>
+        <span class="judex-motion-color text-[0.9375rem] font-medium text-ink group-hover:text-accent-ink">
+          {prev.label}
+        </span>
+      </a>
+    )}
+
+    {next !== null && (
+      <a
+        href={next.href}
+        rel="next"
+        class="judex-motion-color group flex min-h-16 flex-col justify-center gap-1 rounded-lg border border-hairline bg-surface/40 px-4 py-3.5 hover:border-hairline-strong hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:col-start-2 sm:items-end sm:text-right"
+      >
+        <span class="inline-flex items-center gap-1 font-mono text-[0.6875rem] tracking-[0.06em] text-ink-subtle uppercase">
+          {ui.pagination.next}
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </span>
+        <span class="judex-motion-color text-[0.9375rem] font-medium text-ink group-hover:text-accent-ink">
+          {next.label}
+        </span>
+      </a>
+    )}
+  </nav>
+)}

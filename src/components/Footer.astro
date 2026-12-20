@@ -1,26 +1,75 @@
 ---
-import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
 import { DOCS_CONFIG } from '../config/docs';
+import type { Locale } from '../i18n/locales';
+import { getUiCopy } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUiCopy(locale);
+const docsLicensePrefix = locale === 'zh-cn' ? '文档：' : 'Docs: ';
+const codeLicensePrefix = locale === 'zh-cn' ? '代码片段：' : 'Code snippets: ';
 ---
 
-<DefaultFooter />
+<footer data-pagefind-ignore class="mt-auto border-t border-hairline bg-canvas">
+  <div class="mx-auto flex w-full max-w-[88rem] flex-col gap-4 px-4 py-8 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <p class="leading-relaxed">
+      {docsLicensePrefix}
+      <a
+        href="https://creativecommons.org/licenses/by/4.0/"
+        class="judex-motion-color text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink hover:decoration-accent"
+      >
+        {ui.footer.docsLicenseLabel}
+      </a>
+      <span aria-hidden="true"> · </span>
+      {codeLicensePrefix}
+      <a
+        href={`${DOCS_CONFIG.docsRepoUrl}/blob/main/LICENSE-MIT`}
+        class="judex-motion-color text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink hover:decoration-accent"
+      >
+        {ui.footer.codeLicenseLabel}
+      </a>
+      <span aria-hidden="true"> · </span>
+      {ui.footer.trademarkNotice}
+    </p>
 
-<div class="judex-footer-legal">
-  <p>
-    Docs: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
-    Code snippets: <a href={`${DOCS_CONFIG.docsRepoUrl}/blob/main/LICENSE-MIT`}>MIT</a> ·
-    Judex &amp; Judex Labs trademarks reserved (All Rights Reserved).
-  </p>
-  <nav aria-label="Legal links">
-    <ul class="judex-footer-links">
-      <li><a href={DOCS_CONFIG.portalUrl}>Portal</a></li>
-      <li><a href={DOCS_CONFIG.privacyUrl}>Privacy Policy</a></li>
-      <li><a href={DOCS_CONFIG.privacyExtensionUrl}>Extension Privacy</a></li>
-      <li>
-        <a href={`mailto:${DOCS_CONFIG.supportEmail}`}>
-          {DOCS_CONFIG.supportEmail}
-        </a>
-      </li>
-    </ul>
-  </nav>
-</div>
+    <nav aria-label={ui.footer.legalNavLabel} class="shrink-0">
+      <ul class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <li>
+          <a
+            href={DOCS_CONFIG.portalUrl}
+            class="judex-motion-color text-ink-muted hover:text-ink"
+          >
+            {ui.footer.portal}
+          </a>
+        </li>
+        <li>
+          <a
+            href={DOCS_CONFIG.privacyUrl}
+            class="judex-motion-color text-ink-muted hover:text-ink"
+          >
+            {ui.footer.privacy}
+          </a>
+        </li>
+        <li>
+          <a
+            href={DOCS_CONFIG.privacyExtensionUrl}
+            class="judex-motion-color text-ink-muted hover:text-ink"
+          >
+            {ui.footer.extensionPrivacy}
+          </a>
+        </li>
+        <li>
+          <a
+            href={`mailto:${DOCS_CONFIG.supportEmail}`}
+            class="judex-motion-color text-ink-muted hover:text-ink"
+          >
+            {ui.footer.supportEmail}
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>

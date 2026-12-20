@@ -1,0 +1,102 @@
+---
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import { DOCS_CONFIG } from '../config/docs';
+import { getAlternateUrls, getCanonicalUrl, getHtmlLang, toLocalePath, type Locale } from '../i18n/locales';
+import { getUiCopy } from '../i18n/ui';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  fullTitle?: string;
+  description: string;
+  locale: Locale;
+  slug: string;
+  is404?: boolean;
+  showMobileNavTrigger?: boolean;
+}
+
+const {
+  title,
+  fullTitle,
+  description,
+  locale,
+  slug,
+  is404 = false,
+  showMobileNavTrigger = false,
+} = Astro.props;
+
+const ui = getUiCopy(locale);
+const htmlLang = getHtmlLang(locale);
+const pageTitle = fullTitle ?? (title === ui.siteName ? title : `${title} — ${ui.siteName}`);
+const canonicalUrl = getCanonicalUrl(toLocalePath(slug, locale));
+const alternates = getAlternateUrls(slug);
+const ogImageUrl = `${DOCS_CONFIG.siteUrl}/og-image.png`;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var themePref = localStorage.getItem('judex-docs-theme');
+        var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (themePref === 'light' || themePref === 'dark') {
+          document.documentElement.dataset.theme = themePref;
+          if (colorSchemeMeta) {
+            colorSchemeMeta.setAttribute('content', themePref);
+          }
+        } else {
+          delete document.documentElement.dataset.theme;
+          if (colorSchemeMeta) {
+            colorSchemeMeta.setAttribute('content', 'light dark');
+          }
+        }
+      } catch {}
+    </script>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {!is404 && <link rel="canonical" href={canonicalUrl} />}
+    {!is404 && <link rel="alternate" hreflang="en" href={alternates.en} />}
+    {!is404 && <link rel="alternate" hreflang="zh-Hans" href={alternates.zhHans} />}
+    {!is404 && <link rel="alternate" hreflang="x-default" href={alternates.xDefault} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={ui.siteName} />
+    <meta property="og:locale" content={locale === 'zh-cn' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {!is404 && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-canvas text-ink antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-hairline-strong focus:bg-surface focus:px-3.5 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-accent"
+    >
+      {ui.skipToContent}
+    </a>
+    <Header
+      locale={locale}
+      slug={slug}
+      showMobileNavTrigger={showMobileNavTrigger}
+      is404={is404}
+    />
+    <slot />
+    <Footer locale={locale} />
+    <SearchDialog locale={locale} />
+    <script>
+      import '../scripts/menus';
+      import '../scripts/theme';
+      import '../scripts/search';
+    </script>
+  </body>
+</html>

@@ -32,7 +32,7 @@ export default defineConfig({
         },
       },
       {
-        files: ['scripts/build-pagefind.mjs'],
+        files: ['scripts/build-pagefind.mjs', 'src/scripts/*.ts'],
         rules: {
           'landmines/no-scripts-directory': 'off',
         },

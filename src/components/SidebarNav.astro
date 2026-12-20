@@ -1,0 +1,44 @@
+---
+import { toLocalePath, type Locale } from '../i18n/locales';
+import { SIDEBAR_GROUPS } from '../i18n/sidebar';
+import { getUiCopy } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  currentSlug: string;
+}
+
+const { locale, currentSlug } = Astro.props;
+const ui = getUiCopy(locale);
+---
+
+<nav aria-label={ui.sidebarLabel} class="flex flex-col gap-7">
+  {SIDEBAR_GROUPS.map((group) => (
+    <div>
+      <p class="mb-2 px-3 font-mono text-[0.6875rem] font-semibold tracking-[0.08em] text-ink-subtle uppercase">
+        {group.label[locale]}
+      </p>
+      <ul class="flex flex-col">
+        {group.items.map((item) => {
+          const active = item.slug === currentSlug;
+          return (
+            <li>
+              <a
+                href={toLocalePath(item.slug, locale)}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'judex-motion-color flex min-h-8.5 items-center rounded-r-md border-l-2 py-1.5 pr-2.5 pl-3 text-[0.875rem] leading-snug focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
+                  active
+                    ? 'border-accent bg-accent-soft font-medium text-ink'
+                    : 'border-hairline text-ink-muted hover:border-hairline-strong hover:bg-surface/70 hover:text-ink',
+                ]}
+              >
+                {item.label[locale]}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+</nav>

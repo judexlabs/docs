@@ -1,0 +1,53 @@
+---
+import type { Locale } from '../i18n/locales';
+import { getBreadcrumbs } from '../i18n/sidebar';
+import { getUiCopy } from '../i18n/ui';
+
+interface Props {
+  slug: string;
+  locale: Locale;
+}
+
+const { slug, locale } = Astro.props;
+const ui = getUiCopy(locale);
+const crumbs = getBreadcrumbs(slug, locale);
+---
+
+{crumbs.length > 0 && (
+  <nav aria-label={ui.breadcrumbsLabel} class="mb-5">
+    <ol class="flex flex-wrap items-center gap-1.5 text-[0.8125rem] leading-snug text-ink-subtle">
+      {crumbs.map((crumb, index) => (
+        <li class="inline-flex items-center gap-1.5">
+          {index > 0 && (
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="shrink-0 opacity-70"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          )}
+          {crumb.href !== null ? (
+            <a
+              href={crumb.href}
+              class="judex-motion-color hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {crumb.label}
+            </a>
+          ) : (
+            <span aria-current="page" class="text-ink-muted">
+              {crumb.label}
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

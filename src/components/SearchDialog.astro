@@ -1,0 +1,222 @@
+---
+import type { Locale } from '../i18n/locales';
+import { getUiCopy } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUiCopy(locale);
+---
+
+<hamur-dialog
+  data-search-dialog
+  data-pagefind-ignore
+  data-locale={locale}
+  data-msg-empty={ui.search.emptyPrompt}
+  data-msg-loading={ui.search.loading}
+  data-msg-no-results={ui.search.noResults}
+  data-msg-dev={ui.search.devUnavailable}
+>
+  <hamur-dialog-backdrop class="judex-dialog-backdrop"></hamur-dialog-backdrop>
+  <hamur-dialog-viewport class="judex-dialog-viewport">
+    <hamur-dialog-popup class="judex-dialog-popup">
+      <hamur-dialog-title class="sr-only">{ui.search.title}</hamur-dialog-title>
+
+      <div class="flex items-center gap-2.5 border-b border-hairline px-4">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="shrink-0 text-ink-subtle"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          type="search"
+          data-search-input
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={ui.search.placeholder}
+          aria-label={ui.search.title}
+          class="min-h-13 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink placeholder:text-ink-subtle focus:outline-none"
+        />
+        <hamur-dialog-close>
+          <button
+            type="button"
+            aria-label={ui.search.closeLabel}
+            class="judex-motion-color inline-flex min-h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-hairline bg-surface-elevated px-1.5 font-mono text-[0.6875rem] text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Esc
+          </button>
+        </hamur-dialog-close>
+      </div>
+
+      <div class="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
+        <p data-search-status role="status" aria-live="polite" class="px-3 py-8 text-center text-sm text-ink-muted">
+          {ui.search.emptyPrompt}
+        </p>
+        <ul
+          data-search-results
+          role="listbox"
+          aria-label={ui.search.title}
+          hidden
+          class="judex-search-results"
+        ></ul>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-hairline bg-surface/60 px-4 py-2.5 text-xs text-ink-subtle">
+        <span class="inline-flex items-center gap-1.5">
+          <kbd class="inline-flex min-h-5 items-center rounded border border-hairline-strong bg-surface-elevated px-1.5 font-mono text-[0.6875rem] text-ink-muted">
+            ↑↓
+          </kbd>
+          <span>{ui.search.keyboardHints.navigate}</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <kbd class="inline-flex min-h-5 items-center rounded border border-hairline-strong bg-surface-elevated px-1.5 font-mono text-[0.6875rem] text-ink-muted">
+            ↵
+          </kbd>
+          <span>{ui.search.keyboardHints.select}</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <kbd class="inline-flex min-h-5 items-center rounded border border-hairline-strong bg-surface-elevated px-1.5 font-mono text-[0.6875rem] text-ink-muted">
+            Esc
+          </kbd>
+          <span>{ui.search.keyboardHints.close}</span>
+        </span>
+      </div>
+    </hamur-dialog-popup>
+  </hamur-dialog-viewport>
+</hamur-dialog>
+
+<style>
+  :global(.judex-dialog-backdrop) {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background-color: rgba(10, 11, 14, 0.56);
+    backdrop-filter: blur(4px);
+  }
+
+  :global(.judex-dialog-backdrop[hidden]) {
+    display: none;
+  }
+
+  :global(.judex-dialog-viewport) {
+    position: fixed;
+    inset: 0;
+    z-index: 71;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(2.5rem, 12vh, 7rem) 1rem 1rem;
+  }
+
+  :global(.judex-dialog-viewport[hidden]) {
+    display: none;
+  }
+
+  :global(.judex-dialog-popup) {
+    width: 100%;
+    max-width: 38rem;
+    overflow: hidden;
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: 0.875rem;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    box-shadow:
+      0 24px 64px -20px rgba(0, 0, 0, 0.36),
+      0 4px 12px -4px rgba(0, 0, 0, 0.14);
+    outline: none;
+  }
+
+  :global(.judex-dialog-popup[hidden]) {
+    display: none;
+  }
+
+  :global(.judex-search-results) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :global(.judex-search-results[hidden]) {
+    display: none;
+  }
+
+  :global(.judex-search-result) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-left: 2px solid transparent;
+    border-radius: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  :global(.judex-search-result:hover),
+  :global(.judex-search-result[data-selected='true']) {
+    border-left-color: var(--color-accent);
+    background-color: var(--color-surface);
+  }
+
+  :global(.judex-search-result-title) {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+
+  :global(.judex-search-result-excerpt) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+
+  :global(.judex-search-mark) {
+    border-radius: 0.25rem;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-ink);
+    font-weight: 500;
+    padding-inline: 0.125rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.judex-dialog-backdrop) {
+      transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :global(.judex-dialog-backdrop[data-starting-style]),
+    :global(.judex-dialog-backdrop[data-ending-style]) {
+      opacity: 0;
+    }
+
+    :global(.judex-dialog-popup) {
+      transition:
+        opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :global(.judex-dialog-popup[data-starting-style]),
+    :global(.judex-dialog-popup[data-ending-style]) {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+    }
+  }
+</style>
