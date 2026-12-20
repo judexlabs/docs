@@ -1,0 +1,89 @@
+---
+title: 桥接配对
+description: "在 Options #mcp 中启用 Judex 回环 MCP Bridge，安全保存 ~/.judex/mcp-bridge.json，管理来源白名单并保护 pairing tokens."
+---
+
+import Aside from '../../../../../components/mdx/Aside.astro';
+import Steps from '../../../../../components/mdx/Steps.astro';
+
+`@judexlabs/browser-extension-mcp` 会在运行时直接从 `~/.judex/mcp-bridge.json` 读取配对凭据，因此任何插件清单、MCP 客户端配置或 Git 仓库中都不应出现密钥。
+
+<Aside type="note" title="浏览器兼容性">
+  Judex 扩展与本地回环 MCP Bridge 面向 **Google Chrome（Manifest V3）** 构建。
+</Aside>
+
+## 首次配对检查清单
+
+<Steps>
+
+1. **在 Options `#mcp` 中启用 MCP Bridge**
+
+   在 **Google Chrome** 中安装并启用 **Judex** 扩展，打开扩展的 **Options** 页面（`#mcp` 分区），启用 **MCP Bridge**。
+
+   桥接默认监听本地回环端口 `17395`（`ws://127.0.0.1:<port>`）。
+
+2. **将配对文件保存至 `~/.judex/mcp-bridge.json`**
+
+   从 Options `#mcp` 复制生成的 JSON 配置（包含回环端口与配对令牌），并保存到 `~/.judex/mcp-bridge.json`：
+
+   ```json
+   {
+     "port": 17395,
+     "token": "<generated-in-options-mcp>"
+   }
+   ```
+
+   切勿将真实的配对令牌粘贴到项目文件、Issue 评论或 Agent 对话日志中。
+
+3. **收紧文件权限**
+
+   限制配对文件权限，确保仅当前操作系统用户可读写：
+
+   ```bash
+   chmod 600 ~/.judex/mcp-bridge.json
+   ```
+
+4. **确认来源授权**
+
+   本地开发来源默认自动授权。对于非本地 URL，请在调用检查工具前于扩展中显式授予单站访问权限（见下方[来源白名单](#来源白名单)）。
+
+5. **验证连通性**
+
+   重载或重启编码 Agent 宿主机以加载 MCP 服务端，随后调用 `judex_list_tabs`。确认工具能够返回已授权的 **Google Chrome** 标签页，且未触发 `EXTENSION_NOT_CONNECTED` 或 `AUTH_FAILED`。
+
+</Steps>
+
+## 来源白名单
+
+Judex 将本地回环开发来源与外部网站隔离，确保 Agent 只能检查您明确允许的标签页：
+
+| 来源范围 | 授权行为 |
+| --- | --- |
+| `localhost` | **自动放行**（支持任意端口、`http://` 或 `https://`）。 |
+| `127.0.0.1` | **自动放行**（支持任意端口、`http://` 或 `https://`）。 |
+| `[::1]` | **自动放行**（支持任意端口、`http://` 或 `https://`）。 |
+| 预发、预览或生产环境域名 | **需要显式授权。** 请在 Judex Popup 或 Side Panel 中开启 **Allow Agent on this site**，或在 Options `#mcp` 中添加精确来源。 |
+| 浏览器内置页面（`chrome://`、`chrome-extension://`、`about:`、Chrome Web Store） | **始终拦截。** 当目标属于受限协议时，工具将返回 `RESTRICTED_PAGE`。 |
+
+## 安全守则
+
+<Aside type="caution" title="保护凭据与宿主机配置">
+  - **绝不读取、打印、记录、回显、提交或暴露**保存在 `~/.judex/mcp-bridge.json` 中的配对令牌。
+  - **绝不在** `.mcp.json`、`mcp_config.json`、插件清单、Shell 历史记录或仓库文件中嵌入 `JUDEX_MCP_TOKEN` 或明文令牌。
+  - 在存在原生插件/CLI 安装命令时，**绝不直接手动编辑 `~/.gemini/config/config.json`** 或其他受宿主机托管的配置文件。
+  - **仅限本地回环绑定：** MCP Hub 严格监听 `127.0.0.1`，绝不绑定 `0.0.0.0` 或任何外部网络接口。
+</Aside>
+
+## 轮换令牌
+
+如果您怀疑配对令牌已经泄露，或者切换了浏览器配置文件：
+
+1. 在 **Judex Options → `#mcp`** 中重新生成令牌。
+2. 用更新后的 `{ "port": ..., "token": "..." }` JSON 覆盖 `~/.judex/mcp-bridge.json`，并重新执行 `chmod 600 ~/.judex/mcp-bridge.json`。
+3. 重启您的编码 Agent 宿主机，使运行中的 MCP 进程重新加载新令牌，避免持续触发 `AUTH_FAILED`。
+
+## 下一步
+
+- 在[工具参考](/zh-cn/browser-extension/mcp/tools)中查看全部 10 个工具的完整说明。
+- 在[工作流指南](/zh-cn/browser-extension/mcp/workflows)中了解推荐的 Agent 调用闭环。
+- 在[故障排查与协议](/zh-cn/browser-extension/mcp/troubleshooting)中解决配对或来源授权报错。
