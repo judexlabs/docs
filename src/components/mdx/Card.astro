@@ -1,14 +1,20 @@
 ---
-type CardIcon =
-  | 'rocket'
-  | 'open-book'
-  | 'puzzle'
-  | 'setting'
-  | 'warning'
-  | 'approve-check'
-  | 'magnifier'
-  | 'laptop'
-  | 'document';
+const CARD_ICONS = [
+  'rocket',
+  'open-book',
+  'puzzle',
+  'setting',
+  'warning',
+  'approve-check',
+  'magnifier',
+  'laptop',
+  'document',
+  'sun',
+] as const;
+
+type CardIcon = (typeof CARD_ICONS)[number];
+
+const VALID_CARD_ICONS = new Set<string>(CARD_ICONS);
 
 interface Props {
   title: string;
@@ -16,11 +22,12 @@ interface Props {
 }
 
 const { title, icon } = Astro.props;
+const hasValidIcon = icon !== undefined && VALID_CARD_ICONS.has(icon);
 ---
 
 <article class="flex h-full flex-col rounded-xl border border-hairline bg-surface/55 p-5">
   <div class="flex items-center gap-2.5">
-    {icon && (
+    {hasValidIcon && (
       <span
         class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-surface-elevated text-accent-ink"
         aria-hidden="true"
@@ -171,6 +178,29 @@ const { title, icon } = Astro.props;
             <path d="M14 2v6h6" />
             <path d="M8 13h8" />
             <path d="M8 17h5" />
+          </svg>
+        )}
+        {icon === 'sun' && (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
           </svg>
         )}
       </span>
