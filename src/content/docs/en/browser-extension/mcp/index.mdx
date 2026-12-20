@@ -49,7 +49,7 @@ Each agent session runs `@judexlabs/browser-extension-mcp` as a local `stdio` MC
 - **Localhost only:** The hub binds explicitly to `127.0.0.1` (never `0.0.0.0`) and rejects unauthorized WebSocket upgrade origins.
 - **Zero-secret plugin model:** Pairing credentials live in `~/.judex/mcp-bridge.json` (recommended `chmod 600 ~/.judex/mcp-bridge.json`), never inside `.mcp.json`, marketplace manifests, or harness config files.
 - **Multi-process failover:** When multiple coding agent sessions run simultaneously, the first server binds as the loopback hub and additional instances connect as authenticated relays over `/client`, promoting cleanly if the hub exits.
-- **Protocol versioning:** Both the MCP server and the Chrome extension share [`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/main/packages/protocol) (`MCP_BRIDGE_PROTOCOL_VERSION = 1`).
+- **Protocol versioning:** Both the MCP server and the Chrome extension share [`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/release/packages/protocol) (`MCP_BRIDGE_PROTOCOL_VERSION = 1`).
 
 ## How Judex Compares to Playwright & Chrome DevTools MCP
 

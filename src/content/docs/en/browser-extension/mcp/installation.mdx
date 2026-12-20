@@ -11,7 +11,7 @@ import Tabs from '../../../../../components/mdx/Tabs.astro';
 Prerequisites: **Google Chrome** with the **Judex** extension installed, and **Node.js `>=22.18.0`**.
 
 <Aside type="caution" title="Pre-release npm package status">
-  While `@judexlabs/browser-extension-mcp` is not yet published on npm (or when testing unreleased changes from a local clone), follow the [Pre-Release / Local Checkout Fallback](https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md#4-pre-release--local-checkout-fallback-contributors) section in `INSTALL.md` to build `packages/mcp/dist/cli.js` locally and register it directly.
+  While `@judexlabs/browser-extension-mcp` is not yet published on npm (or when testing unreleased changes from a local clone), follow the [Pre-Release / Local Checkout Fallback](https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors) section in `INSTALL.md` to build `packages/mcp/dist/cli.js` locally and register it directly.
 </Aside>
 
 <Aside type="note" title="Browser compatibility">
@@ -23,7 +23,7 @@ Prerequisites: **Google Chrome** with the **Judex** extension installed, and **N
 Paste this single line into any coding agent that supports fetching documentation URLs:
 
 ```text
-Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/main/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.
+Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.
 ```
 
 ## Install by Agent Harness
@@ -43,7 +43,7 @@ Choose your current harness below and run its native installation path:
     Install the official Judex plugin directly with the `agy` CLI:
 
     ```bash
-    agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex
+    agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex
     ```
   </TabItem>
   <TabItem value="claude-code">
@@ -77,7 +77,7 @@ Choose your current harness below and run its native installation path:
     1. Install the canonical `judex` skill:
 
        ```bash
-       npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex --skill judex
+       npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex --skill judex
        ```
 
        If your `skills` CLI version does not support `tree/` subpaths, use the full-depth fallback:
@@ -103,7 +103,7 @@ Choose your current harness below and run its native installation path:
 
 ## Pre-Release / Local Checkout Fallback
 
-If `@judexlabs/browser-extension-mcp` is not yet published on npm or you are testing unreleased changes from a local repository clone, use the contributor instructions in [`INSTALL.md#4-pre-release--local-checkout-fallback-contributors`](https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md#4-pre-release--local-checkout-fallback-contributors):
+If `@judexlabs/browser-extension-mcp` is not yet published on npm or you are testing unreleased changes from a local repository clone, use the contributor instructions in [`INSTALL.md#4-pre-release--local-checkout-fallback-contributors`](https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors):
 
 <Steps>
 

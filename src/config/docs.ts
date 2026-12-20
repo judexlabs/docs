@@ -13,9 +13,9 @@ export const DOCS_CONFIG = {
   privacyExtensionUrl: 'https://judexlabs.com/privacy/browser-extension',
   mcpRepoUrl: 'https://github.com/judexlabs/browser-extension-mcp',
   docsRepoUrl: 'https://github.com/judexlabs/docs',
-  mcpInstallUrl: 'https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md',
+  mcpInstallUrl: 'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md',
   mcpInstallFallbackUrl:
-    'https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
+    'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
   mcpPackageStatus: 'unpublished',
   version: '0.1.0',
   supportEmail: 'support@judexlabs.com',

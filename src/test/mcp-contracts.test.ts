@@ -93,7 +93,7 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
         'DeepSeek Harness',
         'dsh plugin --profile web add @judexlabs/browser-extension-mcp',
         'Other MCP Clients',
-        'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex --skill judex',
+        'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex --skill judex',
         '--full-depth',
         'mcpServers',
         'packages/mcp/dist/cli.js',

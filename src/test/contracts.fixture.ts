@@ -242,14 +242,14 @@ export const CONTRACTS = {
     'formatProbeForAgent',
   ],
   universalInstallUrl:
-    'https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/main/INSTALL.md',
+    'https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/INSTALL.md',
   fallbackInstallUrl:
-    'https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
+    'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
   forbiddenPatterns: [
     'href="#"',
     'javascript:void(0)',
     'litingyes/judex',
-    'release/INSTALL.md',
+    'browser-extension-mcp/blob/main/',
     '/Users/',
     '/home/',
     'file:../',

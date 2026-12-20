@@ -11,7 +11,7 @@ import Tabs from '../../../../../components/mdx/Tabs.astro';
 前置条件：已安装 **Judex** 扩展的 **Google Chrome**，以及 **Node.js `>=22.18.0`**。
 
 <Aside type="caution" title="npm 包预发布状态">
-  在 `@judexlabs/browser-extension-mcp` 尚未正式发布至 npm 之前（或需要从本地克隆仓库测试未发布改动时），请参考 `INSTALL.md` 中的[预发布 / 本地检出回退方案](https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md#4-pre-release--local-checkout-fallback-contributors)，在本地构建 `packages/mcp/dist/cli.js` 并直接注册。
+  在 `@judexlabs/browser-extension-mcp` 尚未正式发布至 npm 之前（或需要从本地克隆仓库测试未发布改动时），请参考 `INSTALL.md` 中的[预发布 / 本地检出回退方案](https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors)，在本地构建 `packages/mcp/dist/cli.js` 并直接注册。
 </Aside>
 
 <Aside type="note" title="浏览器兼容性">
@@ -23,7 +23,7 @@ import Tabs from '../../../../../components/mdx/Tabs.astro';
 如果您的编码 Agent 支持抓取文档 URL，只需向其发送这一行提示词：
 
 ```text
-Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/main/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.
+Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.
 ```
 
 ## 按 Agent 宿主机安装
@@ -43,7 +43,7 @@ Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/main/INS
     使用 `agy` CLI 直接安装官方 Judex 插件：
 
     ```bash
-    agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex
+    agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex
     ```
   </TabItem>
   <TabItem value="claude-code">
@@ -77,7 +77,7 @@ Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/main/INS
     1. 安装标准 `judex` 技能：
 
        ```bash
-       npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex --skill judex
+       npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex --skill judex
        ```
 
        如果您的 `skills` CLI 版本不支持 `tree/` 子路径，请使用全深度（full-depth）回退命令：
@@ -103,7 +103,7 @@ Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/main/INS
 
 ## 预发布 / 本地检出回退方案
 
-若 `@judexlabs/browser-extension-mcp` 尚未发布到 npm，或您正在测试本地仓库克隆中的未发布改动，请遵循 [`INSTALL.md#4-pre-release--local-checkout-fallback-contributors`](https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md#4-pre-release--local-checkout-fallback-contributors) 中的贡献者步骤：
+若 `@judexlabs/browser-extension-mcp` 尚未发布到 npm，或您正在测试本地仓库克隆中的未发布改动，请遵循 [`INSTALL.md#4-pre-release--local-checkout-fallback-contributors`](https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors) 中的贡献者步骤：
 
 <Steps>
 

@@ -49,7 +49,7 @@ import CardGrid from '../../../../../components/mdx/CardGrid.astro';
 - **仅限本地回环：** Hub 显式绑定到 `127.0.0.1`（绝不监听 `0.0.0.0`），并拒绝未授权的 WebSocket 升级来源。
 - **零密钥插件模型：** 配对凭据仅保存在 `~/.judex/mcp-bridge.json`（建议执行 `chmod 600 ~/.judex/mcp-bridge.json`），绝不写入 `.mcp.json`、插件市场清单或宿主机配置文件。
 - **多进程故障转移：** 多个编码 Agent 会话并发运行时，首个启动的服务端作为回环 Hub 监听端口，后续实例通过 `/client` 以已认证中继连接；若 Hub 退出，其余实例会平滑接管升级为新 Hub。
-- **协议版本一致性：** MCP 服务端与 Chrome 扩展共用 [`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/main/packages/protocol)（`MCP_BRIDGE_PROTOCOL_VERSION = 1`）。
+- **协议版本一致性：** MCP 服务端与 Chrome 扩展共用 [`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/release/packages/protocol)（`MCP_BRIDGE_PROTOCOL_VERSION = 1`）。
 
 ## 与 Playwright 及 Chrome DevTools MCP 的对比
 
