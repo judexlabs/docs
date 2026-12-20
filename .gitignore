@@ -12,4 +12,3 @@ dist/
 # Editor / OS / scratch artifacts
 .DS_Store
 *.log
-.superpowers/

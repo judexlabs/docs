@@ -1,14 +1,7 @@
 import landminesAll from '@interfere/landmines/configs/all.json' with { type: 'json' };
 import { defineConfig, type UserConfig } from 'vite-plus';
 
-const ignorePatterns = [
-  'dist/**',
-  '.astro/**',
-  '.wrangler/**',
-  '.superpowers/**',
-  '**/*.astro',
-  '**/*.mdx',
-];
+const ignorePatterns = ['dist/**', '.astro/**', '.wrangler/**', '**/*.astro', '**/*.mdx'];
 
 export default defineConfig({
   fmt: {
