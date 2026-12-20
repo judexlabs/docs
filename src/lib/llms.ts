@@ -215,13 +215,11 @@ function dedentBlock(raw: string) {
 }
 
 function extractAttr(attrs: string, name: string) {
-  const doubleMatch = attrs.match(new RegExp(`\\b${name}="([^"]*)"`));
-
-  if (doubleMatch !== null) {
-    return doubleMatch[1];
-  }
-
-  return attrs.match(new RegExp(`\\b${name}='([^']*)'`))?.[1] ?? '';
+  return (
+    attrs.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] ??
+    attrs.match(new RegExp(`\\b${name}='([^']*)'`))?.[1] ??
+    ''
+  );
 }
 
 function findTagEnd(source: string, openStart: number) {
@@ -255,7 +253,12 @@ function findTagEnd(source: string, openStart: number) {
   return -1;
 }
 
-function transformBalancedTag(input: string, tagName: string, paired: boolean) {
+function transformBalancedTag(
+  input: string,
+  tagName: string,
+  paired: boolean,
+  render?: (attrs: string, body: string) => string,
+) {
   const openPattern = new RegExp(`[ \\t]*<${tagName}(?=[\\s>/])`, 'g');
   const closePattern = paired ? new RegExp(`[ \\t]*<\\/${tagName}>[ \\t]*`) : null;
   let result = input;
@@ -265,23 +268,24 @@ function transformBalancedTag(input: string, tagName: string, paired: boolean) {
     const start = match.index;
     const openEnd = findTagEnd(result, start);
 
-    if (openEnd === -1) {
-      break;
-    }
+    if (openEnd === -1) break;
 
+    const attrs = result.slice(start, openEnd).replace(new RegExp(`^\\s*<${tagName}`), '');
     let replacement = '';
     let endOffset = openEnd + 1;
 
     if (closePattern !== null) {
       const closeMatch = result.slice(endOffset).match(closePattern);
 
-      if (closeMatch === null || closeMatch.index === undefined) {
-        break;
-      }
+      if (closeMatch === null || closeMatch.index === undefined) break;
 
       const rawReplacement = dedentBlock(result.slice(endOffset, endOffset + closeMatch.index));
 
-      replacement = rawReplacement === '' ? '' : `\n${rawReplacement}\n`;
+      replacement = render
+        ? render(attrs, rawReplacement)
+        : rawReplacement
+          ? `\n${rawReplacement}\n`
+          : '';
 
       endOffset += closeMatch.index + closeMatch[0].length;
     } else {
@@ -301,6 +305,24 @@ function transformBalancedTag(input: string, tagName: string, paired: boolean) {
   }
 
   return result;
+}
+
+function parseTabLabels(attrs: string) {
+  const items = attrs.match(/\bitems\s*=\s*\{\s*\[([\s\S]*?)\]\s*\}/)?.[1] ?? '';
+
+  return new Map(
+    [...items.matchAll(/\{([^{}]+)\}/g)]
+      .map(
+        (obj) =>
+          [
+            obj[1].match(/\bvalue\s*:\s*(['"])((?:\\.|(?!\1).)*)\1/)?.[2],
+            obj[1]
+              .match(/\blabel\s*:\s*(['"])((?:\\.|(?!\1).)*)\1/)?.[2]
+              ?.replaceAll(/\\(['"])/g, '$1'),
+          ] as const,
+      )
+      .filter((entry): entry is [string, string] => Boolean(entry[0] && entry[1])),
+  );
 }
 
 function formatAside(attrs: string, inner: string) {
@@ -368,11 +390,18 @@ export function normalizeMdxToMarkdown(rawBody: string) {
     },
   );
 
-  const unwrapped = transformBalancedTag(
-    transformBalancedTag(withCards, 'TabItem', true),
-    'Tabs',
-    false,
-  )
+  const unwrapped = transformBalancedTag(withCards, 'Tabs', true, (tabsAttrs, tabsBody) => {
+    const labels = parseTabLabels(tabsAttrs);
+
+    const body = transformBalancedTag(tabsBody, 'TabItem', true, (itemAttrs, itemBody) => {
+      const label = labels.get(extractAttr(itemAttrs, 'value')) ?? '';
+      const content = [label ? `### ${label}` : '', itemBody].filter(Boolean).join('\n\n');
+
+      return content ? `\n${content}\n` : '';
+    });
+
+    return body ? `\n${body}\n` : '';
+  })
     .replace(/[ \t]*<\/?(?:Tabs|CardGrid|Steps)\b[^>]*>[ \t]*/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();

@@ -171,19 +171,48 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
       expect(html, `${rel} empty <p>`).not.toMatch(/<p>\s*<\/p>/i);
     }
   });
+
+  it('contains zero literal ** sequences in rendered article prose across all 38 content pages', () => {
+    for (const route of CONTRACTS.allContentRoutes) {
+      for (const locale of CONTRACTS.locales) {
+        const localized = toLocalizedRoute(route, locale.prefix);
+        const html = readRouteHtml(localized);
+
+        const contentMatch =
+          html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i) ??
+          html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+
+        expect(contentMatch, `${localized} should render article or main`).not.toBeNull();
+
+        const prose = (contentMatch ? contentMatch[1] : '')
+          .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+          .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+          .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, '')
+          .replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, '')
+          .replace(/<[^>]+>/g, '');
+
+        expect(prose, `${localized} must not contain literal **`).not.toContain('**');
+      }
+    }
+  });
 });
 
 describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
-  it('sets matching lang and hreflang alternates on all 19 EN and 19 ZH-CN pages', () => {
+  it('sets matching lang, canonical, and hreflang alternates on all 19 EN and 19 ZH-CN pages (and omits canonical on 404)', () => {
     for (const route of CONTRACTS.allContentRoutes) {
       const enUrl = getExpectedCanonicalUrl(route);
       const zhUrl = getExpectedCanonicalUrl(toLocalizedRoute(route, 'zh-cn'));
 
       for (const locale of CONTRACTS.locales) {
         const localized = toLocalizedRoute(route, locale.prefix);
+        const expectedCanonical = getExpectedCanonicalUrl(localized);
         const html = readRouteHtml(localized);
 
         expect(html, `${localized} html lang`).toContain(`<html lang="${locale.htmlLang}">`);
+
+        expect(html, `${localized} canonical`).toContain(
+          `<link rel="canonical" href="${expectedCanonical}">`,
+        );
 
         expect(html, `${localized} hreflang=en`).toContain(
           `<link rel="alternate" hreflang="en" href="${enUrl}">`,
@@ -198,9 +227,13 @@ describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
         );
       }
     }
+
+    expect(readDistFile('404.html'), '404.html must omit canonical').not.toContain(
+      'rel="canonical"',
+    );
   });
 
-  it('prevents unprefixed /browser-extension <a> links inside dist/zh-cn/** except the language switcher', () => {
+  it('prevents unprefixed / and /browser-extension <a> links inside dist/zh-cn/** outside the language switcher', () => {
     const zhFiles = walkFiles(path.join(distDir, 'zh-cn')).filter((file) => file.endsWith('.html'));
 
     expect(zhFiles).toHaveLength(19);
@@ -211,13 +244,25 @@ describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
       const html = fs.readFileSync(file, 'utf8');
       const rel = path.relative(repoRoot, file);
 
-      for (const match of html.matchAll(/<a\b([^>]*\bhref="(\/browser-extension[^"]*)"[^>]*)>/gi)) {
-        const attrs = match[1];
-        const href = match[2];
+      const withoutSwitcher = html.replace(
+        /<hamur-menu-link-item\b[^>]*>([\s\S]*?)<\/hamur-menu-link-item>/gi,
+        (_block, inner: string) => {
+          for (const match of inner.matchAll(
+            /<a\b([^>]*\bhref="(\/(?:$|[?#]|browser-extension[^"]*))"[^>]*)>/gi,
+          )) {
+            if (!/\bhreflang="en"/.test(match[1])) {
+              violations.push(`${rel}: switcher link missing hreflang="en": "${match[2]}"`);
+            }
+          }
 
-        if (!/\bhreflang="en"/.test(attrs)) {
-          violations.push(`${rel}: unprefixed ZH-CN doc link "${href}"`);
-        }
+          return '';
+        },
+      );
+
+      for (const match of withoutSwitcher.matchAll(
+        /<a\b[^>]*\bhref="(\/(?:$|[?#]|browser-extension[^"]*))"[^>]*>/gi,
+      )) {
+        violations.push(`${rel}: unprefixed ZH-CN link "${match[1]}"`);
       }
     }
 
@@ -311,10 +356,8 @@ describe('dual-language browser-extension content contracts', () => {
 
 describe('public-repo hygiene (zero Pagefind exemptions)', () => {
   it('contains zero forbidden patterns across src/, scripts/, public/, root configs/docs, and dist/', () => {
-    const excluded = new Set([CONTRACTS.selfFile]);
-
     const filesToScan = [
-      ...walkFiles(path.join(repoRoot, 'src'), excluded),
+      ...walkFiles(path.join(repoRoot, 'src')),
       ...walkFiles(path.join(repoRoot, 'scripts')),
       ...walkFiles(path.join(repoRoot, 'public')),
       path.join(repoRoot, 'README.md'),
@@ -329,7 +372,15 @@ describe('public-repo hygiene (zero Pagefind exemptions)', () => {
     const violations: string[] = [];
 
     for (const file of filesToScan) {
-      const content = fs.readFileSync(file, 'utf8');
+      const rawContent = fs.readFileSync(file, 'utf8');
+
+      const content =
+        path.resolve(file) === CONTRACTS.selfFile
+          ? rawContent
+              .replace(/forbiddenPatterns:\s*\[[\s\S]*?\],/, '')
+              .replace(/agentsPolicyLiterals:\s*new Set\(\[[\s\S]*?\]\),/, '')
+          : rawContent;
+
       const rel = path.relative(repoRoot, file);
 
       for (const pattern of CONTRACTS.forbiddenPatterns) {

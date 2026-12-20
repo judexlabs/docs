@@ -24,7 +24,7 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
   data-pagefind-ignore
   class="sticky top-0 z-40 border-b border-hairline bg-canvas/90 backdrop-blur-md"
 >
-  <div class="mx-auto flex min-h-14 w-full max-w-[88rem] items-center justify-between gap-3 px-4 sm:px-6">
+  <div class="mx-auto flex min-h-14 w-full max-w-[88rem] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
     <div class="flex min-w-0 items-center gap-2 sm:gap-3">
       {showMobileNavTrigger && (
         <button
@@ -59,11 +59,12 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
           <JudexMarkLight class="judex-mark-light h-5 w-5" />
           <JudexMarkDark class="judex-mark-dark h-5 w-5" />
         </span>
-        <span class="truncate font-mono text-[0.8125rem] font-semibold tracking-[0.09em] text-ink uppercase">
+        <span class="hidden truncate font-mono text-[0.8125rem] font-semibold tracking-[0.09em] text-ink uppercase sm:inline">
           Judex Labs
         </span>
-        <span class="text-ink-subtle" aria-hidden="true">/</span>
-        <span class="judex-motion-color text-sm font-medium text-ink-muted group-hover:text-ink">
+        <span class="hidden shrink-0 text-ink-subtle sm:inline" aria-hidden="true">/</span>
+        <span class="sr-only sm:hidden">Judex Labs </span>
+        <span class="judex-motion-color shrink-0 whitespace-nowrap text-sm font-medium text-ink-muted group-hover:text-ink">
           {ui.docsLabel}
         </span>
       </a>
@@ -78,6 +79,7 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
         type="button"
         data-search-trigger
         aria-label={ui.searchButtonLabel}
+        aria-keyshortcuts="Meta+K Control+K"
         class="judex-motion-color inline-flex min-h-8.5 cursor-pointer items-center gap-2 rounded-full border border-hairline bg-surface px-2.5 text-sm text-ink-muted hover:border-hairline-strong hover:bg-surface-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
       >
         <svg

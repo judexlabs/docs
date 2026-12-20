@@ -45,18 +45,18 @@ function normalizeResultUrl(rawUrl: string) {
 
   const trimmed = withoutIndex.replace(/\/+(?=$|[?#])/, '');
 
-  return trimmed === '' ? '/' : trimmed;
+  return trimmed === '' || trimmed.startsWith('?') || trimmed.startsWith('#')
+    ? `/${trimmed}`
+    : trimmed;
 }
 
-function decodeHtmlEntities(input: string) {
-  const parser = new DOMParser();
-
+function decodeHtmlEntities(parser: DOMParser, input: string) {
   const doc = parser.parseFromString(input, 'text/html');
 
   return doc.body.textContent ?? input;
 }
 
-function appendSanitizedExcerpt(container: HTMLElement, htmlExcerpt: string) {
+function appendSanitizedExcerpt(container: HTMLElement, htmlExcerpt: string, parser: DOMParser) {
   const safeParts = htmlExcerpt.split(/(<\/?mark>)/gi);
 
   let insideMark = false;
@@ -80,7 +80,7 @@ function appendSanitizedExcerpt(container: HTMLElement, htmlExcerpt: string) {
       continue;
     }
 
-    const decoded = decodeHtmlEntities(part);
+    const decoded = decodeHtmlEntities(parser, part);
 
     if (insideMark) {
       const mark = document.createElement('mark');
@@ -142,6 +142,8 @@ function initSearch() {
     devUnavailable: dialog.dataset.msgDev ?? 'Search index unavailable.',
   };
 
+  const entityParser = new DOMParser();
+
   let pagefindPromise: Promise<PagefindModule | null> | null = null;
 
   let debounceTimer: number | null = null;
@@ -149,6 +151,14 @@ function initSearch() {
   let searchSeq = 0;
 
   let activeIndex = -1;
+
+  const clearDebounceTimer = () => {
+    if (debounceTimer !== null) {
+      window.clearTimeout(debounceTimer);
+
+      debounceTimer = null;
+    }
+  };
 
   const ensurePagefind = () => {
     if (pagefindPromise === null) {
@@ -161,11 +171,27 @@ function initSearch() {
   const getResultLinks = () =>
     Array.from(resultsList.querySelectorAll<HTMLAnchorElement>('[data-search-result-link]'));
 
+  const resetComboboxAria = () => {
+    input.setAttribute('aria-expanded', 'false');
+
+    input.removeAttribute('aria-activedescendant');
+  };
+
+  const closeSearch = () => {
+    clearDebounceTimer();
+
+    dialog.open = false;
+
+    resetComboboxAria();
+  };
+
   const setActiveIndex = (nextIndex: number) => {
     const links = getResultLinks();
 
     if (links.length === 0) {
       activeIndex = -1;
+
+      input.removeAttribute('aria-activedescendant');
 
       return;
     }
@@ -182,6 +208,8 @@ function initSearch() {
       link.setAttribute('aria-selected', selected ? 'true' : 'false');
 
       if (selected) {
+        input.setAttribute('aria-activedescendant', link.id);
+
         link.scrollIntoView({ block: 'nearest' });
       }
     }
@@ -197,10 +225,22 @@ function initSearch() {
     statusEl.hidden = false;
 
     activeIndex = -1;
+
+    resetComboboxAria();
   };
 
   const openSearch = () => {
     dialog.open = true;
+
+    const links = getResultLinks();
+
+    if (!resultsList.hidden && links.length > 0) {
+      const activeLink = links[activeIndex] ?? links[0];
+
+      input.setAttribute('aria-expanded', 'true');
+
+      input.setAttribute('aria-activedescendant', activeLink.id);
+    }
 
     void ensurePagefind();
 
@@ -275,6 +315,8 @@ function initSearch() {
 
       const link = document.createElement('a');
 
+      link.id = `search-result-option-${index}`;
+
       link.href = normalizeResultUrl(item.url);
 
       link.setAttribute('role', 'option');
@@ -300,7 +342,7 @@ function initSearch() {
 
         excerpt.className = 'judex-search-result-excerpt';
 
-        appendSanitizedExcerpt(excerpt, item.excerpt);
+        appendSanitizedExcerpt(excerpt, item.excerpt, entityParser);
 
         link.append(excerpt);
       }
@@ -310,7 +352,7 @@ function initSearch() {
       });
 
       link.addEventListener('click', () => {
-        dialog.open = false;
+        closeSearch();
       });
 
       li.append(link);
@@ -325,6 +367,10 @@ function initSearch() {
     resultsList.hidden = false;
 
     activeIndex = 0;
+
+    input.setAttribute('aria-expanded', 'true');
+
+    input.setAttribute('aria-activedescendant', 'search-result-option-0');
   };
 
   for (const trigger of triggers) {
@@ -368,7 +414,7 @@ function initSearch() {
       if (target !== undefined) {
         event.preventDefault();
 
-        dialog.open = false;
+        closeSearch();
 
         window.location.assign(target.href);
       }
@@ -385,11 +431,9 @@ function initSearch() {
     }
 
     if (!isOpen) {
-      if (debounceTimer !== null) {
-        window.clearTimeout(debounceTimer);
+      clearDebounceTimer();
 
-        debounceTimer = null;
-      }
+      resetComboboxAria();
 
       return;
     }
@@ -413,7 +457,7 @@ function initSearch() {
     event.preventDefault();
 
     if (dialog.open) {
-      dialog.open = false;
+      closeSearch();
     } else {
       openSearch();
     }

@@ -13,7 +13,7 @@ async function writeFilteredFile(file) {
 
   const targetPath = path.resolve(PAGEFIND_DIR, file.path);
 
-  if (targetPath !== PAGEFIND_DIR && !targetPath.startsWith(`${PAGEFIND_DIR}${path.sep}`)) {
+  if (!targetPath.startsWith(`${PAGEFIND_DIR}${path.sep}`)) {
     throw new Error(`Refusing to write outside dist/pagefind/: ${file.path}`);
   }
 

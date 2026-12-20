@@ -36,6 +36,16 @@ describe('LLM endpoints and hub MCP links', () => {
       expect(llmsFull, `llms-full.txt should include rule ${ruleId}`).toContain(ruleId);
     }
 
+    for (const heading of [
+      '### Antigravity',
+      '### Claude Code',
+      '### Codex',
+      '### DeepSeek Harness (dsh)',
+      '### Other MCP Clients',
+    ]) {
+      expect(llmsFull, `llms-full.txt should include tab heading ${heading}`).toContain(heading);
+    }
+
     for (const tool of CONTRACTS.mcpTools) {
       expect(llmsFull, `llms-full.txt should include tool ${tool}`).toContain(tool);
     }
@@ -151,7 +161,7 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
       expect(troubleHtml).toContain('@judexlabs/browser-extension-protocol');
 
       for (const symbol of CONTRACTS.protocolExports) {
-        expect(troubleHtml, `${troubleRoute} should export ${symbol}`).toContain(symbol);
+        expect(troubleHtml, `${troubleRoute} should document ${symbol}`).toContain(symbol);
       }
     }
   });

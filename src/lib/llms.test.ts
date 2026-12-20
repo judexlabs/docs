@@ -138,6 +138,8 @@ describe('normalizeMdxToMarkdown', () => {
 
     expect(output).toContain('### Popup\n\nQuick actions from the toolbar. `Veto`');
     expect(output).toContain('1. **First step**');
+    expect(output).toContain('### Antigravity\n\nRun the CLI:');
+    expect(output).not.toContain('### Other');
     expect(output).toContain('```bash\nagy plugin install judex\n```');
     expect(output).toContain('| `layout/horizontal-overflow` | `Veto` |');
     expect(output).not.toMatch(/<\/?(Aside|Badge|Card|CardGrid|Steps|Tabs|TabItem)\b/);
@@ -204,5 +206,15 @@ describe('loadEnglishLlmsRecords, buildLlmsIndex, and buildLlmsFull', () => {
     expect(outsideCodeFences).not.toMatch(/^import\s+/m);
     expect(outsideCodeFences).not.toContain('import {');
     expect(outsideCodeFences).not.toMatch(/<\/?(Aside|Badge|Card|CardGrid|Steps|Tabs|TabItem)\b/);
+
+    for (const heading of [
+      '### Antigravity',
+      '### Claude Code',
+      '### Codex',
+      '### DeepSeek Harness (dsh)',
+      '### Other MCP Clients',
+    ]) {
+      expect(full, `expected ${heading} in llms-full.txt`).toContain(heading);
+    }
   });
 });

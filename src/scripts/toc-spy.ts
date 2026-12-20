@@ -16,7 +16,13 @@ function initTocSpy() {
       continue;
     }
 
-    const id = decodeURIComponent(hash.slice(1));
+    let id: string;
+
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      continue;
+    }
 
     const heading = document.getElementById(id);
 

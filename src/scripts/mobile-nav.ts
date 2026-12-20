@@ -39,6 +39,8 @@ function initMobileNav() {
   for (const trigger of triggers) {
     trigger.addEventListener('click', () => {
       drawer.open = true;
+
+      setExpanded(true);
     });
   }
 
@@ -47,8 +49,20 @@ function initMobileNav() {
   for (const link of navLinks) {
     link.addEventListener('click', () => {
       drawer.open = false;
+
+      setExpanded(false);
     });
   }
+
+  const desktopQuery = window.matchMedia('(min-width: 1024px)');
+
+  desktopQuery.addEventListener('change', (event) => {
+    if (event.matches) {
+      drawer.open = false;
+
+      setExpanded(false);
+    }
+  });
 }
 
 initMobileNav();
