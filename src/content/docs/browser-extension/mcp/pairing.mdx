@@ -7,8 +7,8 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 
 `@judexlabs/browser-extension-mcp` reads pairing credentials directly from `~/.judex/mcp-bridge.json` at runtime, so no secrets belong inside plugin manifests, MCP client configurations, or git repositories.
 
-<Aside type="note" title="Browser verification status">
-  The Judex extension targets **Google Chrome**, **Microsoft Edge**, and **Firefox** (MV3). Loopback MCP Bridge pairing is currently verified on **Google Chrome**; manual verification on Edge and Firefox is pending.
+<Aside type="note" title="Browser compatibility">
+  The Judex extension and loopback MCP Bridge target **Google Chrome (Manifest V3)**.
 </Aside>
 
 ## First-Time Pairing Checklist
@@ -62,7 +62,7 @@ Judex separates loopback development origins from external websites so agents on
 | `127.0.0.1` | **Auto-allowed** on any port (`http://` or `https://`). |
 | `[::1]` | **Auto-allowed** on any port (`http://` or `https://`). |
 | Staging, preview, or production hostnames | **Explicit opt-in required.** Enable **Allow Agent on this site** in the Judex Popup or Side Panel, or add the exact origin in Options `#mcp`. |
-| Browser-internal pages (`chrome://`, `edge://`, `about:`, extension stores) | **Always blocked.** Tools return `RESTRICTED_PAGE` when targeting restricted schemes. |
+| Browser-internal pages (`chrome://`, `chrome-extension://`, `about:`, Chrome Web Store) | **Always blocked.** Tools return `RESTRICTED_PAGE` when targeting restricted schemes. |
 
 ## Safety Rules
 

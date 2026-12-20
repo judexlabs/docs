@@ -25,16 +25,6 @@ export const DOCS_CONFIG = {
       url: null,
       label: 'Chrome Web Store (review pending)',
     },
-    edge: {
-      status: 'review-pending',
-      url: null,
-      label: 'Microsoft Edge Add-ons (review pending)',
-    },
-    firefox: {
-      status: 'review-pending',
-      url: null,
-      label: 'Firefox Add-ons (review pending)',
-    },
   },
 } as const satisfies {
   siteUrl: string;
@@ -48,5 +38,5 @@ export const DOCS_CONFIG = {
   mcpPackageStatus: 'unpublished' | 'published';
   version: string;
   supportEmail: string;
-  stores: Record<'chrome' | 'edge' | 'firefox', StoreInfo>;
+  stores: Record<'chrome', StoreInfo>;
 };

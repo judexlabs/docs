@@ -389,17 +389,24 @@ describe('browser-extension content contracts', () => {
     }
   });
 
-  it('documents all 8 permissions, Firefox disclosures, and privacy policy link', () => {
+  it('documents all 8 permissions, data disclosures, and privacy policy link', () => {
     const html = readRouteHtml('browser-extension/security-and-permissions');
 
     for (const permission of REQUIRED_PERMISSIONS) {
       expect(html, `security page should list permission ${permission}`).toContain(permission);
     }
 
-    expect(html).toContain('sidebar_action');
     expect(html).toContain('websiteContent');
-    expect(html).toContain('about:addons');
     expect(html).toContain('https://judexlabs.com/privacy/browser-extension');
+
+    for (const removed of [
+      'sidebar_action',
+      'about:addons',
+      'Firefox Add-ons',
+      'Microsoft Edge Add-ons',
+    ]) {
+      expect(html, `security page must not contain ${removed}`).not.toContain(removed);
+    }
   });
 
   it('documents Store Review Pending without private build commands on installation', () => {

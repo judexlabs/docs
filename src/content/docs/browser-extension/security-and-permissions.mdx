@@ -1,6 +1,6 @@
 ---
 title: Security & Permissions
-description: Local-first architecture, full 8-permission breakdown, loopback MCP security model, and Firefox data collection disclosures for Judex 0.1.0.
+description: Local-first architecture, full 8-permission breakdown, and loopback MCP security model for Judex 0.1.0.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -22,31 +22,16 @@ Judex never sells user data, never uses page content for advertising or unrelate
 
 The extension declares minimal MV3 permissions with no `<all_urls>` wildcard.
 
-| Permission | Type | Applies To | Why It Is Needed |
-| --- | --- | --- | --- |
-| `sidePanel` | `permissions` | Chrome, Edge | Hosts the persistent Judex Side Panel workspace alongside the active webpage so you can inspect audit findings, element details, and theme previews without closing the panel. Firefox uses `sidebar_action` instead and omits this permission. |
-| `tabs` | `permissions` | All | Reads the active tab's URL and title to determine whether the page is inspectable (skipping restricted browser/store URLs), updates panel context when switching tabs, and captures the visible tab screenshot only when explicitly requested for optional AI Critique or a paired local agent. |
-| `activeTab` | `permissions` | All | Grants user-gesture access to the currently active tab when you click the extension icon, run an audit, or toggle Element Probe with `Alt+Shift+P`. |
-| `scripting` | `permissions` | All | Injects the on-page inspection overlay, Element Probe UI, and theme preview styles on demand when you audit or probe a webpage, and reads page framework metadata without running permanent scripts on every page load. |
-| `storage` | `permissions` | All | Saves user preferences locally (language, appearance theme, floating toolbar mode, pinned origins, optional BYOK AI configuration, and optional local Agent bridge settings). |
-| `alarms` | `permissions` | All | Schedules lightweight periodic keepalive checks only when you enable the optional local loopback Agent bridge so the connection recovers reliably when the browser wakes up. |
-| `http://*/*` | `host_permissions` | All | Lets developers audit, probe, highlight, and preview theme adjustments on local HTTP development servers (such as `http://localhost` and `http://127.0.0.1`) and staging HTTP websites from the persistent Side Panel. |
-| `https://*/*` | `host_permissions` | All | Lets developers audit, probe, highlight, and preview theme adjustments on any HTTPS website from the persistent Side Panel, and send optional BYOK AI Critique requests to the HTTPS endpoint you configure. |
-
-## Firefox `data_collection_permissions`
-
-Firefox builds declare explicit MV3 data collection metadata:
-
-```json
-{
-  "required": ["none"],
-  "optional": ["websiteContent"]
-}
-```
-
-- **No required collection:** Core audits, Probe, and Theme Sandbox work with zero required data collection.
-- **Runtime prompt for AI Critique:** Clicking **Run AI Critique** in Firefox triggers the native runtime permission prompt for `websiteContent` before any data leaves the browser.
-- **Revoke anytime:** Open `about:addons` → **Permissions and Data** to inspect or revoke `websiteContent` at any time.
+| Permission | Type | Why It Is Needed |
+| --- | --- | --- |
+| `sidePanel` | `permissions` | Hosts the persistent Judex Side Panel workspace alongside the active webpage so you can inspect audit findings, element details, and theme previews without closing the panel. |
+| `tabs` | `permissions` | Reads the active tab's URL and title to determine whether the page is inspectable (skipping restricted browser/store URLs), updates panel context when switching tabs, and captures the visible tab screenshot only when explicitly requested for optional AI Critique or a paired local agent. |
+| `activeTab` | `permissions` | Grants user-gesture access to the currently active tab when you click the extension icon, run an audit, or toggle Element Probe with `Alt+Shift+P`. |
+| `scripting` | `permissions` | Injects the on-page inspection overlay, Element Probe UI, and theme preview styles on demand when you audit or probe a webpage, and reads page framework metadata without running permanent scripts on every page load. |
+| `storage` | `permissions` | Saves user preferences locally (language, appearance theme, floating toolbar mode, pinned origins, optional BYOK AI configuration, and optional local Agent bridge settings). |
+| `alarms` | `permissions` | Schedules lightweight periodic keepalive checks only when you enable the optional local loopback Agent bridge so the connection recovers reliably when the browser wakes up. |
+| `http://*/*` | `host_permissions` | Lets developers audit, probe, highlight, and preview theme adjustments on local HTTP development servers (such as `http://localhost` and `http://127.0.0.1`) and staging HTTP websites from the persistent Side Panel. |
+| `https://*/*` | `host_permissions` | Lets developers audit, probe, highlight, and preview theme adjustments on any HTTPS website from the persistent Side Panel, and send optional BYOK AI Critique requests to the HTTPS endpoint you configure. |
 
 ## Loopback MCP Bridge Safety
 
@@ -57,8 +42,8 @@ When you opt into connecting a local coding agent via [`@judexlabs/browser-exten
 - **Origin allowlist:** Local development origins (`localhost`, `127.0.0.1`, and `[::1]`) are authorized automatically. Any other origin requires explicit opt-in via **"Allow Agent on this site"** in the Popup/Side Panel or in Options.
 - **No tab focus stealing:** Viewport capture requires the target tab to already be active. Judex never switches windows or steals focus from your work.
 
-<Aside type="note" title="Browser verification note">
-  The Judex extension targets Chrome, Edge, and Firefox (MV3). Verification for the optional local MCP Bridge currently covers **Google Chrome**; manual bridge verification on Edge and Firefox is pending.
+<Aside type="note" title="Browser compatibility">
+  Judex targets **Google Chrome (Manifest V3)**, including the optional local loopback MCP Bridge.
 </Aside>
 
 ## Privacy Policy & Contact

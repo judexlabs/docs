@@ -1,6 +1,6 @@
 ---
 title: AI Critique
-description: Configure an optional bring-your-own-key OpenAI-compatible endpoint for design critique, understand data flow, and manage Firefox runtime permission prompts.
+description: Configure an optional bring-your-own-key OpenAI-compatible endpoint for design critique and understand how data flows from your browser.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -41,14 +41,6 @@ It is strictly **bring-your-own-key (BYOK)** and **disabled until you configure 
    Read qualitative design and usability suggestions next to the deterministic `Veto` and `Warn` findings. Keep deterministic Inquest as your verification check after changing code.
 
 </Steps>
-
-## Firefox Runtime Permission Prompt
-
-In Firefox, Judex declares `data_collection_permissions` with `"required": ["none"]` and `"optional": ["websiteContent"]`:
-
-- Clicking **Run AI Critique** triggers Firefox's **native runtime permission prompt** for `websiteContent` before any data leaves the browser.
-- If you decline the prompt, no request is sent — core audits, Element Probe, and Theme Sandbox continue working normally.
-- You can inspect or revoke the `websiteContent` permission anytime under **`about:addons` → Permissions and Data**.
 
 ## Related Guides
 

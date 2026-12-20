@@ -7,8 +7,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 `@judexlabs/browser-extension-mcp` registers **10** `judex_*` tools over stdio MCP. Every tool returns human-readable Markdown, structured JSON, or both (controlled by `format` where supported). On errors, tools return `isError: true` with `[McpErrorCode] <message>` and actionable remediation guidance.
 
-<Aside type="note" title="Browser verification status">
-  All 10 tools are currently verified against **Google Chrome**. The extension targets Chrome, Edge, and Firefox (MV3), with manual Edge and Firefox MCP Bridge verification pending. Browser-internal pages (`chrome://`, `edge://`, `about:`) cannot be inspected and return `RESTRICTED_PAGE`.
+<Aside type="note" title="Browser compatibility">
+  All 10 tools target **Google Chrome (Manifest V3)**. Browser-internal pages (`chrome://`, `chrome-extension://`, `about:`) cannot be inspected and return `RESTRICTED_PAGE`.
 </Aside>
 
 ## Overview Matrix

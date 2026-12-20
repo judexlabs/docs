@@ -11,8 +11,8 @@ The **Judex MCP Bridge** connects local coding agents to your live **Google Chro
 
 All transport stays strictly on loopback (`127.0.0.1`). Judex never opens a public port, never embeds secrets in plugin manifests, and never drives the page as a headless browser.
 
-<Aside type="note" title="Browser verification status">
-  The Judex extension targets **Google Chrome**, **Microsoft Edge**, and **Firefox** (MV3). The MCP Bridge is currently verified on **Google Chrome**; manual cross-browser verification on Edge and Firefox is pending. Browser-internal pages such as `chrome://`, `edge://`, `about:`, and extension stores cannot be inspected.
+<Aside type="note" title="Browser compatibility">
+  The Judex extension and loopback MCP Bridge target **Google Chrome (Manifest V3)**. Browser-internal pages such as `chrome://`, `chrome-extension://`, `about:`, and Chrome Web Store domains cannot be inspected.
 </Aside>
 
 ## Loopback Architecture

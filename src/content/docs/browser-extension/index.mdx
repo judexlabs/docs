@@ -27,8 +27,8 @@ See the [Rule Reference](/browser-extension/rules) for all 14 rule IDs, severiti
   <Card title="Popup" icon="rocket">
     Quick actions from the browser toolbar: trigger an Inquest, toggle Element Probe (`Alt+Shift+P`), open the Side Panel, or authorize the active origin for an optional local coding agent.
   </Card>
-  <Card title="Side Panel (Sidebar)" icon="open-book">
-    Persistent workspace beside the active page for reviewing grouped findings, jumping straight to affected nodes, inspecting Element Probe details, previewing themes, and running optional AI Critique. Firefox exposes this surface via `sidebar_action`.
+  <Card title="Side Panel" icon="open-book">
+    Persistent workspace beside the active page for reviewing grouped findings, jumping straight to affected nodes, inspecting Element Probe details, previewing themes, and running optional AI Critique.
   </Card>
   <Card title="Floating Toolbar" icon="puzzle">
     Optional lightweight on-page controls for one-click audit, Probe, and overlay cleanup. Behavior and pinned sites are configurable from Options.
@@ -46,14 +46,13 @@ See the [Rule Reference](/browser-extension/rules) for all 14 rule IDs, severiti
 | Element Probe (`Alt+Shift+P`, geometry, spacing, styles, peer distance) | Shipped |
 | Live Theme Sandbox (`5` built-in presets, contrast safeguards, before/after toggle) | Shipped |
 | Optional BYOK AI Critique (OpenAI-compatible endpoint) | Shipped |
-| Optional local loopback Agent bridge (`127.0.0.1`) | Shipped (verified on Google Chrome) |
+| Optional local loopback Agent bridge (`127.0.0.1`) | Shipped |
 | English & Simplified Chinese (`zh_CN`) runtime localization | Shipped |
-| Store listings (Chrome, Edge, Firefox) | Review pending |
-| Edge & Firefox MCP Bridge verification | Pending manual verification |
+| Chrome Web Store listing | Review pending |
 | Expanded rule coverage & store-driven updates | Planned |
 
 <Aside type="note" title="Browser compatibility">
-  The Judex extension package targets **Google Chrome**, **Microsoft Edge**, and **Firefox** using Manifest V3. Verification for the optional local MCP Bridge currently covers **Google Chrome**; manual bridge verification on Edge and Firefox is pending.
+  The Judex extension targets **Google Chrome** using Manifest V3.
 </Aside>
 
 ## Next Steps

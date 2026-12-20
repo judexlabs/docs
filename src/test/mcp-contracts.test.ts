@@ -314,7 +314,7 @@ describe('MCP & Agent Plugins content contracts', () => {
     const allMcpHtml = combined.join('\n');
 
     expect(allMcpHtml).toContain('chrome://');
-    expect(allMcpHtml).toContain('edge://');
+    expect(allMcpHtml).toContain('chrome-extension://');
     expect(allMcpHtml).toContain('about:');
   });
 });
