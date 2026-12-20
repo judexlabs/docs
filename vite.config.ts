@@ -18,7 +18,10 @@ export default defineConfig({
       typeCheck: true,
     },
     rules: {
-      'landmines/package-scripts': ['warn', { names: ['prepack', 'check'] }],
+      'landmines/package-scripts': [
+        'warn',
+        { names: ['prepack', 'check'], allow: { 'package.json': 1 } },
+      ],
       'vite-plus/prefer-vite-plus-imports': 'error',
     },
     overrides: [
@@ -26,6 +29,12 @@ export default defineConfig({
         files: ['src/test/docs-contracts.test.ts', 'src/test/mcp-contracts.test.ts'],
         rules: {
           'landmines/test-dir-only-cross-functional': 'off',
+        },
+      },
+      {
+        files: ['scripts/build-pagefind.mjs'],
+        rules: {
+          'landmines/no-scripts-directory': 'off',
         },
       },
     ],
