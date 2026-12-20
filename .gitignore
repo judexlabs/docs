@@ -1,0 +1,15 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Editor / OS / scratch artifacts
+.DS_Store
+*.log
+.superpowers/

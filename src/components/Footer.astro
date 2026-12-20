@@ -1,0 +1,24 @@
+---
+import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
+import { DOCS_CONFIG } from '../config/docs';
+---
+
+<DefaultFooter />
+
+<div class="judex-footer-legal" aria-label="Licensing and legal links">
+  <p>
+    Docs: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
+    Code snippets: <a href={`${DOCS_CONFIG.docsRepoUrl}/blob/main/LICENSE-MIT`}>MIT</a> ·
+    Judex &amp; Judex Labs trademarks reserved (All Rights Reserved).
+  </p>
+  <ul class="judex-footer-links">
+    <li><a href={DOCS_CONFIG.portalUrl}>Portal</a></li>
+    <li><a href={DOCS_CONFIG.privacyUrl}>Privacy Policy</a></li>
+    <li><a href={DOCS_CONFIG.privacyExtensionUrl}>Extension Privacy</a></li>
+    <li>
+      <a href={`mailto:${DOCS_CONFIG.supportEmail}`}>
+        {DOCS_CONFIG.supportEmail}
+      </a>
+    </li>
+  </ul>
+</div>

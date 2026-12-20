@@ -1,0 +1,45 @@
+import landminesAll from '@interfere/landmines/configs/all.json' with { type: 'json' };
+import { defineConfig, type UserConfig } from 'vite-plus';
+
+const ignorePatterns = [
+  'dist/**',
+  '.astro/**',
+  '.wrangler/**',
+  '.superpowers/**',
+  '**/*.astro',
+  '**/*.mdx',
+];
+
+export default defineConfig({
+  fmt: {
+    singleQuote: true,
+    semi: true,
+    sortPackageJson: true,
+    ignorePatterns,
+  },
+  lint: {
+    extends: [landminesAll as NonNullable<UserConfig['lint']>],
+    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+    options: {
+      typeAware: true,
+      typeCheck: true,
+    },
+    rules: {
+      'landmines/package-scripts': ['warn', { names: ['prepack', 'check'] }],
+      'vite-plus/prefer-vite-plus-imports': 'error',
+    },
+    overrides: [
+      {
+        files: ['src/test/docs-contracts.test.ts'],
+        rules: {
+          'landmines/test-dir-only-cross-functional': 'off',
+        },
+      },
+    ],
+    ignorePatterns,
+  },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
+  },
+});
