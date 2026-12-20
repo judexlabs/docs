@@ -101,7 +101,7 @@ const UI_COPY = {
       emptyPrompt: 'Type to search rules, workflows, and MCP tools.',
       loading: 'Searching…',
       noResults: 'No matching documentation pages found.',
-      devUnavailable: 'Search index is available in production builds (run pnpm build).',
+      devUnavailable: 'Search index is unavailable in this environment.',
       keyboardHints: {
         navigate: 'Navigate',
         select: 'Open',
@@ -141,7 +141,7 @@ const UI_COPY = {
   'zh-cn': {
     siteName: 'Judex Labs 文档',
     docsLabel: '文档',
-    productBadge: 'Browser Extension',
+    productBadge: '浏览器扩展',
     skipToContent: '跳至正文',
     openMenuLabel: '打开导航',
     closeMenuLabel: '关闭导航',
@@ -169,7 +169,7 @@ const UI_COPY = {
       emptyPrompt: '输入关键词以搜索规则、工作流与 MCP 工具。',
       loading: '正在搜索…',
       noResults: '未找到匹配的文档页面。',
-      devUnavailable: '搜索索引仅在构建产物中可用（请先运行 pnpm build）。',
+      devUnavailable: '当前环境暂无可用搜索索引。',
       keyboardHints: {
         navigate: '选择',
         select: '打开',

@@ -109,6 +109,7 @@ describe('ui copy and hub data', () => {
       expect(ui.search.placeholder.length).toBeGreaterThan(0);
       expect(ui.search.noResults.length).toBeGreaterThan(0);
       expect(ui.search.devUnavailable.length).toBeGreaterThan(0);
+      expect(ui.search.devUnavailable).not.toContain('pnpm build');
       expect(ui.toc.title.length).toBeGreaterThan(0);
       expect(ui.pagination.previous.length).toBeGreaterThan(0);
       expect(ui.pagination.next.length).toBeGreaterThan(0);
@@ -117,6 +118,9 @@ describe('ui copy and hub data', () => {
       expect(ui.footer.codeLicenseLabel).toContain('MIT');
       expect(ui.notFound.title).toBe('404');
     }
+
+    expect(getUiCopy('en').productBadge).toBe('Browser Extension');
+    expect(getUiCopy('zh-cn').productBadge).toBe('浏览器扩展');
   });
 
   it('localizes hub data and links zh-cn quick links under /zh-cn/browser-extension', () => {

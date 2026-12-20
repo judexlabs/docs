@@ -2,7 +2,7 @@
 
 Official public documentation for Judex Labs products, hosted at [docs.judexlabs.com](https://docs.judexlabs.com).
 
-Built with [Astro](https://astro.build), [Starlight](https://starlight.astro.build), and deployed as static assets on Cloudflare Workers.
+Built with Astro 7, Tailwind CSS v4, `@hamur/ui-web`, Expressive Code, and pruned Pagefind with bilingual English (`/`) and Simplified Chinese (`/zh-cn`) documentation routes, deployed as static assets on Cloudflare Workers.
 
 ## Local Development
 
@@ -15,20 +15,27 @@ pnpm dev
 
 Available commands:
 
-| Command        | Description                                            |
-| -------------- | ------------------------------------------------------ |
-| `pnpm dev`     | Start local Astro dev server                           |
-| `pnpm build`   | Build static site, Pagefind index, sitemap, & llms.txt |
-| `pnpm preview` | Preview the built `dist/` bundle with Wrangler         |
-| `pnpm check`   | Run `astro check` and `vp check --deny-warnings`       |
-| `pnpm format`  | Format source and config files with `vp fmt`           |
-| `pnpm test`    | Run Vitest contract tests against repository & `dist/` |
+| Command        | Description                                                                        |
+| -------------- | ---------------------------------------------------------------------------------- |
+| `pnpm dev`     | Start local Astro dev server                                                       |
+| `pnpm build`   | Run `astro build && node scripts/build-pagefind.mjs` (HTML, sitemap, llms, search) |
+| `pnpm preview` | Preview the built `dist/` bundle with Wrangler                                     |
+| `pnpm check`   | Run `astro check` and `vp check --deny-warnings`                                   |
+| `pnpm format`  | Format source and config files with `vp fmt`                                       |
+| `pnpm test`    | Run Vitest contract tests against repository & `dist/`                             |
+
+## Architecture
+
+- **Framework & styling:** Astro 7 static output (`trailingSlash: 'never'`) with Tailwind CSS v4 and self-hosted fonts (`@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`).
+- **UI primitives & code blocks:** `@hamur/ui-web` accessible dialogs, menus, drawers, and tabs paired with Expressive Code syntax highlighting (Obsidian Dark & Paper Light).
+- **Search:** Pruned Pagefind index (`scripts/build-pagefind.mjs`) serving both `en` and `zh-cn` indexes without shipping unused Pagefind UI bundles.
+- **Localization:** Full bilingual EN (`/`) and Simplified Chinese (`/zh-cn`) docs with `hreflang` alternates (`en`, `zh-Hans`, `x-default`).
 
 ## Machine-Readable Endpoints
 
 - [`/llms.txt`](https://docs.judexlabs.com/llms.txt) — concise documentation index for coding agents
 - [`/llms-full.txt`](https://docs.judexlabs.com/llms-full.txt) — full documentation corpus
-- [`/sitemap-index.xml`](https://docs.judexlabs.com/sitemap-index.xml) — XML sitemap
+- [`/sitemap-index.xml`](https://docs.judexlabs.com/sitemap-index.xml) — XML sitemap covering all EN and ZH-CN canonical URLs
 
 ## Licensing & Trademarks
 

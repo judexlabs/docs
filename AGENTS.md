@@ -8,6 +8,14 @@
 - **Code snippets, examples, & site tooling:** MIT License (`MIT`, see `LICENSE-MIT`).
 - **Trademarks & brand assets:** **All Rights Reserved.** "Judex", "Judex Labs", logos, icons, and brand marks (`public/favicon.svg`, `public/icon-512.png`, `public/og-image.png`, `src/assets/judex-mark-*.svg`) are excluded from CC BY 4.0 and MIT and require written permission for reuse beyond nominative attribution.
 
+## Architecture
+
+- **Site engine:** Astro 7 static output (`output: 'static'`, `trailingSlash: 'never'`) with Tailwind CSS v4, `@hamur/ui-web`, and Expressive Code.
+- **Localization:** Bilingual English (`/`) and Simplified Chinese (`/zh-cn`) content under `src/content/docs/en/` and `src/content/docs/zh-cn/`, with `hreflang` alternates (`en`, `zh-Hans`, `x-default`).
+- **Search:** Pruned Pagefind build (`scripts/build-pagefind.mjs`) indexing both `en` and `zh-cn` without shipping unused `pagefind-ui.*`, `pagefind-modular-ui.*`, `pagefind-component-ui.*`, or `pagefind-highlight.js` assets.
+- **Interactive controls:** Use `@hamur/ui-web` primitives (dialogs, menus, drawers, tabs) instead of OS-native `<select>` controls.
+- **Machine-readable outputs:** Static `/llms.txt` and `/llms-full.txt` routes emitted alongside `sitemap-index.xml` and `sitemap-0.xml`.
+
 ## Public Hygiene & Security Boundaries
 
 - **Strictly self-contained:** never add relative `file:../` dependencies, sibling imports, or references to private repositories.
@@ -27,6 +35,7 @@ pnpm check
 pnpm test
 ```
 
-- Always run `pnpm build` before `pnpm test`, because `src/test/docs-contracts.test.ts` validates built artifacts under `dist/`.
+- `pnpm build` runs `astro build && node scripts/build-pagefind.mjs` to emit static HTML, sitemaps, `llms.txt`/`llms-full.txt`, and the pruned bilingual Pagefind index.
+- Always run `pnpm build` before `pnpm test`, because `src/test/docs-contracts.test.ts` and `src/test/mcp-contracts.test.ts` validate built artifacts under `dist/`.
 - Keep `trailingSlash: 'never'` in `astro.config.mjs` aligned with `"html_handling": "drop-trailing-slash"` and `"not_found_handling": "404-page"` in `wrangler.jsonc`.
 - Verify `git status` and `git diff` before committing to ensure no unintended files, secrets, or local paths are staged.
