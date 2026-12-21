@@ -1,0 +1,62 @@
+---
+title: Rule Reference
+description: Complete index of the 14 deterministic Inquest audit rules across Hard Defects (Veto), Visual Order (Warn), and Interaction Craft (Warn).
+---
+
+import Badge from '../../../../../components/mdx/Badge.astro';
+import Card from '../../../../../components/mdx/Card.astro';
+import CardGrid from '../../../../../components/mdx/CardGrid.astro';
+
+Inquest evaluates **14 canonical deterministic rules** organized into three groups. Every rule carries a stable rule ID, a default severity (`Veto` or `Warn`), a category (`layout`, `style`, or `interaction`), a scope (`inquest-and-probe` or `inquest-only`), and references to published W3C, WCAG, WAI-ARIA, or MDN specifications.
+
+## Rule Groups
+
+<CardGrid>
+  <Card title="Hard Defects (4 rules)" icon="warning">
+    <Badge text="Veto" variant="danger" /> Structural defects that break layout integrity, hide text, block clicks, or overlap UI boxes.
+
+    [Browse Hard Defects →](/inquest/rules/hard-defects)
+  </Card>
+  <Card title="Visual Order (6 rules)" icon="sun">
+    <Badge text="Warn" variant="caution" /> Readability, proportion, palette cohesion, spacing, alignment, and hierarchy checks.
+
+    [Browse Visual Order →](/inquest/rules/visual-order)
+  </Card>
+  <Card title="Interaction Craft (4 rules)" icon="puzzle">
+    <Badge text="Warn" variant="caution" /> Touch target sizing, stacking order, hover/focus feedback, and accessible form labeling.
+
+    [Browse Interaction Craft →](/inquest/rules/interaction-craft)
+  </Card>
+</CardGrid>
+
+## Severity & Scope Definitions
+
+| Term | Meaning |
+| --- | --- |
+| **`Veto`** | Hard structural defect that should be fixed before visual polish or release. |
+| **`Warn`** | Visual quality, readability, or usability finding to review in context and fix where appropriate. |
+| **`inquest-and-probe`** | Runs during both full-page [Audit](/inquest/workflows/audit) and single-element [Element Probe](/inquest/workflows/element-probe). |
+| **`inquest-only`** | Requires cross-element or whole-page context and runs only during full-page Audit. |
+
+## All 14 Rules at a Glance
+
+| Rule ID | Group | Category | Severity | Scope |
+| --- | --- | --- | --- | --- |
+| [`layout/horizontal-overflow`](/inquest/rules/hard-defects#layouthorizontal-overflow) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
+| [`layout/silent-text-clipping`](/inquest/rules/hard-defects#layoutsilent-text-clipping) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
+| [`layout/hit-test-occlusion`](/inquest/rules/hard-defects#layouthit-test-occlusion) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
+| [`layout/element-collision`](/inquest/rules/hard-defects#layoutelement-collision) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
+| [`style/low-contrast`](/inquest/rules/visual-order#stylelow-contrast) | `visual-order` | `style` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`layout/distorted-image`](/inquest/rules/visual-order#layoutdistorted-image) | `visual-order` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`style/palette-disorder`](/inquest/rules/visual-order#stylepalette-disorder) | `visual-order` | `style` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
+| [`layout/spacing-rhythm`](/inquest/rules/visual-order#layoutspacing-rhythm) | `visual-order` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
+| [`layout/micro-misalignment`](/inquest/rules/visual-order#layoutmicro-misalignment) | `visual-order` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
+| [`style/weak-hierarchy`](/inquest/rules/visual-order#styleweak-hierarchy) | `visual-order` | `style` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
+| [`layout/small-touch-target`](/inquest/rules/interaction-craft#layoutsmall-touch-target) | `interaction-craft` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`layout/stacking-z-index`](/inquest/rules/interaction-craft#layoutstacking-z-index) | `interaction-craft` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`interaction/missing-state-feedback`](/inquest/rules/interaction-craft#interactionmissing-state-feedback) | `interaction-craft` | `interaction` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`interaction/form-usability`](/inquest/rules/interaction-craft#interactionform-usability) | `interaction-craft` | `interaction` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+
+## Filtering by Rule Group
+
+When running audits through the companion local MCP Bridge, coding agents can pass `ruleGroups` (`hard-defects`, `visual-order`, or `interaction-craft`) to `inquest_run` to focus verification on one area at a time.

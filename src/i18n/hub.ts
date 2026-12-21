@@ -43,11 +43,11 @@ export function getHubData(locale: Locale) {
     return {
       title: 'Judex Labs 文档',
       description:
-        'Judex Labs 官方公开文档，涵盖 Judex 浏览器扩展、确定性审计规则、MCP 服务与编码 Agent 插件。',
+        'Judex Labs 官方公开文档，涵盖 Inquest 浏览器扩展、确定性审计规则、MCP 服务与编码 Agent 插件。',
       tagline: '面向工程师与编码 Agent 的确定性 UI 校验文档、规则参考与集成指南。',
       primaryAction: {
-        label: 'Browser Extension 文档',
-        href: toLocalePath('browser-extension', locale),
+        label: 'Inquest 文档',
+        href: toLocalePath('inquest', locale),
       },
       secondaryAction: {
         label: 'Agent 索引 (/llms.txt)',
@@ -55,31 +55,31 @@ export function getHubData(locale: Locale) {
       },
       productsHeading: '产品文档',
       extensionCard: {
-        title: 'Browser Extension',
+        title: 'Inquest',
         version: DOCS_CONFIG.version,
         summary:
           '在 Google Chrome 中对真实渲染页面执行布局、溢出、遮挡、对比度与交互缺陷检查，或通过本地回环 MCP 将实时检查结果接入本地编码 Agent。',
         quickLinks: [
           {
             label: '快速开始',
-            href: toLocalePath('browser-extension/quick-start', locale),
+            href: toLocalePath('inquest/quick-start', locale),
           },
           {
             label: '14 条规则',
-            href: toLocalePath('browser-extension/rules', locale),
+            href: toLocalePath('inquest/rules', locale),
           },
           {
             label: 'MCP 与插件',
-            href: toLocalePath('browser-extension/mcp', locale),
+            href: toLocalePath('inquest/mcp', locale),
           },
           {
             label: '安全与权限',
-            href: toLocalePath('browser-extension/security-and-permissions', locale),
+            href: toLocalePath('inquest/security-and-permissions', locale),
           },
         ],
         cta: {
-          label: '进入 Browser Extension 文档',
-          href: toLocalePath('browser-extension', locale),
+          label: '进入 Inquest 文档',
+          href: toLocalePath('inquest', locale),
         },
       },
       agentBand: {
@@ -105,12 +105,12 @@ export function getHubData(locale: Locale) {
   return {
     title: 'Judex Labs Docs',
     description:
-      'Official public documentation for Judex Labs products, including the Judex browser extension, audit rules, MCP server, and agent plugins.',
+      'Official public documentation for Judex Labs products, including the Inquest browser extension, audit rules, MCP server, and agent plugins.',
     tagline:
       'Deterministic UI verification documentation, rule references, and agent integration guides — built for engineers and coding agents.',
     primaryAction: {
-      label: 'Browser Extension Docs',
-      href: toLocalePath('browser-extension', locale),
+      label: 'Inquest Docs',
+      href: toLocalePath('inquest', locale),
     },
     secondaryAction: {
       label: 'Agent Index (/llms.txt)',
@@ -118,31 +118,31 @@ export function getHubData(locale: Locale) {
     },
     productsHeading: 'Products',
     extensionCard: {
-      title: 'Browser Extension',
+      title: 'Inquest',
       version: DOCS_CONFIG.version,
       summary:
         'Inspect rendered pages in Google Chrome for layout, overflow, occlusion, contrast, and interaction defects — or bridge live inspection results to your local coding agent over loopback MCP.',
       quickLinks: [
         {
           label: 'Quick Start',
-          href: toLocalePath('browser-extension/quick-start', locale),
+          href: toLocalePath('inquest/quick-start', locale),
         },
         {
           label: '14 Rules',
-          href: toLocalePath('browser-extension/rules', locale),
+          href: toLocalePath('inquest/rules', locale),
         },
         {
           label: 'MCP & Plugins',
-          href: toLocalePath('browser-extension/mcp', locale),
+          href: toLocalePath('inquest/mcp', locale),
         },
         {
           label: 'Security',
-          href: toLocalePath('browser-extension/security-and-permissions', locale),
+          href: toLocalePath('inquest/security-and-permissions', locale),
         },
       ],
       cta: {
-        label: 'Open Browser Extension Documentation',
-        href: toLocalePath('browser-extension', locale),
+        label: 'Open Inquest Documentation',
+        href: toLocalePath('inquest', locale),
       },
     },
     agentBand: {

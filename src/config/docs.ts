@@ -10,13 +10,13 @@ export const DOCS_CONFIG = {
   siteUrl: 'https://docs.judexlabs.com',
   portalUrl: 'https://judexlabs.com',
   privacyUrl: 'https://judexlabs.com/privacy',
-  privacyExtensionUrl: 'https://judexlabs.com/privacy/browser-extension',
-  mcpRepoUrl: 'https://github.com/judexlabs/browser-extension-mcp',
+  privacyExtensionUrl: 'https://judexlabs.com/privacy/inquest',
+  mcpRepoUrl: 'https://github.com/judexlabs/inquest-mcp',
   docsRepoUrl: 'https://github.com/judexlabs/docs',
-  mcpInstallUrl: 'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md',
+  mcpInstallUrl: 'https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md',
   mcpInstallFallbackUrl:
-    'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
-  mcpPackageStatus: 'unpublished',
+    'https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
+  mcpPackageStatus: 'published',
   version: '0.1.0',
   supportEmail: 'support@judexlabs.com',
   stores: {

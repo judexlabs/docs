@@ -56,15 +56,15 @@ describe('LLM endpoints and hub MCP links', () => {
   });
 
   it('wires both EN and ZH-CN hub quick links to their localized MCP index', () => {
-    expect(readRouteHtml('')).toContain('href="/browser-extension/mcp"');
-    expect(readRouteHtml('zh-cn')).toContain('href="/zh-cn/browser-extension/mcp"');
+    expect(readRouteHtml('')).toContain('href="/inquest/mcp"');
+    expect(readRouteHtml('zh-cn')).toContain('href="/zh-cn/inquest/mcp"');
   });
 });
 
 describe('dual-language MCP & Agent Plugins content contracts', () => {
   it('documents architecture, 5 harnesses, pairing rules, tools, workflows, and troubleshooting in EN and ZH-CN', () => {
     for (const locale of CONTRACTS.locales) {
-      const mcpRoute = toLocalizedRoute('browser-extension/mcp', locale.prefix);
+      const mcpRoute = toLocalizedRoute('inquest/mcp', locale.prefix);
       const mcpHtml = readRouteHtml(mcpRoute);
 
       expect(mcpHtml, `${mcpRoute} loopback`).toContain('127.0.0.1');
@@ -76,7 +76,7 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
         /data-language="mermaid"|class="[^"]*language-mermaid/,
       );
 
-      const installRoute = toLocalizedRoute('browser-extension/mcp/installation', locale.prefix);
+      const installRoute = toLocalizedRoute('inquest/mcp/installation', locale.prefix);
       const installHtml = readRouteHtml(installRoute);
 
       for (const expected of [
@@ -85,19 +85,19 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
         'Antigravity',
         'agy plugin install',
         'Claude Code',
-        '/plugin marketplace add judexlabs/browser-extension-mcp',
-        '/plugin install judex@judex',
+        '/plugin marketplace add judexlabs/inquest-mcp',
+        '/plugin install inquest@inquest',
         'Codex',
-        'codex plugin marketplace add judexlabs/browser-extension-mcp',
-        'codex plugin add judex@judex',
+        'codex plugin marketplace add judexlabs/inquest-mcp',
+        'codex plugin add inquest@inquest',
         'DeepSeek Harness',
-        'dsh plugin --profile web add @judexlabs/browser-extension-mcp',
+        'dsh plugin --profile web add @judexlabs/inquest-mcp',
         'Other MCP Clients',
-        'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex --skill judex',
+        'npx -y skills add https://github.com/judexlabs/inquest-mcp/tree/release/plugins/inquest --skill inquest',
         '--full-depth',
         'mcpServers',
         'packages/mcp/dist/cli.js',
-        '@judexlabs/browser-extension-mcp',
+        '@judexlabs/inquest-mcp',
       ]) {
         expect(installHtml, `${installRoute} should contain ${expected}`).toContain(expected);
       }
@@ -106,16 +106,16 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
         /Pre-release npm package status|npm 包预发布状态|not yet published on npm|尚未正式发布至 npm|尚未发布到 npm/,
       );
 
-      const pairingRoute = toLocalizedRoute('browser-extension/mcp/pairing', locale.prefix);
+      const pairingRoute = toLocalizedRoute('inquest/mcp/pairing', locale.prefix);
       const pairingHtml = readRouteHtml(pairingRoute);
 
       expect(pairingHtml, `${pairingRoute} meta description`).toMatch(
-        /<meta name="description" content="[^"]*Options #mcp[^"]*~\/\.judex\/mcp-bridge\.json/,
+        /<meta name="description" content="[^"]*Options #mcp[^"]*~\/\.inquest\/mcp-bridge\.json/,
       );
 
       for (const expected of [
         '#mcp',
-        '~/.judex/mcp-bridge.json',
+        '~/.inquest/mcp-bridge.json',
         '--reset-pairing',
         'localhost',
         '127.0.0.1',
@@ -125,14 +125,14 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
         expect(pairingHtml, `${pairingRoute} should contain ${expected}`).toContain(expected);
       }
 
-      const toolsRoute = toLocalizedRoute('browser-extension/mcp/tools', locale.prefix);
+      const toolsRoute = toLocalizedRoute('inquest/mcp/tools', locale.prefix);
       const toolsHtml = readRouteHtml(toolsRoute);
 
       for (const tool of CONTRACTS.mcpTools) {
         expect(toolsHtml, `${toolsRoute} should document ${tool}`).toContain(tool);
       }
 
-      const workflowsRoute = toLocalizedRoute('browser-extension/mcp/workflows', locale.prefix);
+      const workflowsRoute = toLocalizedRoute('inquest/mcp/workflows', locale.prefix);
       const workflowsHtml = readRouteHtml(workflowsRoute);
 
       const plainWorkflows = workflowsHtml
@@ -146,16 +146,16 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
       );
 
       for (const expected of [
-        'judex_probe_element',
+        'inquest_probe_element',
         'selector',
         'wcagAdjusted',
         'comparingOriginal',
-        'judex_restore_theme',
+        'inquest_restore_theme',
       ]) {
         expect(workflowsHtml, `${workflowsRoute} should contain ${expected}`).toContain(expected);
       }
 
-      const troubleRoute = toLocalizedRoute('browser-extension/mcp/troubleshooting', locale.prefix);
+      const troubleRoute = toLocalizedRoute('inquest/mcp/troubleshooting', locale.prefix);
       const troubleHtml = readRouteHtml(troubleRoute);
 
       for (const code of CONTRACTS.mcpErrorCodes) {
@@ -166,7 +166,7 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
         expect(troubleHtml, `${troubleRoute} should document ${expected}`).toContain(expected);
       }
 
-      expect(troubleHtml).toContain('@judexlabs/browser-extension-protocol');
+      expect(troubleHtml).toContain('@judexlabs/inquest-protocol');
 
       for (const symbol of CONTRACTS.protocolExports) {
         expect(troubleHtml, `${troubleRoute} should document ${symbol}`).toContain(symbol);
@@ -241,7 +241,7 @@ describe('HTML link, anchor, and SVG integrity across all 39 built files', () =>
         }
       }
 
-      for (const match of html.matchAll(/href="(\/(?:zh-cn\/)?browser-extension[^"]*)"/g)) {
+      for (const match of html.matchAll(/href="(\/(?:zh-cn\/)?inquest[^"]*)"/g)) {
         const rawHref = match[1];
         const [pathname, rawHash] = rawHref.split('#');
         const normalized = pathname.replace(/\/+$/, '');

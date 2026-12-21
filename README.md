@@ -47,4 +47,4 @@ Available commands:
 
 - Portal: [judexlabs.com](https://judexlabs.com)
 - Support: [support@judexlabs.com](mailto:support@judexlabs.com)
-- MCP & Plugins Repository: [github.com/judexlabs/browser-extension-mcp](https://github.com/judexlabs/browser-extension-mcp)
+- MCP & Plugins Repository: [github.com/judexlabs/inquest-mcp](https://github.com/judexlabs/inquest-mcp)

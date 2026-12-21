@@ -435,7 +435,7 @@ export function buildLlmsIndex(records: readonly LlmsDocRecord[]) {
 
   const sections: string[] = [
     '# Judex Labs Docs',
-    `> Official public documentation for Judex Labs products, including the Judex Google Chrome (MV3) browser extension, ${DOCS_CONFIG.version} rule reference, loopback MCP server, and agent plugins.`,
+    `> Official public documentation for Judex Labs products, including the Inquest Google Chrome (MV3) browser extension, ${DOCS_CONFIG.version} rule reference, loopback MCP server, and agent plugins.`,
     `For the complete single-file plain-text corpus, see [llms-full.txt](${DOCS_CONFIG.siteUrl}/llms-full.txt).`,
   ];
 
@@ -464,8 +464,8 @@ export function buildLlmsIndex(records: readonly LlmsDocRecord[]) {
       '## Optional',
       '',
       `- [Judex Labs Portal](${DOCS_CONFIG.portalUrl}): Product overview, Chrome Web Store status, and privacy commitments.`,
-      `- [Browser Extension Privacy Policy](${DOCS_CONFIG.privacyExtensionUrl}): Chrome Web Store data disclosure, permissions breakdown, and local-first privacy guarantees.`,
-      `- [Browser Extension MCP Repository](${DOCS_CONFIG.mcpRepoUrl}): Open-source MIT-licensed @judexlabs/browser-extension-mcp server, protocol package, and canonical judex agent skill.`,
+      `- [Inquest Privacy Policy](${DOCS_CONFIG.privacyExtensionUrl}): Chrome Web Store data disclosure, permissions breakdown, and local-first privacy guarantees.`,
+      `- [Inquest MCP Repository](${DOCS_CONFIG.mcpRepoUrl}): Open-source MIT-licensed @judexlabs/inquest-mcp server, protocol package, and canonical inquest agent skill.`,
     ].join('\n'),
   );
 

@@ -56,7 +56,7 @@ describe('normalizeMdxToMarkdown', () => {
       'Intro paragraph.',
       '',
       '```ts',
-      "import { formatProbeForAgent } from '@judexlabs/browser-extension-protocol';",
+      "import { formatProbeForAgent } from '@judexlabs/inquest-protocol';",
       'console.log(formatProbeForAgent);',
       '```',
       '',
@@ -71,9 +71,7 @@ describe('normalizeMdxToMarkdown', () => {
     expect(outside).not.toContain('import Aside');
     expect(outside).not.toContain('CardGrid');
 
-    expect(output).toContain(
-      "import { formatProbeForAgent } from '@judexlabs/browser-extension-protocol';",
-    );
+    expect(output).toContain("import { formatProbeForAgent } from '@judexlabs/inquest-protocol';");
 
     expect(output).toContain("import Aside from './keep-me';");
   });
@@ -91,7 +89,7 @@ describe('normalizeMdxToMarkdown', () => {
       '<Badge text="0.1.0" />',
       '',
       '<Aside type="note" title="Browser compatibility">',
-      '  The Judex extension targets **Google Chrome** using Manifest V3.',
+      '  The Inquest extension targets **Google Chrome** using Manifest V3.',
       '</Aside>',
       '',
       '<CardGrid>',
@@ -118,7 +116,7 @@ describe('normalizeMdxToMarkdown', () => {
       '    Run the CLI:',
       '',
       '    ```bash',
-      '    agy plugin install judex',
+      '    agy plugin install inquest',
       '    ```',
       '  </TabItem>',
       '</Tabs>',
@@ -133,14 +131,14 @@ describe('normalizeMdxToMarkdown', () => {
     expect(output).toContain('`0.1.0`');
 
     expect(output).toContain(
-      '> **Browser compatibility:** The Judex extension targets **Google Chrome** using Manifest V3.',
+      '> **Browser compatibility:** The Inquest extension targets **Google Chrome** using Manifest V3.',
     );
 
     expect(output).toContain('### Popup\n\nQuick actions from the toolbar. `Veto`');
     expect(output).toContain('1. **First step**');
     expect(output).toContain('### Antigravity\n\nRun the CLI:');
     expect(output).not.toContain('### Other');
-    expect(output).toContain('```bash\nagy plugin install judex\n```');
+    expect(output).toContain('```bash\nagy plugin install inquest\n```');
     expect(output).toContain('| `layout/horizontal-overflow` | `Veto` |');
     expect(output).not.toMatch(/<\/?(Aside|Badge|Card|CardGrid|Steps|Tabs|TabItem)\b/);
   });

@@ -6,35 +6,35 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const distDir = path.join(repoRoot, 'dist');
 
 const MCP_ROUTES = [
-  'browser-extension/mcp',
-  'browser-extension/mcp/installation',
-  'browser-extension/mcp/pairing',
-  'browser-extension/mcp/tools',
-  'browser-extension/mcp/workflows',
-  'browser-extension/mcp/troubleshooting',
+  'inquest/mcp',
+  'inquest/mcp/installation',
+  'inquest/mcp/pairing',
+  'inquest/mcp/tools',
+  'inquest/mcp/workflows',
+  'inquest/mcp/troubleshooting',
 ] as const;
 
 const EXTENSION_DOC_ROUTES = [
-  'browser-extension',
-  'browser-extension/installation',
-  'browser-extension/quick-start',
-  'browser-extension/workflows/inquest',
-  'browser-extension/workflows/element-probe',
-  'browser-extension/workflows/theme-sandbox',
-  'browser-extension/workflows/ai-critique',
-  'browser-extension/rules',
-  'browser-extension/rules/hard-defects',
-  'browser-extension/rules/visual-order',
-  'browser-extension/rules/interaction-craft',
+  'inquest',
+  'inquest/installation',
+  'inquest/quick-start',
+  'inquest/workflows/audit',
+  'inquest/workflows/element-probe',
+  'inquest/workflows/theme-sandbox',
+  'inquest/workflows/ai-critique',
+  'inquest/rules',
+  'inquest/rules/hard-defects',
+  'inquest/rules/visual-order',
+  'inquest/rules/interaction-craft',
   ...MCP_ROUTES,
-  'browser-extension/security-and-permissions',
+  'inquest/security-and-permissions',
 ] as const;
 
 const ALL_CONTENT_ROUTES = ['', ...EXTENSION_DOC_ROUTES] as const;
 
 const RULE_PAGES = [
   {
-    route: 'browser-extension/rules/hard-defects',
+    route: 'inquest/rules/hard-defects',
     severity: 'Veto',
     rules: [
       {
@@ -71,7 +71,7 @@ const RULE_PAGES = [
     ],
   },
   {
-    route: 'browser-extension/rules/visual-order',
+    route: 'inquest/rules/visual-order',
     severity: 'Warn',
     rules: [
       {
@@ -122,7 +122,7 @@ const RULE_PAGES = [
     ],
   },
   {
-    route: 'browser-extension/rules/interaction-craft',
+    route: 'inquest/rules/interaction-craft',
     severity: 'Warn',
     rules: [
       {
@@ -192,16 +192,16 @@ export const CONTRACTS = {
     'https://*/*',
   ],
   mcpTools: [
-    'judex_list_tabs',
-    'judex_get_page_state',
-    'judex_run_inquest',
-    'judex_get_dossier',
-    'judex_probe_element',
-    'judex_capture_viewport',
-    'judex_focus_target',
-    'judex_clear_overlay',
-    'judex_preview_theme',
-    'judex_restore_theme',
+    'inquest_list_tabs',
+    'inquest_get_page_state',
+    'inquest_run',
+    'inquest_get_dossier',
+    'inquest_probe_element',
+    'inquest_capture_viewport',
+    'inquest_focus_target',
+    'inquest_clear_overlay',
+    'inquest_preview_theme',
+    'inquest_restore_theme',
   ],
   mcpErrorCodes: [
     'EXTENSION_NOT_CONNECTED',
@@ -242,21 +242,23 @@ export const CONTRACTS = {
     'formatAiCritiqueForAgent',
     'formatProbeForAgent',
   ],
-  universalInstallUrl:
-    'https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/INSTALL.md',
+  universalInstallUrl: 'https://raw.githubusercontent.com/judexlabs/inquest-mcp/release/INSTALL.md',
   fallbackInstallUrl:
-    'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
+    'https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
   forbiddenPatterns: [
     'href="#"',
     'javascript:void(0)',
     'litingyes/judex',
     'browser-extension-mcp/blob/main/',
+    'inquest-mcp/blob/main/',
     '/Users/',
     '/home/',
     'file:../',
     'apps/extension',
     'packages/core',
     '@judexlabs/core',
+    '@judexlabs/inquest-core',
+    '@judexlabs/inquest-extension',
     'normalizeThemePatch',
     'wcag-guard',
     'animate-pulse',

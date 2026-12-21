@@ -94,6 +94,43 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
     expect(htmlFiles).toHaveLength(39);
   });
 
+  it('ships ordered 301 rules in dist/_redirects without shadowed legacy HTML directories', () => {
+    expect(fs.existsSync(path.join(distDir, 'browser-extension'))).toBe(false);
+    expect(fs.existsSync(path.join(distDir, 'zh-cn/browser-extension'))).toBe(false);
+
+    const redirectsPath = path.join(distDir, '_redirects');
+
+    expect(fs.existsSync(redirectsPath), 'expected dist/_redirects').toBe(true);
+
+    const lines = readDistFile('_redirects')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith('#'));
+
+    const expectedLines = [
+      '/browser-extension /inquest 301',
+      '/browser-extension/workflows/inquest /inquest/workflows/audit 301',
+      '/browser-extension/* /inquest/:splat 301',
+      '/zh-cn/browser-extension /zh-cn/inquest 301',
+      '/zh-cn/browser-extension/workflows/inquest /zh-cn/inquest/workflows/audit 301',
+      '/zh-cn/browser-extension/* /zh-cn/inquest/:splat 301',
+    ];
+
+    for (const line of expectedLines) {
+      expect(lines, `expected dist/_redirects to contain "${line}"`).toContain(line);
+    }
+
+    expect(
+      lines.indexOf('/browser-extension/workflows/inquest /inquest/workflows/audit 301'),
+    ).toBeLessThan(lines.indexOf('/browser-extension/* /inquest/:splat 301'));
+
+    expect(
+      lines.indexOf(
+        '/zh-cn/browser-extension/workflows/inquest /zh-cn/inquest/workflows/audit 301',
+      ),
+    ).toBeLessThan(lines.indexOf('/zh-cn/browser-extension/* /zh-cn/inquest/:splat 301'));
+  });
+
   it('emits exactly 38 slashless canonical URLs in sitemap-0.xml excluding /404', () => {
     const locs = extractSitemapLocs(readDistFile('sitemap-0.xml'));
 
@@ -146,7 +183,7 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
       const hubRoute = toLocalizedRoute('', locale.prefix);
       const html = readRouteHtml(hubRoute);
       const titleMatches = [...html.matchAll(/<title[^>]*>([^<]*)<\/title>/gi)];
-      const extHref = locale.prefix === '' ? '/browser-extension' : '/zh-cn/browser-extension';
+      const extHref = locale.prefix === '' ? '/inquest' : '/zh-cn/inquest';
 
       expect(titleMatches.map((match) => match[1])).toEqual([locale.hubTitle]);
       expect(html).toContain(`href="${extHref}"`);
@@ -155,7 +192,7 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
       expect(html).toContain(`href="${extHref}/security-and-permissions"`);
       expect(html).toContain('href="/llms.txt"');
       expect(html).toContain('href="/llms-full.txt"');
-      expect(html).toContain('href="https://judexlabs.com/privacy/browser-extension"');
+      expect(html).toContain('href="https://judexlabs.com/privacy/inquest"');
     }
 
     const htmlFiles = walkFiles(distDir).filter((file) => file.endsWith('.html'));
@@ -283,7 +320,7 @@ describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
     );
   });
 
-  it('prevents unprefixed / and /browser-extension <a> links inside dist/zh-cn/** outside the language switcher', () => {
+  it('prevents unprefixed / and /inquest <a> links inside dist/zh-cn/** outside the language switcher', () => {
     const zhFiles = walkFiles(path.join(distDir, 'zh-cn')).filter((file) => file.endsWith('.html'));
 
     expect(zhFiles).toHaveLength(19);
@@ -298,7 +335,7 @@ describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
         /<hamur-menu-link-item\b[^>]*>([\s\S]*?)<\/hamur-menu-link-item>/gi,
         (_block, inner: string) => {
           for (const match of inner.matchAll(
-            /<a\b([^>]*\bhref="(\/(?:$|[?#]|browser-extension[^"]*))"[^>]*)>/gi,
+            /<a\b([^>]*\bhref="(\/(?:$|[?#]|inquest[^"]*))"[^>]*)>/gi,
           )) {
             if (!/\bhreflang="en"/.test(match[1])) {
               violations.push(`${rel}: switcher link missing hreflang="en": "${match[2]}"`);
@@ -310,7 +347,7 @@ describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
       );
 
       for (const match of withoutSwitcher.matchAll(
-        /<a\b[^>]*\bhref="(\/(?:$|[?#]|browser-extension[^"]*))"[^>]*>/gi,
+        /<a\b[^>]*\bhref="(\/(?:$|[?#]|inquest[^"]*))"[^>]*>/gi,
       )) {
         violations.push(`${rel}: unprefixed ZH-CN link "${match[1]}"`);
       }
@@ -320,12 +357,10 @@ describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
   });
 });
 
-describe('dual-language browser-extension content contracts', () => {
+describe('dual-language inquest content contracts', () => {
   it('documents all 14 rule IDs, severities, and W3C/WCAG/MDN links in EN and ZH-CN', () => {
     for (const locale of CONTRACTS.locales) {
-      const overviewHtml = readRouteHtml(
-        toLocalizedRoute('browser-extension/rules', locale.prefix),
-      );
+      const overviewHtml = readRouteHtml(toLocalizedRoute('inquest/rules', locale.prefix));
 
       for (const group of CONTRACTS.rulePages) {
         const route = toLocalizedRoute(group.route, locale.prefix);
@@ -351,10 +386,7 @@ describe('dual-language browser-extension content contracts', () => {
 
   it('documents all 5 theme presets, 8 permissions, and Store Review Pending in EN and ZH-CN', () => {
     for (const locale of CONTRACTS.locales) {
-      const themeRoute = toLocalizedRoute(
-        'browser-extension/workflows/theme-sandbox',
-        locale.prefix,
-      );
+      const themeRoute = toLocalizedRoute('inquest/workflows/theme-sandbox', locale.prefix);
 
       const themeHtml = readRouteHtml(themeRoute);
 
@@ -362,10 +394,7 @@ describe('dual-language browser-extension content contracts', () => {
         expect(themeHtml, `${themeRoute} should document ${preset}`).toContain(preset);
       }
 
-      const secRoute = toLocalizedRoute(
-        'browser-extension/security-and-permissions',
-        locale.prefix,
-      );
+      const secRoute = toLocalizedRoute('inquest/security-and-permissions', locale.prefix);
 
       const secHtml = readRouteHtml(secRoute);
 
@@ -376,7 +405,7 @@ describe('dual-language browser-extension content contracts', () => {
       expect(secHtml, `${secRoute} websiteContent`).toContain('websiteContent');
 
       expect(secHtml, `${secRoute} privacy link`).toContain(
-        'https://judexlabs.com/privacy/browser-extension',
+        'https://judexlabs.com/privacy/inquest',
       );
 
       for (const removed of [
@@ -388,7 +417,7 @@ describe('dual-language browser-extension content contracts', () => {
         expect(secHtml, `${secRoute} must not contain ${removed}`).not.toContain(removed);
       }
 
-      const installRoute = toLocalizedRoute('browser-extension/installation', locale.prefix);
+      const installRoute = toLocalizedRoute('inquest/installation', locale.prefix);
       const installHtml = readRouteHtml(installRoute);
       const articleMatch = installHtml.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i);
 

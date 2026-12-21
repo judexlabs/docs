@@ -1,0 +1,51 @@
+---
+title: Installation
+description: Store review status, browser compatibility, supported MV3 platforms, and runtime language switching for Inquest 0.1.0.
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+import Badge from '../../../../components/mdx/Badge.astro';
+
+<Badge text="0.1.0 · Store Review Pending" variant="caution" />
+
+Inquest `0.1.0` is packaged for **Google Chrome (Manifest V3)** and is currently **Store Review Pending** on the Chrome Web Store.
+
+Official store install links will be published on this page once store review completes.
+
+## Target Extension Store
+
+| Browser | Marketplace | Status | Notes |
+| --- | --- | --- | --- |
+| Google Chrome | Chrome Web Store | `0.1.0` · Store Review Pending | Manifest V3 extension and optional local MCP Bridge |
+
+<Aside type="tip" title="No dead links or unlisted downloads">
+  Store buttons are intentionally omitted until the marketplace listing is live and approved. Check back here or visit [judexlabs.com](https://judexlabs.com) for release updates.
+</Aside>
+
+## Browser Compatibility
+
+### Side Panel Workspace
+
+Google Chrome hosts the Inquest workspace in the browser's persistent Side Panel via the `sidePanel` permission.
+
+### Restricted Pages
+
+Chrome blocks extension script injection on internal surfaces such as `chrome://`, `chrome-extension://`, `about:`, and Chrome Web Store domains. Inquest skips those tabs automatically and runs on standard `http://` and `https://` pages — including `http://localhost`, `http://127.0.0.1`, and `http://[::1]`.
+
+### Optional Local Agent Bridge
+
+The optional local loopback MCP Bridge (`127.0.0.1`) connects directly to **Google Chrome**. See the open-source [inquest-mcp repository](https://github.com/judexlabs/inquest-mcp) for the companion protocol and MCP server.
+
+## Language & Appearance Settings
+
+Inquest ships with runtime localization for **English** and **Simplified Chinese (`zh_CN`)**:
+
+1. Open the Inquest **Options** page (from the popup settings button or your browser's extension management menu).
+2. Choose **English** or **Simplified Chinese** under Language.
+3. Choose your preferred appearance theme and floating toolbar visibility rules.
+
+All settings persist locally using browser `storage` and never sync to Judex Labs servers.
+
+## Verify Your Install
+
+After installing from your browser's store once approved, open any `localhost` or `https://` webpage and follow the [Quick Start](/inquest/quick-start) loop.

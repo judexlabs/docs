@@ -15,23 +15,19 @@ describe('locales', () => {
     expect(toLocalePath('', 'zh-cn')).toBe('/zh-cn');
     expect(toLocalePath('/', 'en')).toBe('/');
     expect(toLocalePath('/', 'zh-cn')).toBe('/zh-cn');
-    expect(toLocalePath('browser-extension', 'en')).toBe('/browser-extension');
-    expect(toLocalePath('browser-extension', 'zh-cn')).toBe('/zh-cn/browser-extension');
+    expect(toLocalePath('inquest', 'en')).toBe('/inquest');
+    expect(toLocalePath('inquest', 'zh-cn')).toBe('/zh-cn/inquest');
 
-    expect(toLocalePath('browser-extension/mcp/tools', 'zh-cn')).toBe(
-      '/zh-cn/browser-extension/mcp/tools',
-    );
+    expect(toLocalePath('inquest/mcp/tools', 'zh-cn')).toBe('/zh-cn/inquest/mcp/tools');
 
-    expect(toLocalePath('/browser-extension/rules/', 'en')).toBe('/browser-extension/rules');
+    expect(toLocalePath('/inquest/rules/', 'en')).toBe('/inquest/rules');
   });
 
   it('builds canonical and alternate hreflang URLs under https://docs.judexlabs.com', () => {
     expect(getCanonicalUrl('/')).toBe('https://docs.judexlabs.com/');
     expect(getCanonicalUrl('/zh-cn')).toBe('https://docs.judexlabs.com/zh-cn');
 
-    expect(getCanonicalUrl('/browser-extension/rules')).toBe(
-      'https://docs.judexlabs.com/browser-extension/rules',
-    );
+    expect(getCanonicalUrl('/inquest/rules')).toBe('https://docs.judexlabs.com/inquest/rules');
 
     expect(getAlternateUrls('')).toEqual({
       en: 'https://docs.judexlabs.com/',
@@ -39,10 +35,10 @@ describe('locales', () => {
       xDefault: 'https://docs.judexlabs.com/',
     });
 
-    expect(getAlternateUrls('browser-extension/rules')).toEqual({
-      en: 'https://docs.judexlabs.com/browser-extension/rules',
-      zhHans: 'https://docs.judexlabs.com/zh-cn/browser-extension/rules',
-      xDefault: 'https://docs.judexlabs.com/browser-extension/rules',
+    expect(getAlternateUrls('inquest/rules')).toEqual({
+      en: 'https://docs.judexlabs.com/inquest/rules',
+      zhHans: 'https://docs.judexlabs.com/zh-cn/inquest/rules',
+      xDefault: 'https://docs.judexlabs.com/inquest/rules',
     });
   });
 });
@@ -52,24 +48,22 @@ describe('sidebar', () => {
     expect(SIDEBAR_GROUPS).toHaveLength(5);
     expect(ALL_DOC_SLUGS).toHaveLength(18);
     expect(new Set(ALL_DOC_SLUGS).size).toBe(18);
-    expect(ALL_DOC_SLUGS[0]).toBe('browser-extension');
+    expect(ALL_DOC_SLUGS[0]).toBe('inquest');
 
-    expect(ALL_DOC_SLUGS[ALL_DOC_SLUGS.length - 1]).toBe(
-      'browser-extension/security-and-permissions',
-    );
+    expect(ALL_DOC_SLUGS[ALL_DOC_SLUGS.length - 1]).toBe('inquest/security-and-permissions');
   });
 
   it('computes localized pagination links and boundary nulls', () => {
-    const first = getPagination('browser-extension', 'zh-cn');
+    const first = getPagination('inquest', 'zh-cn');
 
     expect(first.prev).toBeNull();
-    expect(first.next?.href).toBe('/zh-cn/browser-extension/installation');
+    expect(first.next?.href).toBe('/zh-cn/inquest/installation');
     expect(first.next?.label.length).toBeGreaterThan(0);
 
-    const last = getPagination('browser-extension/security-and-permissions', 'en');
+    const last = getPagination('inquest/security-and-permissions', 'en');
 
     expect(last.next).toBeNull();
-    expect(last.prev?.href).toBe('/browser-extension/mcp/troubleshooting');
+    expect(last.prev?.href).toBe('/inquest/mcp/troubleshooting');
 
     const unknown = getPagination('non-existent/slug', 'en');
 
@@ -77,10 +71,10 @@ describe('sidebar', () => {
   });
 
   it('computes localized group and page breadcrumbs with /zh-cn links', () => {
-    const trail = getBreadcrumbs('browser-extension/workflows/inquest', 'zh-cn');
+    const trail = getBreadcrumbs('inquest/workflows/audit', 'zh-cn');
 
     expect(trail.length).toBeGreaterThanOrEqual(2);
-    expect(trail[trail.length - 1]).toEqual({ label: 'Inquest', href: null });
+    expect(trail[trail.length - 1]).toEqual({ label: '审计', href: null });
 
     const linkedItems = trail.filter((item) => item.href !== null);
 
@@ -123,17 +117,17 @@ describe('ui copy and hub data', () => {
     expect(getUiCopy('zh-cn').productBadge).toBe('浏览器扩展');
   });
 
-  it('localizes hub data and links zh-cn quick links under /zh-cn/browser-extension', () => {
+  it('localizes hub data and links zh-cn quick links under /zh-cn/inquest', () => {
     const zhHub = getHubData('zh-cn');
 
-    expect(zhHub.extensionCard.title).toBe('Browser Extension');
+    expect(zhHub.extensionCard.title).toBe('Inquest');
     expect(zhHub.extensionCard.version).toBe('0.1.0');
     expect(zhHub.extensionCard.quickLinks).toHaveLength(4);
-    expect(zhHub.primaryAction.href).toBe('/zh-cn/browser-extension');
-    expect(zhHub.extensionCard.cta.href).toBe('/zh-cn/browser-extension');
+    expect(zhHub.primaryAction.href).toBe('/zh-cn/inquest');
+    expect(zhHub.extensionCard.cta.href).toBe('/zh-cn/inquest');
 
     for (const link of zhHub.extensionCard.quickLinks) {
-      expect(link.href.startsWith('/zh-cn/browser-extension')).toBe(true);
+      expect(link.href.startsWith('/zh-cn/inquest')).toBe(true);
       expect(link.label.length).toBeGreaterThan(0);
     }
 
@@ -144,7 +138,7 @@ describe('ui copy and hub data', () => {
 
     const enHub = getHubData('en');
 
-    expect(enHub.primaryAction.href).toBe('/browser-extension');
+    expect(enHub.primaryAction.href).toBe('/inquest');
     expect(enHub.extensionCard.quickLinks).toHaveLength(4);
   });
 });

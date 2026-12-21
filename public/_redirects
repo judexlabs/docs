@@ -1,0 +1,6 @@
+/browser-extension /inquest 301
+/browser-extension/workflows/inquest /inquest/workflows/audit 301
+/browser-extension/* /inquest/:splat 301
+/zh-cn/browser-extension /zh-cn/inquest 301
+/zh-cn/browser-extension/workflows/inquest /zh-cn/inquest/workflows/audit 301
+/zh-cn/browser-extension/* /zh-cn/inquest/:splat 301

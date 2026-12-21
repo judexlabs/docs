@@ -1,0 +1,62 @@
+---
+title: 规则参考
+description: Inquest 全部 14 条确定性审计规则完整索引，涵盖硬性缺陷（Veto）、视觉秩序（Warn）与交互工艺（Warn）。
+---
+
+import Badge from '../../../../../components/mdx/Badge.astro';
+import Card from '../../../../../components/mdx/Card.astro';
+import CardGrid from '../../../../../components/mdx/CardGrid.astro';
+
+Inquest 内置 **14 条标准确定性规则**，划分为三个规则分组。每条规则均拥有稳定的规则 ID、默认严重级别（`Veto` 或 `Warn`）、所属类别（`layout`、`style` 或 `interaction`）、适用作用域（`inquest-and-probe` 或 `inquest-only`），以及对应的 W3C、WCAG、WAI-ARIA 或 MDN 权威规范参考。
+
+## 规则分组
+
+<CardGrid>
+  <Card title="硬性缺陷（4 条规则）" icon="warning">
+    <Badge text="Veto" variant="danger" /> 破坏布局完整性、截断文本内容、阻挡点击交互或导致 UI 盒模型重叠的结构性缺陷。
+
+    [浏览硬性缺陷 →](/zh-cn/inquest/rules/hard-defects)
+  </Card>
+  <Card title="视觉秩序（6 条规则）" icon="sun">
+    <Badge text="Warn" variant="caution" /> 面向可读性、图像比例、调色板协调性、间距韵律、对齐精度与排版层级的视觉检查。
+
+    [浏览视觉秩序 →](/zh-cn/inquest/rules/visual-order)
+  </Card>
+  <Card title="交互工艺（4 条规则）" icon="puzzle">
+    <Badge text="Warn" variant="caution" /> 面向触控目标尺寸、层叠顺序、悬停/聚焦状态反馈与表单无障碍标签的交互检查。
+
+    [浏览交互工艺 →](/zh-cn/inquest/rules/interaction-craft)
+  </Card>
+</CardGrid>
+
+## 严重级别与作用域定义
+
+| 术语 | 含义 |
+| --- | --- |
+| **`Veto`** | 硬性结构缺陷，应在视觉打磨或上线发布前优先修复。 |
+| **`Warn`** | 视觉质量、可读性或可用性提示，建议结合页面上下文评估并酌情修复。 |
+| **`inquest-and-probe`** | 同时在整页[审计](/zh-cn/inquest/workflows/audit)与单元素检查 [Element Probe](/zh-cn/inquest/workflows/element-probe) 中运行。 |
+| **`inquest-only`** | 依赖跨元素或整页全局上下文，仅在整页审计中运行。 |
+
+## 14 条规则一览
+
+| 规则 ID | 分组 | 类别 | 严重级别 | 作用域 |
+| --- | --- | --- | --- | --- |
+| [`layout/horizontal-overflow`](/zh-cn/inquest/rules/hard-defects#layouthorizontal-overflow) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
+| [`layout/silent-text-clipping`](/zh-cn/inquest/rules/hard-defects#layoutsilent-text-clipping) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
+| [`layout/hit-test-occlusion`](/zh-cn/inquest/rules/hard-defects#layouthit-test-occlusion) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
+| [`layout/element-collision`](/zh-cn/inquest/rules/hard-defects#layoutelement-collision) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
+| [`style/low-contrast`](/zh-cn/inquest/rules/visual-order#stylelow-contrast) | `visual-order` | `style` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`layout/distorted-image`](/zh-cn/inquest/rules/visual-order#layoutdistorted-image) | `visual-order` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`style/palette-disorder`](/zh-cn/inquest/rules/visual-order#stylepalette-disorder) | `visual-order` | `style` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
+| [`layout/spacing-rhythm`](/zh-cn/inquest/rules/visual-order#layoutspacing-rhythm) | `visual-order` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
+| [`layout/micro-misalignment`](/zh-cn/inquest/rules/visual-order#layoutmicro-misalignment) | `visual-order` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
+| [`style/weak-hierarchy`](/zh-cn/inquest/rules/visual-order#styleweak-hierarchy) | `visual-order` | `style` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
+| [`layout/small-touch-target`](/zh-cn/inquest/rules/interaction-craft#layoutsmall-touch-target) | `interaction-craft` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`layout/stacking-z-index`](/zh-cn/inquest/rules/interaction-craft#layoutstacking-z-index) | `interaction-craft` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`interaction/missing-state-feedback`](/zh-cn/inquest/rules/interaction-craft#interactionmissing-state-feedback) | `interaction-craft` | `interaction` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+| [`interaction/form-usability`](/zh-cn/inquest/rules/interaction-craft#interactionform-usability) | `interaction-craft` | `interaction` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+
+## 按规则分组过滤
+
+通过配套的本地 MCP Bridge 运行审计时，编码 Agent 可以向 `inquest_run` 传入 `ruleGroups`（`hard-defects`、`visual-order` 或 `interaction-craft`），从而将验证聚焦于特定维度。

@@ -20,15 +20,15 @@ export const SIDEBAR_GROUPS = [
     },
     items: [
       {
-        slug: 'browser-extension',
+        slug: 'inquest',
         label: { en: 'Overview', 'zh-cn': '概览' },
       },
       {
-        slug: 'browser-extension/installation',
+        slug: 'inquest/installation',
         label: { en: 'Installation', 'zh-cn': '安装' },
       },
       {
-        slug: 'browser-extension/quick-start',
+        slug: 'inquest/quick-start',
         label: { en: 'Quick Start', 'zh-cn': '快速开始' },
       },
     ],
@@ -41,19 +41,19 @@ export const SIDEBAR_GROUPS = [
     },
     items: [
       {
-        slug: 'browser-extension/workflows/inquest',
-        label: { en: 'Inquest', 'zh-cn': 'Inquest' },
+        slug: 'inquest/workflows/audit',
+        label: { en: 'Audit', 'zh-cn': '审计' },
       },
       {
-        slug: 'browser-extension/workflows/element-probe',
+        slug: 'inquest/workflows/element-probe',
         label: { en: 'Element Probe', 'zh-cn': 'Element Probe' },
       },
       {
-        slug: 'browser-extension/workflows/theme-sandbox',
+        slug: 'inquest/workflows/theme-sandbox',
         label: { en: 'Theme Sandbox', 'zh-cn': 'Theme Sandbox' },
       },
       {
-        slug: 'browser-extension/workflows/ai-critique',
+        slug: 'inquest/workflows/ai-critique',
         label: { en: 'AI Critique', 'zh-cn': 'AI 评审' },
       },
     ],
@@ -66,19 +66,19 @@ export const SIDEBAR_GROUPS = [
     },
     items: [
       {
-        slug: 'browser-extension/rules',
+        slug: 'inquest/rules',
         label: { en: 'Overview', 'zh-cn': '概览' },
       },
       {
-        slug: 'browser-extension/rules/hard-defects',
+        slug: 'inquest/rules/hard-defects',
         label: { en: 'Hard Defects', 'zh-cn': '硬性缺陷' },
       },
       {
-        slug: 'browser-extension/rules/visual-order',
+        slug: 'inquest/rules/visual-order',
         label: { en: 'Visual Order', 'zh-cn': '视觉秩序' },
       },
       {
-        slug: 'browser-extension/rules/interaction-craft',
+        slug: 'inquest/rules/interaction-craft',
         label: { en: 'Interaction Craft', 'zh-cn': '交互工艺' },
       },
     ],
@@ -91,27 +91,27 @@ export const SIDEBAR_GROUPS = [
     },
     items: [
       {
-        slug: 'browser-extension/mcp',
+        slug: 'inquest/mcp',
         label: { en: 'Overview', 'zh-cn': '概览' },
       },
       {
-        slug: 'browser-extension/mcp/installation',
+        slug: 'inquest/mcp/installation',
         label: { en: 'Installation', 'zh-cn': '安装' },
       },
       {
-        slug: 'browser-extension/mcp/pairing',
+        slug: 'inquest/mcp/pairing',
         label: { en: 'Bridge Pairing', 'zh-cn': 'Bridge 配对' },
       },
       {
-        slug: 'browser-extension/mcp/tools',
+        slug: 'inquest/mcp/tools',
         label: { en: 'Tools Reference', 'zh-cn': '工具参考' },
       },
       {
-        slug: 'browser-extension/mcp/workflows',
+        slug: 'inquest/mcp/workflows',
         label: { en: 'Workflows', 'zh-cn': '工作流' },
       },
       {
-        slug: 'browser-extension/mcp/troubleshooting',
+        slug: 'inquest/mcp/troubleshooting',
         label: { en: 'Troubleshooting', 'zh-cn': '故障排查' },
       },
     ],
@@ -124,7 +124,7 @@ export const SIDEBAR_GROUPS = [
     },
     items: [
       {
-        slug: 'browser-extension/security-and-permissions',
+        slug: 'inquest/security-and-permissions',
         label: { en: 'Security & Permissions', 'zh-cn': '安全与权限' },
       },
     ],
