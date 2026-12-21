@@ -206,6 +206,7 @@ export const CONTRACTS = {
   mcpErrorCodes: [
     'EXTENSION_NOT_CONNECTED',
     'AUTH_FAILED',
+    'PAIRING_LOCKED',
     'PROTOCOL_MISMATCH',
     'ORIGIN_NOT_ALLOWED',
     'RESTRICTED_PAGE',

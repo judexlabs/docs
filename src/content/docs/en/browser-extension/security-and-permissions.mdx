@@ -38,7 +38,7 @@ The extension declares minimal MV3 permissions with no `<all_urls>` wildcard.
 When you opt into connecting a local coding agent via [`@judexlabs/browser-extension-mcp`](https://github.com/judexlabs/browser-extension-mcp):
 
 - **Loopback only:** The bridge binds strictly to `127.0.0.1` (`ws://127.0.0.1:<port>`) — never `0.0.0.0` or external network interfaces.
-- **Token-protected pairing:** Pairing credentials stay in your local `~/.judex/mcp-bridge.json` file (recommended permission `chmod 600 ~/.judex/mcp-bridge.json`). Never print, share, or commit pairing tokens into git repositories or client config files.
+- **Auto-managed pairing & strict first-pair lock:** On first boot, `@judexlabs/browser-extension-mcp` automatically creates `~/.judex/mcp-bridge.json` (`0600` permissions inside a `0700` `~/.judex/` directory) and binds the first paired extension origin (`pairedExtensionOrigin`). Subsequent `pair` requests from other extensions or profiles are rejected with `PAIRING_LOCKED` (`4002`) until explicitly unpaired or reset via `--reset-pairing`. Never read, print, share, or commit pairing tokens into git repositories or client config files.
 - **Origin allowlist:** Local development origins (`localhost`, `127.0.0.1`, and `[::1]`) are authorized automatically. Any other origin requires explicit opt-in via **"Allow Agent on this site"** in the Popup/Side Panel or in Options.
 - **No tab focus stealing:** Viewport capture requires the target tab to already be active. Judex never switches windows or steals focus from your work.
 

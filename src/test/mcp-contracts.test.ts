@@ -102,17 +102,21 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
         expect(installHtml, `${installRoute} should contain ${expected}`).toContain(expected);
       }
 
+      expect(installHtml, `${installRoute} no pre-release aside`).not.toMatch(
+        /Pre-release npm package status|npm 包预发布状态|not yet published on npm|尚未正式发布至 npm|尚未发布到 npm/,
+      );
+
       const pairingRoute = toLocalizedRoute('browser-extension/mcp/pairing', locale.prefix);
       const pairingHtml = readRouteHtml(pairingRoute);
 
       expect(pairingHtml, `${pairingRoute} meta description`).toMatch(
-        /<meta name="description" content="[^"]*Options #mcp[^"]*pairing tokens\./,
+        /<meta name="description" content="[^"]*Options #mcp[^"]*~\/\.judex\/mcp-bridge\.json/,
       );
 
       for (const expected of [
         '#mcp',
         '~/.judex/mcp-bridge.json',
-        'chmod 600',
+        '--reset-pairing',
         'localhost',
         '127.0.0.1',
         '[::1]',
@@ -156,6 +160,10 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
 
       for (const code of CONTRACTS.mcpErrorCodes) {
         expect(troubleHtml, `${troubleRoute} should document ${code}`).toContain(code);
+      }
+
+      for (const expected of ['4002', 'MCP_WS_CLOSE_PAIRING_LOCKED', 'Protocol v2']) {
+        expect(troubleHtml, `${troubleRoute} should document ${expected}`).toContain(expected);
       }
 
       expect(troubleHtml).toContain('@judexlabs/browser-extension-protocol');

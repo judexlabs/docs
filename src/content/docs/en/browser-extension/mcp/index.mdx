@@ -26,15 +26,15 @@ Each agent session runs `@judexlabs/browser-extension-mcp` as a local `stdio` MC
 +-----------------------------------+        stdio (JSON-RPC)        +-------------------------------------+
 |  Coding Agent Harness             | <----------------------------> |  @judexlabs/browser-extension-mcp   |
 |  Antigravity / Claude Code /      |                                |  Local MCP Server (hub or relay)    |
-|  Codex / dsh / Other MCP Clients  |                                |  Reads ~/.judex/mcp-bridge.json     |
+|  Codex / dsh / Other MCP Clients  |                                |  Manages ~/.judex/mcp-bridge.json   |
 +-----------------------------------+                                +------------------+------------------+
                                                                                         |
                                                                 ws://127.0.0.1:<port>   |
-                                                                token-authenticated     | (/client & /extension)
+                                                                auto-paired · locked    | (/client & /extension)
                                                                                         v
                                                                      +------------------+------------------+
                                                                      |  Google Chrome + Judex Extension    |
-                                                                     |  (Options #mcp bridge enabled)      |
+                                                                     |  (MCP Bridge enabled)               |
                                                                      +------------------+------------------+
                                                                                         |
                                                                 allowlisted origins     | (auto: localhost,
@@ -47,9 +47,9 @@ Each agent session runs `@judexlabs/browser-extension-mcp` as a local `stdio` MC
 ```
 
 - **Localhost only:** The hub binds explicitly to `127.0.0.1` (never `0.0.0.0`) and rejects unauthorized WebSocket upgrade origins.
-- **Zero-secret plugin model:** Pairing credentials live in `~/.judex/mcp-bridge.json` (recommended `chmod 600 ~/.judex/mcp-bridge.json`), never inside `.mcp.json`, marketplace manifests, or harness config files.
+- **Zero-secret plugin model:** On first boot, `@judexlabs/browser-extension-mcp` automatically creates `~/.judex/mcp-bridge.json` (`0600` permissions inside a `0700` `~/.judex/` directory) and enforces a strict first-pair lock (`pairedExtensionOrigin`). No credentials ever live inside `.mcp.json`, marketplace manifests, or harness config files.
 - **Multi-process failover:** When multiple coding agent sessions run simultaneously, the first server binds as the loopback hub and additional instances connect as authenticated relays over `/client`, promoting cleanly if the hub exits.
-- **Protocol versioning:** Both the MCP server and the Chrome extension share [`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/release/packages/protocol) (`MCP_BRIDGE_PROTOCOL_VERSION = 1`).
+- **Protocol versioning:** Both the MCP server and the Chrome extension share [`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/release/packages/protocol) (`MCP_BRIDGE_PROTOCOL_VERSION = 2`).
 
 ## How Judex Compares to Playwright & Chrome DevTools MCP
 
@@ -71,12 +71,12 @@ Pair Judex with Playwright MCP when an agent needs to **drive** flows and with J
 
 <CardGrid>
   <Card title="Installation" icon="rocket">
-    Install `@judexlabs/browser-extension-mcp` and the `judex` skill across Antigravity, Claude Code, Codex, DeepSeek Harness (`dsh`), or other MCP clients — including the pre-release local checkout fallback.
+    Install `@judexlabs/browser-extension-mcp` and the `judex` skill across Antigravity, Claude Code, Codex, DeepSeek Harness (`dsh`), or other MCP clients — including the local checkout fallback for contributors.
 
     [Open Installation →](/browser-extension/mcp/installation)
   </Card>
   <Card title="Bridge Pairing" icon="setting">
-    Enable Options `#mcp`, save `~/.judex/mcp-bridge.json` with `chmod 600`, manage origin allowlists, and follow credential safety rules.
+    Enable MCP Bridge in Popup, Side Panel, or Options `#mcp` for zero-copy one-click pairing with auto-managed `0600` `~/.judex/mcp-bridge.json`, a strict first-pair lock, and origin allowlists.
 
     [Open Bridge Pairing →](/browser-extension/mcp/pairing)
   </Card>
@@ -91,7 +91,7 @@ Pair Judex with Playwright MCP when an agent needs to **drive** flows and with J
     [Open Workflows →](/browser-extension/mcp/workflows)
   </Card>
   <Card title="Troubleshooting & Protocol" icon="warning">
-    Remediation table for all 14 `McpErrorCode` values plus an overview of `@judexlabs/browser-extension-protocol` exports.
+    Remediation table for all 15 `McpErrorCode` values plus an overview of Protocol v2 and `@judexlabs/browser-extension-protocol` exports.
 
     [Open Troubleshooting →](/browser-extension/mcp/troubleshooting)
   </Card>

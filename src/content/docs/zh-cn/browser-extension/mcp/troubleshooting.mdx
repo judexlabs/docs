@@ -1,6 +1,6 @@
 ---
 title: 故障排查与协议
-description: 全部 14 个 McpErrorCode 错误码的完整排查方案，以及 @judexlabs/browser-extension-protocol 公共导出概览。
+description: 全部 15 个 McpErrorCode 错误码的完整排查方案，以及 Protocol v2 常量与 @judexlabs/browser-extension-protocol 公共导出概览。
 ---
 
 import Aside from '../../../../../components/mdx/Aside.astro';
@@ -11,12 +11,13 @@ import Aside from '../../../../../components/mdx/Aside.astro';
   Judex 扩展、本地回环 MCP Bridge 以及以下排查步骤均面向 **Google Chrome（Manifest V3）**。
 </Aside>
 
-## 错误码排查表（14 个 `McpErrorCode`）
+## 错误码排查表（15 个 `McpErrorCode`）
 
 | 错误码 | 原因 | 排查与修复方案 |
 | --- | --- | --- |
-| `EXTENSION_NOT_CONNECTED` | Google Chrome 或 Judex MCP Bridge 未在线 | 打开已加载 Judex 扩展的 Google Chrome，进入 Options `#mcp`，启用 MCP Bridge 并等待状态变为 Connected。 |
-| `AUTH_FAILED` | 缺少桥接令牌或令牌不匹配 | 从 Options `#mcp` 重新复制保存 `~/.judex/mcp-bridge.json`（`chmod 600`），并重启 MCP 客户端。 |
+| `EXTENSION_NOT_CONNECTED` | Google Chrome 或 Judex MCP Bridge 未在线 | 打开已加载 Judex 扩展的 Google Chrome，在 Popup、Side Panel 或 Options `#mcp` 中开启 **MCP Bridge** 完成自动配对，并等待状态变为 Connected。 |
+| `AUTH_FAILED` | 缺少桥接令牌、令牌已轮换或与当前 Hub 不匹配 | 在 Options `#mcp` 中点击 **Re-pair**（或执行 `npx -y @judexlabs/browser-extension-mcp --reset-pairing` 后重新启用 **MCP Bridge**）。运行中的 MCP Hub 会自动感知重置，无需重启 Agent。 |
+| `PAIRING_LOCKED` | 其他扩展或 Chrome 配置文件已持有严格首次配对锁（WS 关闭码 `4002` / `MCP_WS_CLOSE_PAIRING_LOCKED`） | 在已配对浏览器的 Options `#mcp` 中点击 **Unpair**，或执行 `npx -y @judexlabs/browser-extension-mcp --reset-pairing` 立即解锁并轮换令牌，随后重新配对目标浏览器。 |
 | `PROTOCOL_MISMATCH` | `@judexlabs/browser-extension-mcp` 与扩展的协议版本不一致 | 将 `@judexlabs/browser-extension-mcp` 与 Judex 扩展同时更新或重新构建至匹配版本。 |
 | `ORIGIN_NOT_ALLOWED` | 目标标签页来源未加入白名单 | 改用 `localhost`、`127.0.0.1` 或 `[::1]`，或在 Judex Popup / Side Panel 中开启 **Allow Agent on this site**（也可在 Options `#mcp` 中添加精确来源）。 |
 | `RESTRICTED_PAGE` | 标签页处于浏览器内置或受限 URL（`chrome://`、`chrome-extension://`、`about:` 或 Chrome Web Store） | 切换至标准的 `http://` 或 `https://` 页面。 |
@@ -33,9 +34,9 @@ import Aside from '../../../../../components/mdx/Aside.astro';
 ## 提交 Issue 前的快速核查
 
 1. 确认启动 MCP 客户端的 Shell 环境中 **Node.js `>=22.18.0`** 已生效。
-2. 确认 `~/.judex/mcp-bridge.json` 存在且已设置 `chmod 600` 权限（切勿打印令牌内容）。
+2. 确认 `~/.judex/mcp-bridge.json` 存在（`@judexlabs/browser-extension-mcp` 启动时会在 `0700` 目录 `~/.judex/` 内以 `0600` 权限自动创建，切勿读取或打印令牌内容）。
 3. 确认目标标签页为正常的 `http://` 或 `https://` URL，而非 `chrome://`、`chrome-extension://`、`about:` 或 Chrome Web Store。
-4. 重启编码 Agent 宿主机后调用 `judex_list_tabs` 验证连通性。
+4. 调用 `judex_list_tabs` 验证连通性（若曾切换浏览器或执行 `--reset-pairing`，运行中的 MCP Hub 会立即撤销旧连接并接受新配对，无需重启 Agent）。
 5. 公开 MCP Bridge 相关问题请提交至 [github.com/judexlabs/browser-extension-mcp/issues](https://github.com/judexlabs/browser-extension-mcp/issues)。
 
 ---
@@ -51,10 +52,10 @@ import Aside from '../../../../../components/mdx/Aside.astro';
 | MCP 桥接协议 | `MCP_BRIDGE_PROTOCOL_VERSION`、`DEFAULT_MCP_BRIDGE_PORT`、`McpWireFrame`、`McpRpcMethod`、`McpErrorCode` |
 | 纯函数 Agent 格式化器 | `serializeThemePatchCss`、`formatDossierForAgent`、`formatAiCritiqueForAgent`、`formatProbeForAgent` |
 
-### 线协议常量
+### 线协议常量（Protocol v2）
 
-- `MCP_BRIDGE_PROTOCOL_VERSION`：`1`
+- `MCP_BRIDGE_PROTOCOL_VERSION`：`2`（Protocol v2）
 - `DEFAULT_MCP_BRIDGE_PORT`：`17395`
-- WebSocket 关闭码：`4001`（`AUTH_FAILED`）与 `4003`（`PROTOCOL_MISMATCH`）
+- WebSocket 关闭码：`4001`（`MCP_WS_CLOSE_AUTH_FAILED` / `AUTH_FAILED`）、`4002`（`MCP_WS_CLOSE_PAIRING_LOCKED` / `PAIRING_LOCKED`）与 `4003`（`MCP_WS_CLOSE_PROTOCOL_MISMATCH` / `PROTOCOL_MISMATCH`）
 - 已认证 RPC 方法（`McpRpcMethod`）：`list_tabs`、`get_page_state`、`run_inquest`、`get_dossier`、`probe_element`、`capture_viewport`、`focus_target`、`clear_overlay`、`preview_theme`、`restore_theme`
-- 线帧类型（`McpWireFrame`）：`auth`、`auth_ok`、`auth_error`、`ping`、`pong`、`request`、`response`
+- 线帧类型（`McpWireFrame`）：`auth`、`auth_ok`、`auth_error`、`pair`、`pair_ok`、`pair_error`、`unpair`、`unpair_ok`、`ping`、`pong`、`request`、`response`

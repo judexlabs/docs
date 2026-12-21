@@ -10,10 +10,6 @@ import Tabs from '../../../../../components/mdx/Tabs.astro';
 
 前置条件：已安装 **Judex** 扩展的 **Google Chrome**，以及 **Node.js `>=22.18.0`**。
 
-<Aside type="caution" title="npm 包预发布状态">
-  在 `@judexlabs/browser-extension-mcp` 尚未正式发布至 npm 之前（或需要从本地克隆仓库测试未发布改动时），请参考 `INSTALL.md` 中的[预发布 / 本地检出回退方案](https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors)，在本地构建 `packages/mcp/dist/cli.js` 并直接注册。
-</Aside>
-
 <Aside type="note" title="浏览器兼容性">
   Judex 扩展与本地回环 MCP Bridge 面向 **Google Chrome（Manifest V3）** 构建。
 </Aside>
@@ -101,9 +97,9 @@ Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/
   </TabItem>
 </Tabs>
 
-## 预发布 / 本地检出回退方案
+## 本地检出回退方案（贡献者）
 
-若 `@judexlabs/browser-extension-mcp` 尚未发布到 npm，或您正在测试本地仓库克隆中的未发布改动，请遵循 [`INSTALL.md#4-pre-release--local-checkout-fallback-contributors`](https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors) 中的贡献者步骤：
+当您需要从本地克隆仓库测试未发布改动时，请遵循 [`INSTALL.md#4-pre-release--local-checkout-fallback-contributors`](https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors) 中的贡献者步骤：
 
 <Steps>
 
@@ -149,4 +145,4 @@ Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/
 judex_list_tabs
 ```
 
-确认该调用能够正常连接而不出现 `EXTENSION_NOT_CONNECTED` 或 `AUTH_FAILED`，并成功列出已授权打开的 **Google Chrome** 标签页（例如 `http://localhost`）。
+确认该调用能够正常连接而不出现 `EXTENSION_NOT_CONNECTED`、`AUTH_FAILED` 或 `PAIRING_LOCKED`，并成功列出已授权打开的 **Google Chrome** 标签页（例如 `http://localhost`）。

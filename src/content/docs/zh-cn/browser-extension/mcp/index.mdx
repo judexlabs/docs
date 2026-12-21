@@ -26,15 +26,15 @@ import CardGrid from '../../../../../components/mdx/CardGrid.astro';
 +-----------------------------------+        stdio (JSON-RPC)        +-------------------------------------+
 |  编码 Agent 宿主机                 | <----------------------------> |  @judexlabs/browser-extension-mcp   |
 |  Antigravity / Claude Code /      |                                |  本地 MCP 服务（hub 或 relay）        |
-|  Codex / dsh / Other MCP Clients  |                                |  读取 ~/.judex/mcp-bridge.json       |
+|  Codex / dsh / Other MCP Clients  |                                |  管理 ~/.judex/mcp-bridge.json       |
 +-----------------------------------+                                +------------------+------------------+
                                                                                         |
                                                                 ws://127.0.0.1:<port>   |
-                                                                令牌认证                 | (/client & /extension)
+                                                                自动配对 · 首次锁定       | (/client & /extension)
                                                                                         v
                                                                      +------------------+------------------+
                                                                      |  Google Chrome + Judex 扩展          |
-                                                                     |  （已启用 Options #mcp 桥接）          |
+                                                                     |  （已启用 MCP Bridge）                |
                                                                      +------------------+------------------+
                                                                                         |
                                                                 按需授权来源白名单        | (自动放行: localhost,
@@ -47,9 +47,9 @@ import CardGrid from '../../../../../components/mdx/CardGrid.astro';
 ```
 
 - **仅限本地回环：** Hub 显式绑定到 `127.0.0.1`（绝不监听 `0.0.0.0`），并拒绝未授权的 WebSocket 升级来源。
-- **零密钥插件模型：** 配对凭据仅保存在 `~/.judex/mcp-bridge.json`（建议执行 `chmod 600 ~/.judex/mcp-bridge.json`），绝不写入 `.mcp.json`、插件市场清单或宿主机配置文件。
+- **零密钥插件模型：** 首次启动时，`@judexlabs/browser-extension-mcp` 会自动创建 `~/.judex/mcp-bridge.json`（`0700` 目录 `~/.judex/` 内的 `0600` 权限文件），并通过严格首次配对锁（`pairedExtensionOrigin`）保护会话。任何凭据绝不会写入 `.mcp.json`、插件市场清单或宿主机配置文件。
 - **多进程故障转移：** 多个编码 Agent 会话并发运行时，首个启动的服务端作为回环 Hub 监听端口，后续实例通过 `/client` 以已认证中继连接；若 Hub 退出，其余实例会平滑接管升级为新 Hub。
-- **协议版本一致性：** MCP 服务端与 Chrome 扩展共用 [`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/release/packages/protocol)（`MCP_BRIDGE_PROTOCOL_VERSION = 1`）。
+- **协议版本一致性：** MCP 服务端与 Chrome 扩展共用 [`@judexlabs/browser-extension-protocol`](https://github.com/judexlabs/browser-extension-mcp/tree/release/packages/protocol)（`MCP_BRIDGE_PROTOCOL_VERSION = 2`）。
 
 ## 与 Playwright 及 Chrome DevTools MCP 的对比
 
@@ -71,12 +71,12 @@ Judex 与浏览器自动化及 DevTools 调试类 MCP 服务形成互补，而�
 
 <CardGrid>
   <Card title="安装指南" icon="rocket">
-    在 Antigravity、Claude Code、Codex、DeepSeek Harness（`dsh`）或其他 MCP 客户端中安装 `@judexlabs/browser-extension-mcp` 与 `judex` 技能——含预发布阶段本地检出构建方式。
+    在 Antigravity、Claude Code、Codex、DeepSeek Harness（`dsh`）或其他 MCP 客户端中安装 `@judexlabs/browser-extension-mcp` 与 `judex` 技能——含面向贡献者的本地检出构建方式。
 
     [打开安装指南 →](/zh-cn/browser-extension/mcp/installation)
   </Card>
   <Card title="桥接配对" icon="setting">
-    在 Options `#mcp` 中启用桥接，使用 `chmod 600` 保护 `~/.judex/mcp-bridge.json`，管理来源白名单并遵守凭据安全规范。
+    在 Popup、Side Panel 或 Options `#mcp` 中启用 MCP Bridge，通过自动维护的 `0600` 权限 `~/.judex/mcp-bridge.json`、严格首次配对锁与来源白名单完成零复制一键配对。
 
     [打开桥接配对 →](/zh-cn/browser-extension/mcp/pairing)
   </Card>
@@ -91,7 +91,7 @@ Judex 与浏览器自动化及 DevTools 调试类 MCP 服务形成互补，而�
     [打开工作流指南 →](/zh-cn/browser-extension/mcp/workflows)
   </Card>
   <Card title="故障排查与协议" icon="warning">
-    查阅全部 14 个 `McpErrorCode` 错误码的排查方案，以及 `@judexlabs/browser-extension-protocol` 公共导出说明。
+    查阅全部 15 个 `McpErrorCode` 错误码的排查方案，以及 Protocol v2 与 `@judexlabs/browser-extension-protocol` 公共导出说明。
 
     [打开故障排查 →](/zh-cn/browser-extension/mcp/troubleshooting)
   </Card>

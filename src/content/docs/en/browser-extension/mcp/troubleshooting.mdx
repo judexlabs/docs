@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting & Protocol
-description: Complete remediation table for all 14 McpErrorCode values plus an overview of @judexlabs/browser-extension-protocol public exports.
+description: Complete remediation table for all 15 McpErrorCode values plus Protocol v2 constants and @judexlabs/browser-extension-protocol public exports.
 ---
 
 import Aside from '../../../../../components/mdx/Aside.astro';
@@ -11,12 +11,13 @@ When any `judex_*` MCP tool fails, the server returns `isError: true` with a str
   The Judex extension, loopback MCP Bridge, and these remediation steps target **Google Chrome (Manifest V3)**.
 </Aside>
 
-## Error Code Remediation (14 `McpErrorCode` Values)
+## Error Code Remediation (15 `McpErrorCode` Values)
 
 | Error Code | Cause | Remediation |
 | --- | --- | --- |
-| `EXTENSION_NOT_CONNECTED` | Google Chrome or the Judex MCP Bridge is offline | Open Google Chrome with Judex loaded, open Options `#mcp`, enable MCP Bridge, and wait for Connected status. |
-| `AUTH_FAILED` | Missing or mismatched bridge token | Re-save `~/.judex/mcp-bridge.json` (`chmod 600`) from Options `#mcp` and restart the MCP client. |
+| `EXTENSION_NOT_CONNECTED` | Google Chrome or the Judex MCP Bridge is offline | Open Google Chrome with Judex loaded and toggle **MCP Bridge** on in the Popup, Side Panel, or Options `#mcp` to auto-pair, then wait for Connected status. |
+| `AUTH_FAILED` | Missing, rotated, or mismatched bridge token | Click **Re-pair** in Options `#mcp` (or run `npx -y @judexlabs/browser-extension-mcp --reset-pairing` and re-enable **MCP Bridge**). Active MCP hubs pick up resets automatically without restarting your agent. |
+| `PAIRING_LOCKED` | Another extension or Chrome profile already holds the strict first-pair lock (WS close code `4002` / `MCP_WS_CLOSE_PAIRING_LOCKED`) | Click **Unpair** in the paired browser's Options `#mcp`, or run `npx -y @judexlabs/browser-extension-mcp --reset-pairing` to unlock and rotate the token immediately, then pair the intended browser. |
 | `PROTOCOL_MISMATCH` | `@judexlabs/browser-extension-mcp` and extension protocol versions differ | Update or rebuild both `@judexlabs/browser-extension-mcp` and the Judex extension to matching versions. |
 | `ORIGIN_NOT_ALLOWED` | Target tab origin is not allowlisted | Use `localhost`, `127.0.0.1`, or `[::1]`, or enable **Allow Agent on this site** in the Judex Popup/Side Panel (or add the exact origin in Options `#mcp`). |
 | `RESTRICTED_PAGE` | Tab uses a browser-internal or restricted URL (`chrome://`, `chrome-extension://`, `about:`, or Chrome Web Store) | Switch to a standard `http://` or `https://` page. |
@@ -33,9 +34,9 @@ When any `judex_*` MCP tool fails, the server returns `isError: true` with a str
 ## Quick Checks Before Filing an Issue
 
 1. Confirm **Node.js `>=22.18.0`** is active in the shell environment that spawns your MCP client.
-2. Confirm `~/.judex/mcp-bridge.json` exists with `chmod 600` permissions (without printing the token).
+2. Confirm `~/.judex/mcp-bridge.json` exists (auto-created with `0600` permissions inside a `0700` `~/.judex/` directory when `@judexlabs/browser-extension-mcp` starts — without reading or printing the token).
 3. Confirm the target tab is a normal `http://` or `https://` URL — not `chrome://`, `chrome-extension://`, `about:`, or the Chrome Web Store.
-4. Call `judex_list_tabs` after restarting your agent harness.
+4. Call `judex_list_tabs` (if you switched browsers or ran `--reset-pairing`, active MCP hubs revoke old connections and accept the new pairing immediately without restarting your agent).
 5. Open public MCP bridge issues at [github.com/judexlabs/browser-extension-mcp/issues](https://github.com/judexlabs/browser-extension-mcp/issues).
 
 ---
@@ -51,10 +52,10 @@ When any `judex_*` MCP tool fails, the server returns `isError: true` with a str
 | MCP bridge protocol | `MCP_BRIDGE_PROTOCOL_VERSION`, `DEFAULT_MCP_BRIDGE_PORT`, `McpWireFrame`, `McpRpcMethod`, `McpErrorCode` |
 | Pure agent formatters | `serializeThemePatchCss`, `formatDossierForAgent`, `formatAiCritiqueForAgent`, `formatProbeForAgent` |
 
-### Wire Protocol Constants
+### Wire Protocol Constants (Protocol v2)
 
-- `MCP_BRIDGE_PROTOCOL_VERSION`: `1`
+- `MCP_BRIDGE_PROTOCOL_VERSION`: `2` (Protocol v2)
 - `DEFAULT_MCP_BRIDGE_PORT`: `17395`
-- WebSocket close codes: `4001` (`AUTH_FAILED`) and `4003` (`PROTOCOL_MISMATCH`)
+- WebSocket close codes: `4001` (`MCP_WS_CLOSE_AUTH_FAILED` / `AUTH_FAILED`), `4002` (`MCP_WS_CLOSE_PAIRING_LOCKED` / `PAIRING_LOCKED`), and `4003` (`MCP_WS_CLOSE_PROTOCOL_MISMATCH` / `PROTOCOL_MISMATCH`)
 - Authenticated RPC methods (`McpRpcMethod`): `list_tabs`, `get_page_state`, `run_inquest`, `get_dossier`, `probe_element`, `capture_viewport`, `focus_target`, `clear_overlay`, `preview_theme`, `restore_theme`
-- Wire frame types (`McpWireFrame`): `auth`, `auth_ok`, `auth_error`, `ping`, `pong`, `request`, `response`
+- Wire frame types (`McpWireFrame`): `auth`, `auth_ok`, `auth_error`, `pair`, `pair_ok`, `pair_error`, `unpair`, `unpair_ok`, `ping`, `pong`, `request`, `response`
