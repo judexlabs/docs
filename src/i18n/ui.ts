@@ -120,7 +120,7 @@ const UI_COPY = {
     footer: {
       docsLicenseLabel: 'CC BY 4.0',
       codeLicenseLabel: 'MIT',
-      trademarkNotice: 'Judex & Judex Labs trademarks reserved (All Rights Reserved).',
+      trademarkNotice: 'Inquest, Judex & Judex Labs trademarks reserved (All Rights Reserved).',
       legalNavLabel: 'Legal links',
       portal: 'Portal',
       privacy: 'Privacy Policy',
@@ -134,7 +134,7 @@ const UI_COPY = {
       tagline:
         'We could not find that documentation page. It may have moved or is not published yet.',
       homeLabel: 'Docs Home',
-      extensionLabel: 'Browser Extension',
+      extensionLabel: 'Inquest',
       portalLabel: 'Judex Labs Portal',
     },
   },
@@ -188,7 +188,7 @@ const UI_COPY = {
     footer: {
       docsLicenseLabel: 'CC BY 4.0',
       codeLicenseLabel: 'MIT',
-      trademarkNotice: 'Judex 与 Judex Labs 商标保留所有权利（All Rights Reserved）。',
+      trademarkNotice: 'Inquest、Judex 与 Judex Labs 商标保留所有权利（All Rights Reserved）。',
       legalNavLabel: '法律与支持链接',
       portal: '官网',
       privacy: '隐私政策',
@@ -201,7 +201,7 @@ const UI_COPY = {
       heading: '页面未找到',
       tagline: '无法找到该文档页面，它可能已移动或尚未发布。',
       homeLabel: '文档首页',
-      extensionLabel: 'Browser Extension',
+      extensionLabel: 'Inquest',
       portalLabel: 'Judex Labs 官网',
     },
   },
