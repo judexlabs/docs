@@ -1,0 +1,80 @@
+---
+title: Installation
+description: Install the remand CLI via prebuilt macOS/Linux installer, Windows release archive, crates.io, or source, and optionally add @judexlabs/remand-lint for deep JS/TS rules.
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+
+Remand ships as two independently versioned MIT-licensed artifacts at `0.1.0`:
+
+- **`remand`** (`remand-cli` on crates.io) — the Rust CLI binary containing core governance, BLAKE3 receipts, entropy ratchets, Tree-sitter guards, native stack adapters, and the read-only `remand mcp` server.
+- **`@judexlabs/remand-lint`** (on npm) — optional deep JS/TS lint rules (15 rules) for Vite+/Oxlint and ESLint v9+.
+
+## Prebuilt Binary (macOS & Linux)
+
+The POSIX shell installer downloads the matching release archive from [GitHub Releases](https://github.com/judexlabs/remand/releases), verifies its checksum against `SHA256SUMS.txt`, and installs the `remand` binary:
+
+```bash
+curl -fsSL https://github.com/judexlabs/remand/releases/latest/download/install.sh | sh
+```
+
+Customize the download with environment variables when pinning versions or installing to a custom directory:
+
+| Variable | Purpose |
+| --- | --- |
+| `REMAND_VERSION` | Install a specific release version (for example, `0.1.0`) instead of `latest`. |
+| `REMAND_INSTALL_DIR` | Override the destination directory for the `remand` binary. |
+
+Prebuilt release archives are published for five targets:
+
+- `aarch64-apple-darwin`
+- `x86_64-apple-darwin`
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-pc-windows-msvc` (`.zip` archive with `SHA256SUMS.txt`)
+
+## Windows
+
+Download the `x86_64-pc-windows-msvc` `.zip` archive and `SHA256SUMS.txt` from the [latest `remand@*` GitHub Release](https://github.com/judexlabs/remand/releases), verify the SHA-256 hash, extract `remand.exe`, and place it on your `PATH`.
+
+## From crates.io (Rust `>= 1.88`)
+
+```bash
+cargo install remand-cli
+```
+
+## Optional: `@judexlabs/remand-lint` (JS/TS)
+
+For TypeScript and JavaScript repositories using Vite+, Oxlint, or ESLint v9+ (Node.js `>= 22.18.0`), install the deep rule plugin as a dev dependency:
+
+```bash
+pnpm add -D @judexlabs/remand-lint
+```
+
+When `@judexlabs/remand-lint` is active in your lint config, Remand automatically supersedes overlapping Tree-sitter checks so diagnostics are never duplicated. See [@judexlabs/remand-lint Rules](/remand/rules/remand-lint) for preset setup.
+
+## From Source
+
+```bash
+git clone https://github.com/judexlabs/remand.git
+cd remand
+cargo install --path crates/remand-cli
+```
+
+## Verify Installation
+
+Confirm the CLI binary is available and inspect a built-in rule entry:
+
+```bash
+remand --version
+remand explain RMD-TST-004
+```
+
+<Aside type="tip" title="Native toolchains">
+  Remand delegates linting, formatting, and test execution to your project's native tools (`vp`/`oxlint`/`eslint`, `cargo clippy`/`cargo fmt`, `ruff`, `golangci-lint`/`gofmt`). Ensure those tools are installed in your local shell and CI environment to avoid `RMD-ENV-001` fail-closed errors.
+</Aside>
+
+## Next Steps
+
+- Initialize `remand.toml`, `.gitignore`, and agent/git hooks in [Quick Start](/remand/quick-start).
+- Wire the read-only MCP server into your coding agent in [MCP & Agent Plugins](/remand/mcp).

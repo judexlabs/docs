@@ -1,0 +1,126 @@
+---
+title: 配置参考
+description: 完整 remand.toml version 1 配置参考、standard 与 strict 预设对比、默认 11 条 lock_configs 规则、向下收缩棘轮例外、契约注释前缀与豁免策略。
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+
+Remand 从仓库根目录读取 `remand.toml`；若文件不存在则使用内置默认值。解析器启用严格校验（`deny_unknown_fields`），未知字段会直接报错，避免拼写错误静默失效。
+
+## 完整 `remand.toml` 参考（`version = 1`）
+
+```toml
+version = 1
+
+[gate]
+default_mode = "human"
+max_issues = 10
+fail_on_missing_tool = true
+
+[ignore]
+paths = ["tests/adversarial/**", "fixtures/**"]
+
+[diff]
+base = "HEAD"
+lock_configs = [
+  "remand.toml",
+  ".oxlintrc*",
+  "eslint.config.*",
+  "vite.config.*",
+  "vitest.config.*",
+  "tsconfig*.json",
+  "Cargo.toml",
+  "pyproject.toml",
+  "ruff.toml",
+  ".golangci.yml",
+  ".github/workflows/*",
+]
+allow_ratchet_shrink_in_agent_mode = true
+
+[evidence]
+require_receipt = false
+receipt_path = ".remand/receipt.json"
+max_skipped_tests = 0
+
+[guards]
+contract_comments = "diff"
+allowed_comment_prefixes = ["WHY", "INVARIANT", "SAFETY", "WARNING", "WAIVER"]
+max_file_lines = 500
+max_files_per_dir = 20
+
+[adapters.ts]
+enabled = "auto"
+runner = "auto" # "auto" | "vp" | "oxlint" | "eslint"
+
+[adapters.rust]
+enabled = "auto" # "auto" | true | false
+
+[adapters.python]
+enabled = "auto" # "auto" | true | false
+
+[adapters.go]
+enabled = "auto" # "auto" | true | false
+allow_go_vet_fallback = false
+
+[ratchet.max_file_lines]
+[ratchet.max_files_per_dir]
+[ratchet.legacy_waivers]
+[ratchet.rust_unwrap]
+[ratchet.ts_any]
+[ratchet.skipped_tests]
+```
+
+## `standard` 与 `strict` 预设对比
+
+`remand init --preset <standard|strict>` 写入的差异字段如下：
+
+| 配置项 | `standard` | `strict` |
+| --- | --- | --- |
+| `gate.default_mode` | `"human"` | `"agent"` |
+| `evidence.require_receipt` | `false` | `true` |
+| `guards.contract_comments` | `"diff"` | `"all"` |
+| `guards.max_file_lines` | `500` | `400` |
+| `guards.max_files_per_dir` | `20` | `16` |
+
+## 各配置段详解
+
+### `[gate]`
+
+- `default_mode` —— 未显式传入 `--mode` 且未设置 `CI=true`/`CI=1` 时的默认模式（`"human"`、`"agent"` 或 `"ci"`）。
+- `max_issues` —— `compact` 格式默认最多输出的问题条数（`10`）。
+- `fail_on_missing_tool` —— 缺失必需原生二进制时以 `RMD-ENV-001` fail-closed 失败（`true`）。
+
+### `[diff]` 与配置锁定
+
+默认的 11 条 `lock_configs` glob 模式用于在 `--mode agent` 下保护门禁、Linter、编译器、构建与 CI 配置不被削弱：
+
+- `remand.toml`
+- `.oxlintrc*`
+- `eslint.config.*`
+- `vite.config.*`
+- `vitest.config.*`
+- `tsconfig*.json`
+- `Cargo.toml`
+- `pyproject.toml`
+- `ruff.toml`
+- `.golangci.yml`
+- `.github/workflows/*`
+
+开启 `allow_ratchet_shrink_in_agent_mode = true` 后，agent 模式下唯一允许对 `remand.toml` 做出的修改是对 `[ratchet.*]` 内部条目进行严格向下收缩或移除（通常由 `remand ratchet sync` 完成）。
+
+<Aside type="note" title="暂存区治理完整性">
+  运行 `remand check --staged` 时，Remand 会从 Git 索引（`:remand.toml`，回退至 `HEAD:remand.toml`）读取治理配置，防止未暂存的修改削弱 pre-commit 检查。
+</Aside>
+
+### `[guards]` 与契约注释
+
+- `contract_comments` —— `RMD-CMT-001` 的检查范围：`"off"`、`"diff"`（默认）或 `"all"`。
+- `allowed_comment_prefixes` —— 源码中允许的契约注释前缀：`WHY`、`INVARIANT`、`SAFETY`、`WARNING`、`WAIVER`（另放行 API 文档注释、shebang 与许可证头）。
+- `max_file_lines` —— `RMD-ENT-001` 的默认源文件行数上限（`500`）。
+- `max_files_per_dir` —— `RMD-ENT-002` 的默认单目录直接源文件数上限（`20`）。
+
+### 豁免（Waiver）策略
+
+只有标记为 `waivable: true` 的规则（`RMD-WVR-001`、`RMD-TST-002`、`RMD-CMT-001`、`RMD-TS-012`、`RMD-TS-013`）才接受 `WAIVER(reason):` 注释，且**仅限**在 `human` 或 `ci` 模式下附带非空原因并经人工审核。在 `--mode agent` 下，新增任何 `WAIVER(...)` 或行内禁用指令都会触发 `RMD-WVR-001`（`ESCALATE_TO_HUMAN`，退出码 `2`）。
+
+`RMD-TST-001`（跳过/聚焦测试）、`RMD-TST-004`（固定睡眠）、`RMD-TST-005`（重试/拉高超时）以及 `RMD-CFG-001`（锁定配置）等规则在任何模式下都**不可豁免**。

@@ -1,0 +1,105 @@
+---
+title: MCP 与 Agent 插件
+description: 将 Antigravity、Claude Code、Codex、Cursor 及通用 MCP 客户端接入只读的 remand mcp stdio JSON-RPC 2.0 服务，并查阅全部 5 个工具 Schema。
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+import TabItem from '../../../../components/mdx/TabItem.astro';
+import Tabs from '../../../../components/mdx/Tabs.astro';
+
+`remand mcp [--root <path>]` 启动一个本地**只读** stdio JSON-RPC 2.0 MCP 服务，支持协议版本 `2024-11-05` 与 `2025-03-26`。未指定 `--root` 时，默认使用当前工作目录所在的 Git 根目录。
+
+所有工具均声明只读 MCP 注解（`readOnlyHint: true`、`destructiveHint: false`、`idempotentHint: true`），绝不会修改源码、`remand.toml` 或 `.remand/receipt.json`。
+
+## 接入你的编码 Agent 宿主
+
+接入插件或 MCP 服务前，请先确保 `PATH` 中已安装 `remand`（详见[安装说明](/zh-cn/remand/installation)）。
+
+<Tabs
+  items={[
+    { value: 'antigravity', label: 'Antigravity' },
+    { value: 'claude-code', label: 'Claude Code' },
+    { value: 'codex', label: 'Codex' },
+    { value: 'cursor', label: 'Cursor 与 AGENTS.md' },
+    { value: 'other', label: '其他 MCP 客户端' },
+  ]}
+>
+  <TabItem value="antigravity">
+    直接从 `release` 分支安装 Remand 插件（清单位于 `plugins/remand/.antigravity-plugin/plugin.json`）：
+
+    ```bash
+    agy plugin install https://github.com/judexlabs/remand/tree/release/plugins/remand
+    ```
+
+    也可通过 `remand init --harness antigravity` 在仓库内生成 `.agents/rules/remand.md`。
+  </TabItem>
+
+  <TabItem value="claude-code">
+    添加 Marketplace 并安装插件（清单位于 `.claude-plugin/marketplace.json`）：
+
+    ```text
+    /plugin marketplace add judexlabs/remand
+    /plugin install remand@remand
+    ```
+
+    如需同时在 `.claude/settings.json` 中合并 `PostToolUse` 与 `Stop` 钩子，请执行 `remand init --harness claude`。
+  </TabItem>
+
+  <TabItem value="codex">
+    添加 Marketplace 并安装插件（清单位于 `.agents/plugins/marketplace.json`）：
+
+    ```bash
+    codex plugin marketplace add judexlabs/remand
+    codex plugin add remand@remand
+    ```
+
+    如需在 `AGENTS.md` 中追加 `<!-- remand:begin -->` 验证契约块，请执行 `remand init --harness codex`。
+  </TabItem>
+
+  <TabItem value="cursor">
+    生成 `.cursor/rules/remand.mdc` 和/或向 `AGENTS.md` 追加验证契约块：
+
+    ```bash
+    remand init --harness cursor,codex
+    ```
+
+    然后按右侧标签页中的通用 `mcpServers` 配置注册 `remand mcp` stdio 服务。
+  </TabItem>
+
+  <TabItem value="other">
+    在任意支持 stdio MCP 的客户端中注册 `remand mcp`：
+
+    ```json
+    {
+      "mcpServers": {
+        "remand": {
+          "command": "remand",
+          "args": ["mcp"]
+        }
+      }
+    }
+    ```
+
+    如果客户端未在目标仓库目录内启动服务，请传入 `"args": ["mcp", "--root", "/path/to/repo"]`。
+  </TabItem>
+</Tabs>
+
+## 只读 MCP 工具参考（5 个）
+
+| 工具 | 用途 | 参数 |
+| --- | --- | --- |
+| `remand_check` | 运行验证门禁并返回 schema v1 JSON 裁决。 | `mode`（`"agent" \| "human" \| "ci"`，默认 `"agent"`）、`changed`（`boolean`，默认 `false`）、`fast`（`boolean`，默认 `false`）、`require_evidence`（`boolean`，默认 `false`） |
+| `remand_diff_audit` | 仅运行 diff 采集、配置锁治理与 Tree-sitter 守卫（跳过原生适配器、凭证与棘轮）。 | `mode`（`"agent" \| "human" \| "ci"`，默认 `"agent"`） |
+| `remand_ratchet_status` | 查看单向棘轮基线与熵指标，不会修改 `remand.toml`。 | `mode`（`"agent" \| "human" \| "ci"`，默认 `"agent"`） |
+| `remand_test_receipt` | 读取 `.remand/receipt.json` 并校验其树哈希相对当前工作区的新鲜度。 | *（无参数）* |
+| `remand_explain_rule` | 返回指定规则 ID 的完整目录元数据与修复指引。 | `rule_id`（`string`，必填——例如 `"RMD-TST-004"`） |
+
+## Agent 零豁免纪律
+
+<Aside type="note" title="随 plugins/remand/rules/AGENTS.md 分发的准则">
+  - 编码期间运行 `remand check --changed --fast --mode agent`，收尾前运行 `remand check --mode agent --require-evidence`。
+  - 宣称测试通过前，先运行 `remand fmt` 与 `remand test` 刷新 `.remand/receipt.json`。
+  - 出现 `RMD-RAT-002` 时运行 `remand ratchet sync` 向下收紧基线；agent 模式下严禁上调基线或执行 `remand ratchet snapshot`。
+  - 将 `ESCALATE_TO_HUMAN`（退出码 `2`）视为立即停机询问信号；禁止修改锁定配置或绕过门禁。
+  - 在 `--mode agent` 下严禁添加行内豁免（`oxlint-disable`、`eslint-disable`、`@ts-expect-error`、`#[allow(...)]`、`# noqa`、`//nolint`）或 `WAIVER(...)` 注释。
+</Aside>

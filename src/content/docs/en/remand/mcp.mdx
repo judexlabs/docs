@@ -1,0 +1,105 @@
+---
+title: MCP Server & Agent Plugins
+description: Connect Antigravity, Claude Code, Codex, Cursor, and generic MCP clients to the read-only remand mcp stdio JSON-RPC 2.0 server and inspect all 5 tool schemas.
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+import TabItem from '../../../../components/mdx/TabItem.astro';
+import Tabs from '../../../../components/mdx/Tabs.astro';
+
+`remand mcp [--root <path>]` runs a local, **read-only** stdio JSON-RPC 2.0 MCP server supporting protocol versions `2024-11-05` and `2025-03-26`. When `--root` is omitted, it defaults to the current working directory's git root.
+
+Every exposed tool carries read-only MCP annotations (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`) and never modifies source files, `remand.toml`, or `.remand/receipt.json`.
+
+## Connect Your Agent Harness
+
+Ensure the `remand` binary is installed on your `PATH` (see [Installation](/remand/installation)) before wiring the plugin or MCP server.
+
+<Tabs
+  items={[
+    { value: 'antigravity', label: 'Antigravity' },
+    { value: 'claude-code', label: 'Claude Code' },
+    { value: 'codex', label: 'Codex' },
+    { value: 'cursor', label: 'Cursor & AGENTS.md' },
+    { value: 'other', label: 'Other MCP Clients' },
+  ]}
+>
+  <TabItem value="antigravity">
+    Install the Remand plugin directly from the `release` branch (manifest at `plugins/remand/.antigravity-plugin/plugin.json`):
+
+    ```bash
+    agy plugin install https://github.com/judexlabs/remand/tree/release/plugins/remand
+    ```
+
+    Optionally scaffold repository-local rules with `remand init --harness antigravity`.
+  </TabItem>
+
+  <TabItem value="claude-code">
+    Add the marketplace and install the plugin (manifest at `.claude-plugin/marketplace.json`):
+
+    ```text
+    /plugin marketplace add judexlabs/remand
+    /plugin install remand@remand
+    ```
+
+    To also add `PostToolUse` and `Stop` hooks to `.claude/settings.json`, run `remand init --harness claude`.
+  </TabItem>
+
+  <TabItem value="codex">
+    Add the marketplace and install the plugin (manifest at `.agents/plugins/marketplace.json`):
+
+    ```bash
+    codex plugin marketplace add judexlabs/remand
+    codex plugin add remand@remand
+    ```
+
+    To append the `<!-- remand:begin -->` verification contract to `AGENTS.md`, run `remand init --harness codex`.
+  </TabItem>
+
+  <TabItem value="cursor">
+    Generate `.cursor/rules/remand.mdc` and/or append the contract block to `AGENTS.md`:
+
+    ```bash
+    remand init --harness cursor,codex
+    ```
+
+    Then register the `remand mcp` stdio server using the generic `mcpServers` config shown in the next tab.
+  </TabItem>
+
+  <TabItem value="other">
+    Register `remand mcp` in any stdio MCP client configuration:
+
+    ```json
+    {
+      "mcpServers": {
+        "remand": {
+          "command": "remand",
+          "args": ["mcp"]
+        }
+      }
+    }
+    ```
+
+    Pass `"args": ["mcp", "--root", "/path/to/repo"]` if your client does not launch the server from inside the repository.
+  </TabItem>
+</Tabs>
+
+## Read-Only MCP Tools (5)
+
+| Tool | Purpose | Parameters |
+| --- | --- | --- |
+| `remand_check` | Run the verification gate and return a schema-v1 JSON verdict. | `mode` (`"agent" \| "human" \| "ci"`, default `"agent"`), `changed` (`boolean`, default `false`), `fast` (`boolean`, default `false`), `require_evidence` (`boolean`, default `false`) |
+| `remand_diff_audit` | Run diff collection, config-lock governance, and Tree-sitter guards only (skips native adapters, evidence, and ratchets). | `mode` (`"agent" \| "human" \| "ci"`, default `"agent"`) |
+| `remand_ratchet_status` | Inspect unidirectional ratchet baselines and entropy metrics without editing `remand.toml`. | `mode` (`"agent" \| "human" \| "ci"`, default `"agent"`) |
+| `remand_test_receipt` | Read `.remand/receipt.json` and check freshness against the current workspace BLAKE3 tree hash. | *(none)* |
+| `remand_explain_rule` | Return full catalog metadata and remediation guidance for a rule ID. | `rule_id` (`string`, required — for example, `"RMD-TST-004"`) |
+
+## Zero-Waiver Agent Discipline
+
+<Aside type="note" title="Rules shipped in plugins/remand/rules/AGENTS.md">
+  - Run `remand check --changed --fast --mode agent` during edits and `remand check --mode agent --require-evidence` before finishing.
+  - Run `remand fmt` to format files and `remand test` to refresh `.remand/receipt.json` before claiming tests pass.
+  - On `RMD-RAT-002`, run `remand ratchet sync` to tighten baselines downward; never raise baselines or run `remand ratchet snapshot` in agent mode.
+  - Treat `ESCALATE_TO_HUMAN` (exit `2`) as an immediate stop-and-ask signal; never edit locked configs or bypass the gate.
+  - Never add inline suppressions (`oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `#[allow(...)]`, `# noqa`, `//nolint`) or `WAIVER(...)` comments in `--mode agent`.
+</Aside>

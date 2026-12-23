@@ -30,7 +30,99 @@ const EXTENSION_DOC_ROUTES = [
   'inquest/security-and-permissions',
 ] as const;
 
-const ALL_CONTENT_ROUTES = ['', ...EXTENSION_DOC_ROUTES] as const;
+const REMAND_DOC_ROUTES = [
+  'remand',
+  'remand/installation',
+  'remand/quick-start',
+  'remand/cli-and-modes',
+  'remand/configuration',
+  'remand/receipts-and-ratchets',
+  'remand/stacks-and-adapters',
+  'remand/rules',
+  'remand/rules/built-in',
+  'remand/rules/remand-lint',
+  'remand/mcp',
+  'remand/ci-and-troubleshooting',
+] as const;
+
+const REMAND_BUILT_IN_RULE_IDS = [
+  'RMD-CFG-001',
+  'RMD-RAT-001',
+  'RMD-RAT-002',
+  'RMD-EVD-001',
+  'RMD-EVD-002',
+  'RMD-EVD-003',
+  'RMD-EVD-004',
+  'RMD-ENV-001',
+  'RMD-WVR-001',
+  'RMD-TST-001',
+  'RMD-TST-002',
+  'RMD-TST-003',
+  'RMD-TST-004',
+  'RMD-TST-005',
+  'RMD-INT-001',
+  'RMD-INT-002',
+  'RMD-INT-003',
+  'RMD-CMT-001',
+  'RMD-ENT-001',
+  'RMD-ENT-002',
+] as const;
+
+const REMAND_LINT_RULE_IDS = [
+  'RMD-TS-001',
+  'RMD-TS-002',
+  'RMD-TS-003',
+  'RMD-TS-004',
+  'RMD-TS-005',
+  'RMD-TS-006',
+  'RMD-TS-007',
+  'RMD-TS-008',
+  'RMD-TS-009',
+  'RMD-TS-010',
+  'RMD-TS-011',
+  'RMD-TS-012',
+  'RMD-TS-013',
+  'RMD-TS-014',
+  'RMD-TS-015',
+] as const;
+
+const REMAND_LINT_RULE_NAMES = [
+  'no-test-doubles',
+  'no-fixed-sleep',
+  'no-flake-masking',
+  'no-unsignaled-poll',
+  'no-conditional-expect',
+  'no-silent-catch',
+  'no-imported-mutation',
+  'no-elapsed-time-bound',
+  'no-cold-start-in-test',
+  'strict-msw',
+  'no-double-type-assertion',
+  'no-unsafe-type-escape',
+  'contract-comments',
+  'max-exports-per-module',
+  'package-exports',
+] as const;
+
+const REMAND_CLI_SUBCOMMANDS = [
+  'check',
+  'fmt',
+  'test',
+  'init',
+  'ratchet',
+  'explain',
+  'mcp',
+] as const;
+
+const REMAND_MCP_TOOLS = [
+  'remand_check',
+  'remand_diff_audit',
+  'remand_ratchet_status',
+  'remand_test_receipt',
+  'remand_explain_rule',
+] as const;
+
+const ALL_CONTENT_ROUTES = ['', ...REMAND_DOC_ROUTES, ...EXTENSION_DOC_ROUTES] as const;
 
 const RULE_PAGES = [
   {
@@ -170,8 +262,15 @@ export const CONTRACTS = {
     { prefix: 'zh-cn', htmlLang: 'zh-CN', hubTitle: 'Judex Labs 文档' },
   ],
   mcpRoutes: MCP_ROUTES,
+  remandDocRoutes: REMAND_DOC_ROUTES,
   extensionDocRoutes: EXTENSION_DOC_ROUTES,
   allContentRoutes: ALL_CONTENT_ROUTES,
+  remandBuiltInRuleIds: REMAND_BUILT_IN_RULE_IDS,
+  remandLintRuleIds: REMAND_LINT_RULE_IDS,
+  remandRuleIds: [...REMAND_BUILT_IN_RULE_IDS, ...REMAND_LINT_RULE_IDS],
+  remandLintRuleNames: REMAND_LINT_RULE_NAMES,
+  remandCliSubcommands: REMAND_CLI_SUBCOMMANDS,
+  remandMcpTools: REMAND_MCP_TOOLS,
   rulePages: RULE_PAGES,
   allRuleIds: RULE_PAGES.flatMap((group) => group.rules.map((rule) => rule.id)),
   themePresets: [

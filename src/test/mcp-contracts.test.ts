@@ -200,11 +200,11 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
   });
 });
 
-describe('HTML link, anchor, and SVG integrity across all 39 built files', () => {
+describe('HTML link, anchor, and SVG integrity across all 63 built files', () => {
   it('contains zero empty SVGs and zero broken internal links or anchors across EN and ZH-CN', () => {
     const htmlFiles = walkFiles(distDir).filter((file) => file.endsWith('.html'));
 
-    expect(htmlFiles).toHaveLength(39);
+    expect(htmlFiles).toHaveLength(63);
 
     const idCache = new Map<string, Set<string>>();
 
@@ -241,10 +241,21 @@ describe('HTML link, anchor, and SVG integrity across all 39 built files', () =>
         }
       }
 
-      for (const match of html.matchAll(/href="(\/(?:zh-cn\/)?inquest[^"]*)"/g)) {
+      for (const match of html.matchAll(/href="(\/(?:zh-cn\/)?(?:inquest|remand)[^"]*)"/g)) {
         const rawHref = match[1];
         const [pathname, rawHash] = rawHref.split('#');
         const normalized = pathname.replace(/\/+$/, '');
+
+        if (normalized.endsWith('.txt')) {
+          const textFile = path.join(distDir, normalized.replace(/^\//, ''));
+
+          if (!fs.existsSync(textFile)) {
+            issues.push(`${rel}: broken static endpoint link "${rawHref}"`);
+          }
+
+          continue;
+        }
+
         const targetFile = path.join(distDir, normalized.replace(/^\//, ''), 'index.html');
 
         if (!fs.existsSync(targetFile)) {

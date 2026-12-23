@@ -1,0 +1,73 @@
+---
+title: 语言栈与适配器
+description: TS/JS、Rust、Python 与 Go 的自动探测清单、跳过目录、缺失工具 fail-closed（RMD-ENV-001）策略，以及 @judexlabs/remand-lint 规则自动覆盖机制。
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+
+Remand 通过扫描仓库内的清单文件自动探测语言栈，合并同一语言下的嵌套根目录，并将 lint、格式化与测试执行委托给对应语言的原生工具链。
+
+## 探测清单与支持矩阵
+
+| 语言栈 | 探测清单文件 | Linter | Formatter | 测试器 | 深度 Lint 插件 |
+| --- | --- | --- | --- | --- | --- |
+| TypeScript / JavaScript（`ts`） | `package.json`、`tsconfig.json`、`vite.config.*` | `vp lint`、`oxlint`、`eslint` | `vp fmt`、`oxfmt` | `vp test`、`vitest`、`node --test` | `@judexlabs/remand-lint` |
+| Rust（`rust`） | `Cargo.toml` | `cargo clippy` | `cargo fmt` | `cargo nextest`、`cargo test` | Tree-sitter 守卫 |
+| Python（`python`） | `pyproject.toml`、`ruff.toml`、`.ruff.toml`、`requirements.txt`、`setup.py` | `ruff check` | `ruff format` | `pytest`（JUnit XML） | Tree-sitter 守卫 |
+| Go（`go`） | `go.mod` | `golangci-lint`（可选 `go vet` 回退） | `gofmt` | `go test -json` | Tree-sitter 守卫 |
+
+### 始终跳过的目录
+
+目录扫描会遵循 `.gitignore` 与 `remand.toml` 中的 `ignore.paths`，并始终跳过以下目录：
+
+- `.git`
+- `.remand`
+- `node_modules`
+- `target`
+- `.venv`
+- `venv`
+- `__pycache__`
+- `dist`
+- `build`
+
+## 适配器开关与 Fail-Closed 行为
+
+每个适配器均可在 `remand.toml` 中设置 `enabled = "auto" | true | false`：
+
+- `"auto"`（默认）—— 探测到匹配清单文件时自动启用。
+- `true` —— 即使缺少清单也强制在仓库根目录运行该适配器。
+- `false` —— 显式禁用该适配器。
+
+<Aside type="note" title="缺失工具 fail-closed（RMD-ENV-001）">
+  当 `gate.fail_on_missing_tool = true`（默认）且已启用的语言栈缺少必需的 Linter、Formatter 或测试器二进制时，Remand 会以退出码 `2`（`ESCALATE_TO_HUMAN`）报告 `RMD-ENV-001`，绝不会静默跳过检查。
+</Aside>
+
+### TypeScript / JavaScript 运行器选择
+
+可通过 `adapters.ts.runner` 覆盖自动探测行为：
+
+- `"auto"`（默认）—— 当 `package.json` 或 `vite.config.*` 引用 `vite-plus` 时优先选择 `vp`，否则回退至 `oxlint` 或 `eslint`。
+- `"vp"` —— 强制使用 `vp lint` / `vp fmt` / `vp test`。
+- `"oxlint"` —— 强制使用 `oxlint`（如存在则配合 `oxfmt`）。
+- `"eslint"` —— 强制使用 `eslint`。
+
+### Go `go vet` 回退
+
+默认情况下 Go lint 强制要求 `golangci-lint`（`allow_go_vet_fallback = false`）。仅在明确打算使用 `go vet` 替代时，才在 `[adapters.go]` 下设置 `allow_go_vet_fallback = true`。
+
+## `@judexlabs/remand-lint` 自动规则覆盖
+
+当 `vite.config.*`、`eslint.config.*` 或 `.oxlintrc*` 引用了 `@judexlabs/remand-lint` 时，Remand 会在该 JS/TS 栈上自动关闭重叠的 Tree-sitter 守卫，避免重复诊断：
+
+| `@judexlabs/remand-lint` 配置 | 被覆盖的内置规则 |
+| --- | --- |
+| `recommended` 预设 | `RMD-TST-004`、`RMD-TST-005`、`RMD-INT-001`、`RMD-INT-003` |
+| `strict` 或 `all` 预设 | `RMD-TST-004`、`RMD-TST-005`、`RMD-INT-001`、`RMD-INT-003`、`RMD-INT-002`、`RMD-CMT-001` |
+| 显式 `"remand-lint/no-fixed-sleep": "error"` | `RMD-TST-004` |
+| 显式 `"remand-lint/no-flake-masking": "error"` | `RMD-TST-005` |
+| 显式 `"remand-lint/no-silent-catch": "error"` | `RMD-INT-001` |
+| 显式 `"remand-lint/no-conditional-expect": "error"` | `RMD-INT-003` |
+| 显式 `"remand-lint/contract-comments": "error"` | `RMD-CMT-001` |
+| 同时将 `no-double-type-assertion` 与 `no-unsafe-type-escape` 设为 `"error"` | `RMD-INT-002` |
+
+不重叠的守卫（例如 `RMD-WVR-001`、`RMD-TST-001`、`RMD-TST-002`、`RMD-TST-003`、`RMD-ENT-001`、`RMD-ENT-002`）始终保持启用。

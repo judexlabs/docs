@@ -26,7 +26,11 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ['src/test/docs-contracts.test.ts', 'src/test/mcp-contracts.test.ts'],
+        files: [
+          'src/test/docs-contracts.test.ts',
+          'src/test/mcp-contracts.test.ts',
+          'src/test/remand-contracts.test.ts',
+        ],
         rules: {
           'landmines/test-dir-only-cross-functional': 'off',
         },

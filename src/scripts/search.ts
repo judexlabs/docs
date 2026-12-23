@@ -9,6 +9,7 @@ interface PagefindResultData {
   url: string;
   meta?: {
     title?: string;
+    product?: string;
   };
   excerpt?: string;
 }
@@ -329,13 +330,27 @@ function initSearch() {
 
       link.className = 'judex-search-result';
 
-      const title = document.createElement('span');
+      const header = Object.assign(document.createElement('span'), {
+        className: 'judex-search-result-header',
+      });
 
-      title.className = 'judex-search-result-title';
+      const title = Object.assign(document.createElement('span'), {
+        className: 'judex-search-result-title',
+        textContent: item.meta?.title ?? normalizeResultUrl(item.url),
+      });
 
-      title.textContent = item.meta?.title ?? normalizeResultUrl(item.url);
+      header.append(title);
 
-      link.append(title);
+      if (item.meta?.product) {
+        header.append(
+          Object.assign(document.createElement('span'), {
+            className: 'judex-search-result-product',
+            textContent: item.meta.product,
+          }),
+        );
+      }
+
+      link.append(header);
 
       if (typeof item.excerpt === 'string' && item.excerpt.trim() !== '') {
         const excerpt = document.createElement('span');

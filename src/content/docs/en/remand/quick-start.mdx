@@ -1,0 +1,88 @@
+---
+title: Quick Start
+description: Initialize Remand in a repository, configure agent and Git hooks, run fast diff checks, record a BLAKE3 test receipt, and pass the full verification gate.
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+import Steps from '../../../../components/mdx/Steps.astro';
+
+Run your first end-to-end Remand verification loop in under a minute after [installing `remand`](/remand/installation).
+
+<Steps>
+
+1. **Initialize the repository**
+
+   Generate `remand.toml`, add `.remand/` to `.gitignore`, and install idempotent hooks for the harnesses you use:
+
+   ```bash
+   remand init --harness claude,cursor,codex,antigravity,git --preset standard
+   ```
+
+   Pass `--preset strict` to default `gate.default_mode` to `agent`, require test receipts on every gate run, audit contract comments across all files, and tighten `max_file_lines` (`400`) and `max_files_per_dir` (`16`).
+
+   Files created or updated safely (existing configs are preserved):
+
+   | Harness / Artifact | File Path | Behavior |
+   | --- | --- | --- |
+   | Core config | `remand.toml` | Written only if missing; lists detected stacks as a header comment. |
+   | Receipt ignore | `.gitignore` | Appends `.remand/` if not already ignored. |
+   | `claude` | `.claude/settings.json` | Merges `PostToolUse` (`--changed --fast --mode agent`) and `Stop` (`--mode agent --require-evidence`) hooks. |
+   | `cursor` | `.cursor/rules/remand.mdc` | Creates always-applied verification contract rule if missing. |
+   | `codex` | `AGENTS.md` | Appends `<!-- remand:begin -->` ... `<!-- remand:end -->` contract block if absent. |
+   | `antigravity` | `.agents/rules/remand.md` | Creates verification contract rule if missing. |
+   | `git` | `.githooks/pre-commit` | Writes executable `remand check --staged --mode human` hook. Enable with `git config core.hooksPath .githooks`. |
+
+2. **Run the fast feedback loop during edits**
+
+   Use `--changed --fast --mode agent` while iterating to check config-lock governance and Tree-sitter guards on your diff without running native adapters or full ratchets:
+
+   ```bash
+   remand check --changed --fast --mode agent
+   ```
+
+3. **Format and record a fresh test receipt**
+
+   Run native formatters and execute detected test suites so `.remand/receipt.json` binds a passing result to the current BLAKE3 workspace tree hash:
+
+   ```bash
+   remand fmt
+   remand test
+   ```
+
+   Forward runner-specific flags after `--`, for example:
+
+   ```bash
+   remand test -- --nocapture
+   ```
+
+4. **Pass the full verification gate**
+
+   Run all governance checks, Tree-sitter guards, native adapters, entropy ratchets, and receipt verification together:
+
+   ```bash
+   remand check --mode agent --require-evidence
+   ```
+
+   If the gate exits `2` (`ESCALATE_TO_HUMAN`), stop immediately and review the diagnostic with a human rather than editing locked configs or adding suppressions.
+
+5. **Inspect ratchets and rule rationale**
+
+   Check active entropy baselines and tighten any headroom reported by `RMD-RAT-002`:
+
+   ```bash
+   remand ratchet status
+   remand ratchet sync
+   remand explain RMD-TST-004
+   ```
+
+</Steps>
+
+<Aside type="caution" title="Existing repositories with legacy debt">
+  On an older codebase that already exceeds default limits (for example, files longer than 500 lines), run `remand ratchet snapshot --mode human` once as a human to record initial baselines in `remand.toml`. `snapshot` is intentionally blocked in `--mode agent` (exit `2`, `RMD-CFG-001`).
+</Aside>
+
+## Next Steps
+
+- Learn every flag, mode, output format, and exit code in [CLI & Modes](/remand/cli-and-modes).
+- Customize `remand.toml` presets and locked config globs in [Configuration](/remand/configuration).
+- Connect coding agents to `remand mcp` in [MCP & Agent Plugins](/remand/mcp).

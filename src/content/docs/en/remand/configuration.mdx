@@ -1,0 +1,126 @@
+---
+title: Configuration
+description: Complete remand.toml version 1 reference, standard vs strict presets, default lock_configs globs, downward-only ratchet exceptions, contract comment prefixes, and waiver policy.
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+
+Remand reads `remand.toml` from the repository root. If no file is present, built-in defaults apply. Unknown fields are rejected (`deny_unknown_fields`) so typos never silently disable enforcement.
+
+## Full `remand.toml` Reference (`version = 1`)
+
+```toml
+version = 1
+
+[gate]
+default_mode = "human"
+max_issues = 10
+fail_on_missing_tool = true
+
+[ignore]
+paths = ["tests/adversarial/**", "fixtures/**"]
+
+[diff]
+base = "HEAD"
+lock_configs = [
+  "remand.toml",
+  ".oxlintrc*",
+  "eslint.config.*",
+  "vite.config.*",
+  "vitest.config.*",
+  "tsconfig*.json",
+  "Cargo.toml",
+  "pyproject.toml",
+  "ruff.toml",
+  ".golangci.yml",
+  ".github/workflows/*",
+]
+allow_ratchet_shrink_in_agent_mode = true
+
+[evidence]
+require_receipt = false
+receipt_path = ".remand/receipt.json"
+max_skipped_tests = 0
+
+[guards]
+contract_comments = "diff"
+allowed_comment_prefixes = ["WHY", "INVARIANT", "SAFETY", "WARNING", "WAIVER"]
+max_file_lines = 500
+max_files_per_dir = 20
+
+[adapters.ts]
+enabled = "auto"
+runner = "auto" # "auto" | "vp" | "oxlint" | "eslint"
+
+[adapters.rust]
+enabled = "auto" # "auto" | true | false
+
+[adapters.python]
+enabled = "auto" # "auto" | true | false
+
+[adapters.go]
+enabled = "auto" # "auto" | true | false
+allow_go_vet_fallback = false
+
+[ratchet.max_file_lines]
+[ratchet.max_files_per_dir]
+[ratchet.legacy_waivers]
+[ratchet.rust_unwrap]
+[ratchet.ts_any]
+[ratchet.skipped_tests]
+```
+
+## `standard` vs `strict` Presets
+
+`remand init --preset <standard|strict>` writes the following differences:
+
+| Key | `standard` | `strict` |
+| --- | --- | --- |
+| `gate.default_mode` | `"human"` | `"agent"` |
+| `evidence.require_receipt` | `false` | `true` |
+| `guards.contract_comments` | `"diff"` | `"all"` |
+| `guards.max_file_lines` | `500` | `400` |
+| `guards.max_files_per_dir` | `20` | `16` |
+
+## Section Details
+
+### `[gate]`
+
+- `default_mode` — Fallback mode when neither `--mode` nor `CI=true`/`CI=1` is set (`"human"`, `"agent"`, or `"ci"`).
+- `max_issues` — Default cap on displayed issues in `compact` format (`10`).
+- `fail_on_missing_tool` — Fail closed with `RMD-ENV-001` when a required native binary is missing (`true`).
+
+### `[diff]` & Config Locking
+
+The 11 default `lock_configs` globs protect gate, linter, compiler, build, and CI definitions from weakening in `--mode agent`:
+
+- `remand.toml`
+- `.oxlintrc*`
+- `eslint.config.*`
+- `vite.config.*`
+- `vitest.config.*`
+- `tsconfig*.json`
+- `Cargo.toml`
+- `pyproject.toml`
+- `ruff.toml`
+- `.golangci.yml`
+- `.github/workflows/*`
+
+When `allow_ratchet_shrink_in_agent_mode = true`, the only permitted edit to `remand.toml` in `--mode agent` is a strict downward reduction (or removal) of entries inside `[ratchet.*]`, typically applied via `remand ratchet sync`.
+
+<Aside type="note" title="Staged governance integrity">
+  Under `remand check --staged`, Remand loads governance settings from the git index (`:remand.toml`, falling back to `HEAD:remand.toml`) so unstaged edits to `remand.toml` cannot weaken a pre-commit check.
+</Aside>
+
+### `[guards]` & Contract Comments
+
+- `contract_comments` — Scope for `RMD-CMT-001`: `"off"`, `"diff"` (default), or `"all"`.
+- `allowed_comment_prefixes` — Durable comment prefixes allowed in source code: `WHY`, `INVARIANT`, `SAFETY`, `WARNING`, `WAIVER` (plus API docs, shebangs, and license headers).
+- `max_file_lines` — Default file-line threshold for `RMD-ENT-001` (`500`).
+- `max_files_per_dir` — Default direct source-file limit per directory for `RMD-ENT-002` (`20`).
+
+### Waiver Policy
+
+Only rules marked `waivable: true` (`RMD-WVR-001`, `RMD-TST-002`, `RMD-CMT-001`, `RMD-TS-012`, `RMD-TS-013`) accept a `WAIVER(reason):` comment — and **only** in `human` or `ci` mode with a non-empty reason reviewed by a human. In `--mode agent`, adding any `WAIVER(...)` or inline suppression directive triggers `RMD-WVR-001` (`ESCALATE_TO_HUMAN`, exit `2`).
+
+Rules such as `RMD-TST-001` (skipped/focused tests), `RMD-TST-004` (fixed sleeps), `RMD-TST-005` (retries/inflated timeouts), and `RMD-CFG-001` (locked configs) are **never waivable** in any mode.

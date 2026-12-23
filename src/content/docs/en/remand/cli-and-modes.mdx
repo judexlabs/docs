@@ -1,0 +1,110 @@
+---
+title: CLI & Modes
+description: Reference for all 7 remand subcommands, flags, evaluation mode precedence (agent, human, ci), output formats (compact, json, sarif), exit codes, and the ESCALATE_TO_HUMAN stop protocol.
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+
+Remand exposes seven subcommands designed for consistent behavior across local developer shells, AI coding agents, and CI pipelines.
+
+## Subcommands
+
+| Subcommand | Purpose |
+| --- | --- |
+| `remand check [flags]` | Run governance, evidence, Tree-sitter guards, native adapters, and ratchet checks. |
+| `remand fmt [--check]` | Format workspace files via native formatters, or verify without modifying files using `--check`. |
+| `remand test [-- <args>]` | Execute detected test suites and write `.remand/receipt.json` bound to the workspace tree hash. |
+| `remand init [flags]` | Create `remand.toml`, ignore `.remand/`, and install idempotent harness/Git hooks. |
+| `remand ratchet <status\|sync\|snapshot> [--mode <mode>]` | Inspect baselines, tighten improved baselines downward, or snapshot initial debt (human/CI only). |
+| `remand explain <RULE_ID>` | Print full catalog metadata (`Why`, `Fix`, `Do NOT`, engine, domain, waivability) for any rule ID. |
+| `remand mcp [--root <path>]` | Run the read-only stdio JSON-RPC 2.0 MCP server (defaults to the current directory's git root). |
+
+### `remand check` Flags
+
+| Flag | Default | Effect |
+| --- | --- | --- |
+| `--mode <agent\|human\|ci>` | Resolved | Override the active evaluation mode. |
+| `--format <compact\|json\|sarif>` | `compact` | Select terminal text, schema-v1 JSON, or SARIF 2.1.0 output. |
+| `--changed` | `false` | Scope native adapters to changed files. |
+| `--staged` | `false` | Check staged index changes and read `remand.toml` governance config from `:remand.toml` / `HEAD:remand.toml`. |
+| `--fast` | `false` | Diff governance and Tree-sitter guards only; skips native adapters and ratchet evaluation. |
+| `--base <git-ref>` | `diff.base` (`HEAD`) | Override the git base ref used for diff collection (for example, `origin/main`). |
+| `--require-evidence` | `evidence.require_receipt` | Require a fresh, passing `.remand/receipt.json` covering every changed scope. |
+| `--max-issues <N>` | `gate.max_issues` (`10`) | Cap issues printed in `compact` output (JSON and SARIF always return full diagnostics). |
+| `--all` | `false` | Audit the entire workspace rather than only diffed lines where supported. |
+
+### `remand init` Flags
+
+| Flag | Default | Accepted Values |
+| --- | --- | --- |
+| `--harness <list>` | `claude,git` | Comma-separated: `claude`, `cursor`, `codex`, `antigravity`, `git` |
+| `--preset <name>` | `standard` | `standard`, `strict` |
+
+## Evaluation Modes & Precedence
+
+Remand resolves the active mode strictly in this order:
+
+1. Explicit `--mode` CLI flag (`agent`, `human`, or `ci`).
+2. `CI` environment variable equal to `true` (case-insensitive) or `1` resolves to `ci`.
+3. `gate.default_mode` from `remand.toml` (defaults to `human`).
+
+| Mode | Locked Config Edits | `WAIVER(reason):` | `remand ratchet snapshot` |
+| --- | --- | --- | --- |
+| `agent` | Blocked (`RMD-CFG-001`, exit `2`); only strict downward edits inside `[ratchet.*]` are allowed when `allow_ratchet_shrink_in_agent_mode = true`. | Blocked (`RMD-WVR-001`, exit `2`). | Blocked (`RMD-CFG-001`, exit `2`). |
+| `human` | Allowed. | Allowed on waivable rules with non-empty reason. | Allowed. |
+| `ci` | Evaluated against baseline ref; enforce via branch protection and `--base`. | Allowed on waivable rules with non-empty reason. | Allowed. |
+
+## Output Formats
+
+### `compact` (Default)
+
+Human- and agent-readable summary line followed by `Why`, `Fix`, and `Do NOT` lines for each finding up to `--max-issues`:
+
+```text
+PASS (mode=agent, exit=0, 0 issues, 28ms)
+```
+
+### `json` (Schema v1)
+
+Emits a single JSON object with deterministic fields:
+
+```json
+{
+  "schema_version": 1,
+  "status": "pass",
+  "exit_code": 0,
+  "mode": "agent",
+  "elapsed_ms": 28,
+  "tree_hash": "<blake3-hex>",
+  "issue_count": 0,
+  "diagnostics": [],
+  "ratchet_summary": null,
+  "evidence_summary": null
+}
+```
+
+### `sarif` (SARIF 2.1.0)
+
+Conforms to `https://json.schemastore.org/sarif-2.1.0.json` for GitHub Code Scanning and CI integrations.
+
+## Exit Codes
+
+| Exit Code | Label | Meaning |
+| --- | --- | --- |
+| `0` | `PASS` | Zero blocking diagnostics. |
+| `1` | `FIX` / `LOWER_RATCHET` | Fix reported source defects, re-run `remand test`, or run `remand ratchet sync`. |
+| `2` | `ESCALATE_TO_HUMAN` | Immediate stop-and-ask boundary triggered. |
+| `3` | Operational error | Invalid flags, unknown rule ID, malformed `remand.toml`, git failure, or runner crash. |
+
+## `ESCALATE_TO_HUMAN` Stop Protocol
+
+<Aside type="danger" title="Mandatory behavior on exit code 2">
+  When coding agents encounter `[ESCALATE_TO_HUMAN]` or exit code `2`, they must stop immediately and report the rule ID, `file:line:col`, and summary to a human — never retry with alternate flags, edit locked configs, or insert suppressions.
+</Aside>
+
+Rules that default to `ESCALATE_TO_HUMAN`:
+
+- `RMD-CFG-001` — Locked configuration file modified in agent mode (or `remand ratchet snapshot --mode agent`).
+- `RMD-ENV-001` — Required native toolchain binary is missing.
+- `RMD-WVR-001` — Unapproved suppression directive or agent-mode `WAIVER(...)` added in diff.
+- `RMD-TST-002` — Net reduction in tests or assertions across modified test files.

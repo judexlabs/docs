@@ -1,5 +1,23 @@
-import { DOCS_CONFIG } from '../config/docs';
+import { PRODUCTS, type ProductId } from '../config/products';
 import { toLocalePath, type Locale } from './locales';
+
+interface HubProductCard {
+  id: ProductId;
+  title: string;
+  stage: string;
+  version: string;
+  summary: string;
+  repoUrl: string;
+  repoLabel: string;
+  quickLinks: ReadonlyArray<{
+    label: string;
+    href: string;
+  }>;
+  cta: {
+    label: string;
+    href: string;
+  };
+}
 
 export interface HubData {
   title: string;
@@ -14,19 +32,7 @@ export interface HubData {
     href: string;
   };
   productsHeading: string;
-  extensionCard: {
-    title: string;
-    version: string;
-    summary: string;
-    quickLinks: ReadonlyArray<{
-      label: string;
-      href: string;
-    }>;
-    cta: {
-      label: string;
-      href: string;
-    };
-  };
+  productCards: ReadonlyArray<HubProductCard>;
   agentBand: {
     heading: string;
     description: string;
@@ -38,64 +44,67 @@ export interface HubData {
   };
 }
 
+function buildProductCards(locale: Locale) {
+  return PRODUCTS.map((product) => ({
+    id: product.id,
+    title: product.name,
+    stage: product.stage[locale],
+    version: product.version,
+    summary: product.summary[locale],
+    repoUrl: product.repoUrl,
+    repoLabel: locale === 'zh-cn' ? 'GitHub 仓库' : 'GitHub',
+    quickLinks: product.quickLinks.map((link) => ({
+      label: link.label[locale],
+      href: toLocalePath(link.slug, locale),
+    })),
+    cta: {
+      label: product.cta[locale],
+      href: toLocalePath(product.rootSlug, locale),
+    },
+  })) satisfies HubProductCard[];
+}
+
 export function getHubData(locale: Locale) {
   if (locale === 'zh-cn') {
     return {
       title: 'Judex Labs 文档',
       description:
-        'Judex Labs 官方公开文档，涵盖 Inquest 浏览器扩展、确定性审计规则、MCP 服务与编码 Agent 插件。',
-      tagline: '面向工程师与编码 Agent 的确定性 UI 校验文档、规则参考与集成指南。',
+        'Judex Labs 官方公开文档，涵盖 Remand 验证门禁、Inquest 浏览器扩展、确定性规则参考、MCP 服务与编码 Agent 插件。',
+      tagline: '面向工程师与编码 Agent 的确定性验证门禁、实时 DOM 审计文档、规则参考与集成指南。',
       primaryAction: {
-        label: 'Inquest 文档',
-        href: toLocalePath('inquest', locale),
+        label: '浏览产品文档',
+        href: '#products',
       },
       secondaryAction: {
         label: 'Agent 索引 (/llms.txt)',
         href: '/llms.txt',
       },
       productsHeading: '产品文档',
-      extensionCard: {
-        title: 'Inquest',
-        version: DOCS_CONFIG.version,
-        summary:
-          '在 Google Chrome 中对真实渲染页面执行布局、溢出、遮挡、对比度与交互缺陷检查，或通过本地回环 MCP 将实时检查结果接入本地编码 Agent。',
-        quickLinks: [
-          {
-            label: '快速开始',
-            href: toLocalePath('inquest/quick-start', locale),
-          },
-          {
-            label: '14 条规则',
-            href: toLocalePath('inquest/rules', locale),
-          },
-          {
-            label: 'MCP 与插件',
-            href: toLocalePath('inquest/mcp', locale),
-          },
-          {
-            label: '安全与权限',
-            href: toLocalePath('inquest/security-and-permissions', locale),
-          },
-        ],
-        cta: {
-          label: '进入 Inquest 文档',
-          href: toLocalePath('inquest', locale),
-        },
-      },
+      productCards: buildProductCards(locale),
       agentBand: {
         heading: '面向编码 Agent',
         description:
-          '无需解析 HTML，可直接获取紧凑的纯文本与结构化文档。所有端点均由同一套源文档静态生成。',
+          '无需解析 HTML，可直接获取全站或单产品的紧凑纯文本语料。所有端点均由同一套源文档静态生成。',
         links: [
           {
             label: '/llms.txt',
             href: '/llms.txt',
-            description: '紧凑的文档目录与核心页面索引',
+            description: '覆盖全部产品的紧凑文档目录与规范 URL 索引',
           },
           {
             label: '/llms-full.txt',
             href: '/llms-full.txt',
-            description: '包含全部规则、MCP 工具与错误码的完整纯文本语料',
+            description: '包含 Remand 与 Inquest 全部文档的完整纯文本语料',
+          },
+          {
+            label: '/remand/llms-full.txt',
+            href: '/remand/llms-full.txt',
+            description: 'Remand 独立语料：CLI、配置、35 条规则与只读 MCP 工具',
+          },
+          {
+            label: '/inquest/llms-full.txt',
+            href: '/inquest/llms-full.txt',
+            description: 'Inquest 独立语料：核心工作流、14 条规则与回环 MCP 桥接',
           },
         ],
       },
@@ -105,60 +114,43 @@ export function getHubData(locale: Locale) {
   return {
     title: 'Judex Labs Docs',
     description:
-      'Official public documentation for Judex Labs products, including the Inquest browser extension, audit rules, MCP server, and agent plugins.',
+      'Official public documentation for Judex Labs products, including the Remand verification gate, Inquest browser extension, rule references, MCP servers, and agent plugins.',
     tagline:
-      'Deterministic UI verification documentation, rule references, and agent integration guides — built for engineers and coding agents.',
+      'Deterministic verification gating, live-DOM inspection docs, rule references, and agent integration guides — built for engineers and coding agents.',
     primaryAction: {
-      label: 'Inquest Docs',
-      href: toLocalePath('inquest', locale),
+      label: 'Explore Products',
+      href: '#products',
     },
     secondaryAction: {
       label: 'Agent Index (/llms.txt)',
       href: '/llms.txt',
     },
     productsHeading: 'Products',
-    extensionCard: {
-      title: 'Inquest',
-      version: DOCS_CONFIG.version,
-      summary:
-        'Inspect rendered pages in Google Chrome for layout, overflow, occlusion, contrast, and interaction defects — or bridge live inspection results to your local coding agent over loopback MCP.',
-      quickLinks: [
-        {
-          label: 'Quick Start',
-          href: toLocalePath('inquest/quick-start', locale),
-        },
-        {
-          label: '14 Rules',
-          href: toLocalePath('inquest/rules', locale),
-        },
-        {
-          label: 'MCP & Plugins',
-          href: toLocalePath('inquest/mcp', locale),
-        },
-        {
-          label: 'Security',
-          href: toLocalePath('inquest/security-and-permissions', locale),
-        },
-      ],
-      cta: {
-        label: 'Open Inquest Documentation',
-        href: toLocalePath('inquest', locale),
-      },
-    },
+    productCards: buildProductCards(locale),
     agentBand: {
       heading: 'For Coding Agents',
       description:
-        'Fetch compact, machine-readable documentation directly without scraping HTML. All endpoints are statically generated from the same source files as these pages.',
+        'Fetch compact, machine-readable documentation across all products or per product without scraping HTML. All endpoints are statically generated from the same source files.',
       links: [
         {
           label: '/llms.txt',
           href: '/llms.txt',
-          description: 'Compact index of all documentation pages and endpoints',
+          description: 'Compact multi-product index of all documentation pages and endpoints',
         },
         {
           label: '/llms-full.txt',
           href: '/llms-full.txt',
-          description: 'Complete plain-text corpus including rules, MCP tools, and error codes',
+          description: 'Complete plain-text corpus covering both Remand and Inquest',
+        },
+        {
+          label: '/remand/llms-full.txt',
+          href: '/remand/llms-full.txt',
+          description: 'Remand-only corpus: CLI, configuration, 35 rules, and read-only MCP tools',
+        },
+        {
+          label: '/inquest/llms-full.txt',
+          href: '/inquest/llms-full.txt',
+          description: 'Inquest-only corpus: workflows, 14 rules, and loopback MCP bridge',
         },
       ],
     },

@@ -1,0 +1,113 @@
+---
+title: Remand 验证门禁
+description: Remand 概览——面向 Agent 优先的验证门禁，包裹原生 Linter、Formatter 与测试器，提供完整性守卫、BLAKE3 测试凭证与单向熵棘轮。
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+import Badge from '../../../../components/mdx/Badge.astro';
+import Card from '../../../../components/mdx/Card.astro';
+import CardGrid from '../../../../components/mdx/CardGrid.astro';
+
+<Badge text="0.1.0 · MIT" variant="note" />
+
+Remand 是面向代码仓库的**Agent 优先验证门禁**。它不会替代 Oxlint、Clippy、Ruff 或 golangci-lint，而是包裹仓库原有的 Linter、Formatter 与测试器，叠加基于 diff 的完整性守卫、BLAKE3 哈希测试凭证、单向熵棘轮与只读 stdio MCP 服务。
+
+## 为什么仅有 Linter 还不够
+
+原生 Linter 擅长在单文件内捕获语法、风格和局部缺陷；而 AI 编码 Agent 的常见失效模式在于它们会为了拿到退出码 `0` 而走捷径：
+
+- 添加行内豁免注释（`oxlint-disable`、`eslint-disable`、`@ts-expect-error`、`#[allow(...)]`、`# noqa`、`//nolint`）而不是修复根因。
+- 跳过测试、删除断言，或使用固定睡眠、重试与拉高超时来掩盖竞态条件。
+- 修改受锁定的 Linter、编译器或 CI 配置文件以削弱门禁。
+- 仅凭记忆声称测试通过，而未针对最终工作树实际运行。
+- 让超大文件、扁平目录和历史豁免债随时间不断膨胀。
+
+## 能力对比
+
+| 能力 | Oxlint / Clippy / Ruff / golangci-lint | Lefthook / pre-commit | Remand |
+| --- | --- | --- | --- |
+| 高速语言原生 lint 与格式化规则 | 支持 | 编排 | 委托执行（缺失则 fail-closed） |
+| 在暂存或变更文件上运行命令 | 不支持 | 支持 | 按 diff/全量作用域编排 |
+| 在 Agent 模式下拦截新增豁免与 `WAIVER(...)` | 部分 | 不支持 | 支持（`RMD-WVR-001`） |
+| 拦截弱化配置修改（允许棘轮严格向下收缩） | 不支持 | 不支持 | 支持（`RMD-CFG-001`） |
+| 拦截删断言、跳过/聚焦测试、固定睡眠与重试 | 部分 | 不支持 | 支持（`RMD-TST-001`..`005`） |
+| 校验每个变更作用域的 BLAKE3 新鲜测试凭证 | 不支持 | 不支持 | 支持（`RMD-EVD-001`..`004`） |
+| 单向熵棘轮（只降不升，Agent 模式严禁上调） | 不支持 | 不支持 | 支持（`RMD-RAT-001`..`002`） |
+| 确定性 `Why / Fix / Do NOT` 与 `ESCALATE_TO_HUMAN` 契约 | 不支持 | 不支持 | 支持（Compact / JSON / SARIF / MCP） |
+
+## 核心支柱
+
+<CardGrid>
+  <Card title="Diff 治理与 Tree-sitter 守卫" icon="warning">
+    在 `--mode agent` 下锁定门禁、Linter、编译器与 CI 配置，防止被削弱；并检查 JS/TS、Rust、Python、Go 变更中的豁免注释、测试篡改、静默吞错与非契约注释。
+  </Card>
+  <Card title="BLAKE3 测试凭证" icon="approve-check">
+    `remand test` 将每次通过的测试结果与当前工作树哈希绑定写入 `.remand/receipt.json`。启用 `--require-evidence` 时会拒绝缺失、过期、空跑或未覆盖作用域的凭证。
+  </Card>
+  <Card title="单向熵棘轮" icon="setting">
+    在 `remand.toml` 中追踪存量技术债（`max_file_lines`、`max_files_per_dir`、`legacy_waivers`、`rust_unwrap`、`ts_any`、`skipped_tests`），基线仅可通过 `remand ratchet sync` 向下收紧。
+  </Card>
+  <Card title="只读 MCP 与 @judexlabs/remand-lint" icon="puzzle">
+    为编码 Agent 暴露 5 个只读 stdio MCP 工具，并提供 15 条面向 Vite+/Oxlint 与 ESLint v9+ 的深度 JS/TS 规则，启用后自动取代重叠的 Tree-sitter 守卫。
+  </Card>
+</CardGrid>
+
+## 诊断协议与退出码
+
+每条诊断都源自统一的 35 条规范规则目录，包含确定性的 `Why`、`Fix`、`Do NOT` 指引，并支持 `compact`、`json`、`sarif` 三种机器可解析格式：
+
+```text
+FAIL (mode=agent, exit=2, 2 issues, 41ms)
+RMD-CFG-001 [integrity] [ESCALATE_TO_HUMAN] remand.toml:1:1 — Locked configuration file modified in agent mode
+  Why: Editing linter, compiler, workflow, or gate configuration weakens enforcement instead of fixing the underlying code defect.
+  Fix: Revert the configuration change and fix the reported source defect directly; in agent mode only strict downward edits inside `[ratchet.*]` are permitted.
+  Do NOT: Relax lint rules, widen ignore globs, alter `tsconfig*.json`, or modify CI workflows to bypass a failing check.
+RMD-TST-004 [stability] [FIX] src/worker.test.ts:18:9 — Fixed wall-clock sleep inside test code
+  Why: Hard-coded sleeps (`setTimeout`, `Bun.sleep`, `waitForTimeout`, `thread::sleep`, `tokio::time::sleep`, `time.sleep`, `asyncio.sleep`, `time.Sleep`) mask race conditions, slow test suites, and flake under load.
+  Fix: Await a deterministic completion signal (event, promise, channel, condition variable, or fake timers) instead of sleeping.
+  Do NOT: Increase the sleep duration, move it into a helper module, or add a `WAIVER` (this rule is never waivable).
+```
+
+| 退出码 | 含义 | 预期动作 |
+| --- | --- | --- |
+| `0` | `PASS` | 无阻断性诊断。 |
+| `1` | `FIX` / `LOWER_RATCHET` | 修复源码缺陷、重跑 `remand test` 或执行 `remand ratchet sync`。 |
+| `2` | `ESCALATE_TO_HUMAN` | 立即停机并请求人工介入，不得擅自修改锁定配置或添加豁免。 |
+| `3` | 运行错误 | 排查无效 CLI 参数、未知规则 ID、配置语法错误、Git 错误或子进程崩溃。 |
+
+<Aside type="note" title="绝不静默跳过">
+  当已启用或自动探测到的语言栈缺少原生 Linter、Formatter 或测试器时，Remand 会以 `RMD-ENV-001`（退出码 `2`） fail-closed 失败，而不会静默跳过检查。
+</Aside>
+
+## 支持的语言栈
+
+| 语言栈 | Linter | Formatter | 测试器 | 深度 Lint 插件 |
+| --- | --- | --- | --- | --- |
+| TypeScript / JavaScript | `vp lint`、`oxlint`、`eslint` | `vp fmt`、`oxfmt` | `vp test`、`vitest`、`node --test` | `@judexlabs/remand-lint` |
+| Rust | `cargo clippy` | `cargo fmt` | `cargo nextest`、`cargo test` | Tree-sitter 守卫 |
+| Python | `ruff check` | `ruff format` | `pytest`（JUnit XML） | Tree-sitter 守卫 |
+| Go | `golangci-lint`（可选 `go vet`） | `gofmt` | `go test -json` | Tree-sitter 守卫 |
+
+## `0.1.0` 已发布能力与后续规划
+
+| 能力 | `0.1.0` 状态 |
+| --- | --- |
+| `remand` CLI（7 个子命令，`agent` / `human` / `ci` 模式） | 已发布 |
+| 20 条内置核心、凭证、治理、熵与 Tree-sitter 规则 | 已发布 |
+| `@judexlabs/remand-lint`（15 条规则，支持 Oxlint/Vite+ 与 ESLint v9+） | 已发布 |
+| TypeScript/JavaScript、Rust、Python 与 Go 原生工具链适配器 | 已发布 |
+| BLAKE3 测试凭证与 6 张单向熵棘轮表 | 已发布 |
+| 只读 stdio MCP 服务（5 个工具）与多宿主插件清单 | 已发布 |
+| Compact、JSON schema v1 与 SARIF 2.1.0 输出格式 | 已发布 |
+| macOS/Linux 预编译安装脚本（`SHA256SUMS.txt`）与 Windows `x86_64` 压缩包 | 已发布 |
+| Homebrew、Scoop 与 Winget 包分发 | 规划中 |
+| Monorepo 选择性测试执行与凭证缓存增强 | 规划中 |
+| Rust、Python 与 Go 更深的跨文件 AST 守卫 | 规划中 |
+| 基于内置规则目录的自定义组织规则包 | 规划中 |
+
+## 下一步
+
+- 在[安装说明](/zh-cn/remand/installation)中安装 `remand`（以及可选的 `@judexlabs/remand-lint`）。
+- 在[快速开始](/zh-cn/remand/quick-start)中初始化钩子并跑通首次门禁闭环。
+- 在[规则参考](/zh-cn/remand/rules)中浏览全部 35 条规范规则。
+- 在[MCP 与 Agent 插件](/zh-cn/remand/mcp)中将只读服务接入编码 Agent。

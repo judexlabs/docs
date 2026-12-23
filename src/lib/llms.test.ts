@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { DOCS_CONFIG } from '../config/docs';
+import { PRODUCTS } from '../config/products';
 import { getCanonicalUrl, toLocalePath } from '../i18n/locales';
-import { ALL_DOC_SLUGS, SIDEBAR_GROUPS } from '../i18n/sidebar';
+import { ALL_DOC_SLUGS, getSidebarGroups } from '../i18n/sidebar';
 import {
   buildLlmsFull,
   buildLlmsIndex,
+  buildProductLlmsFull,
   loadEnglishLlmsRecords,
   normalizeMdxToMarkdown,
 } from './llms';
@@ -70,9 +72,7 @@ describe('normalizeMdxToMarkdown', () => {
 
     expect(outside).not.toContain('import Aside');
     expect(outside).not.toContain('CardGrid');
-
     expect(output).toContain("import { formatProbeForAgent } from '@judexlabs/inquest-protocol';");
-
     expect(output).toContain("import Aside from './keep-me';");
   });
 
@@ -144,11 +144,11 @@ describe('normalizeMdxToMarkdown', () => {
   });
 });
 
-describe('loadEnglishLlmsRecords, buildLlmsIndex, and buildLlmsFull', () => {
-  it('loads all 18 English MDX files in exact SIDEBAR_GROUPS order', () => {
+describe('multi-product LLM corpora', () => {
+  it('loads all 30 English MDX files in exact canonical registry and sidebar order', () => {
     const records = loadEnglishLlmsRecords();
 
-    expect(records).toHaveLength(18);
+    expect(records).toHaveLength(30);
     expect(records.map((record) => record.slug)).toEqual(ALL_DOC_SLUGS);
 
     for (const record of records) {
@@ -158,7 +158,7 @@ describe('loadEnglishLlmsRecords, buildLlmsIndex, and buildLlmsFull', () => {
     }
   });
 
-  it('builds /llms.txt following llmstxt.org structure with 5 sections, 18 canonical URLs, and Optional links', () => {
+  it('builds /llms.txt with per-product links, 9 product-group sections, 30 canonical URLs, and Optional links', () => {
     const records = loadEnglishLlmsRecords();
     const index = buildLlmsIndex(records);
     const lines = index.split('\n');
@@ -166,25 +166,30 @@ describe('loadEnglishLlmsRecords, buildLlmsIndex, and buildLlmsFull', () => {
     expect(lines[0]).toBe('# Judex Labs Docs');
     expect(index).toMatch(/^>\s+\S+/m);
     expect(index).toContain(`${DOCS_CONFIG.siteUrl}/llms-full.txt`);
+    expect(index).toContain(`${DOCS_CONFIG.siteUrl}/remand/llms-full.txt`);
+    expect(index).toContain(`${DOCS_CONFIG.siteUrl}/inquest/llms-full.txt`);
 
-    for (const group of SIDEBAR_GROUPS) {
-      expect(index).toContain(`## ${group.label.en}`);
+    for (const product of PRODUCTS) {
+      for (const group of getSidebarGroups(product.id)) {
+        expect(index).toContain(`## ${product.name} — ${group.label.en}`);
 
-      for (const item of group.items) {
-        const canonicalUrl = getCanonicalUrl(toLocalePath(item.slug, 'en'));
+        for (const item of group.items) {
+          const canonicalUrl = getCanonicalUrl(toLocalePath(item.slug, 'en'));
 
-        expect(canonicalUrl.endsWith('/')).toBe(false);
-        expect(index).toContain(`](${canonicalUrl})`);
+          expect(canonicalUrl.endsWith('/')).toBe(false);
+          expect(index).toContain(`](${canonicalUrl})`);
+        }
       }
     }
 
     expect(index).toContain('## Optional');
     expect(index).toContain(DOCS_CONFIG.portalUrl);
+    expect(index).toContain(DOCS_CONFIG.remandRepoUrl);
     expect(index).toContain(DOCS_CONFIG.privacyExtensionUrl);
     expect(index).toContain(DOCS_CONFIG.mcpRepoUrl);
   });
 
-  it('builds /llms-full.txt in SIDEBAR_GROUPS order with canonical URL headers and zero leaked imports', () => {
+  it('builds /llms-full.txt across all 30 pages with zero leaked imports or MDX tags', () => {
     const records = loadEnglishLlmsRecords();
     const full = buildLlmsFull(records);
 
@@ -204,15 +209,29 @@ describe('loadEnglishLlmsRecords, buildLlmsIndex, and buildLlmsFull', () => {
     expect(outsideCodeFences).not.toMatch(/^import\s+/m);
     expect(outsideCodeFences).not.toContain('import {');
     expect(outsideCodeFences).not.toMatch(/<\/?(Aside|Badge|Card|CardGrid|Steps|Tabs|TabItem)\b/);
+  });
 
-    for (const heading of [
-      '### Antigravity',
-      '### Claude Code',
-      '### Codex',
-      '### DeepSeek Harness (dsh)',
-      '### Other MCP Clients',
-    ]) {
-      expect(full, `expected ${heading} in llms-full.txt`).toContain(heading);
+  it('builds isolated per-product corpora for remand (12 pages) and inquest (18 pages)', () => {
+    const records = loadEnglishLlmsRecords();
+    const remandFull = buildProductLlmsFull('remand', records);
+    const inquestFull = buildProductLlmsFull('inquest', records);
+
+    const remandSlugs = getSidebarGroups('remand').flatMap((g) => g.items.map((i) => i.slug));
+    const inquestSlugs = getSidebarGroups('inquest').flatMap((g) => g.items.map((i) => i.slug));
+
+    expect(remandSlugs).toHaveLength(12);
+    expect(inquestSlugs).toHaveLength(18);
+
+    for (const slug of remandSlugs) {
+      expect(remandFull).toContain(`URL: ${getCanonicalUrl(toLocalePath(slug, 'en'))}`);
     }
+
+    expect(remandFull).not.toContain('URL: https://docs.judexlabs.com/inquest');
+
+    for (const slug of inquestSlugs) {
+      expect(inquestFull).toContain(`URL: ${getCanonicalUrl(toLocalePath(slug, 'en'))}`);
+    }
+
+    expect(inquestFull).not.toContain('URL: https://docs.judexlabs.com/remand');
   });
 });

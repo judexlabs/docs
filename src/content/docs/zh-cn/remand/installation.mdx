@@ -1,0 +1,80 @@
+---
+title: 安装
+description: 通过预编译 macOS/Linux 安装脚本、Windows 归档包、crates.io 或源码安装 remand CLI，并按需安装 @judexlabs/remand-lint 深度 JS/TS 规则插件。
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+
+Remand 在 `0.1.0` 提供两个独立版本化的 MIT 许可产物：
+
+- **`remand`**（crates.io 包名为 `remand-cli`）—— 包含核心治理、BLAKE3 凭证、熵棘轮、Tree-sitter 守卫、原生适配器与只读 `remand mcp` 服务的 Rust CLI 二进制。
+- **`@judexlabs/remand-lint`**（npm 包）—— 面向 Vite+/Oxlint 与 ESLint v9+ 的可选深度 JS/TS 规则插件（15 条规则）。
+
+## 预编译二进制（macOS 与 Linux）
+
+POSIX 安装脚本会从 [GitHub Releases](https://github.com/judexlabs/remand/releases) 下载对应架构归档包，强制校验 `SHA256SUMS.txt` 后安装 `remand`：
+
+```bash
+curl -fsSL https://github.com/judexlabs/remand/releases/latest/download/install.sh | sh
+```
+
+可通过环境变量固定版本或自定义安装路径：
+
+| 环境变量 | 用途 |
+| --- | --- |
+| `REMAND_VERSION` | 安装指定版本（例如 `0.1.0`）而非 `latest`。 |
+| `REMAND_INSTALL_DIR` | 覆盖 `remand` 二进制的安装目录。 |
+
+预编译归档包覆盖五个目标平台：
+
+- `aarch64-apple-darwin`
+- `x86_64-apple-darwin`
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-pc-windows-msvc`（`.zip` 压缩包，附带 `SHA256SUMS.txt`）
+
+## Windows
+
+从[最新 `remand@*` GitHub Release](https://github.com/judexlabs/remand/releases) 下载 `x86_64-pc-windows-msvc` `.zip` 压缩包与 `SHA256SUMS.txt`，校验 SHA-256 摘要后解压 `remand.exe` 并加入 `PATH`。
+
+## 通过 crates.io 安装（Rust `>= 1.88`）
+
+```bash
+cargo install remand-cli
+```
+
+## 可选：`@judexlabs/remand-lint`（JS/TS）
+
+对于使用 Vite+、Oxlint 或 ESLint v9+ 的 TypeScript/JavaScript 仓库（Node.js `>= 22.18.0`），将深度规则包安装为开发依赖：
+
+```bash
+pnpm add -D @judexlabs/remand-lint
+```
+
+在 lint 配置中启用 `@judexlabs/remand-lint` 后，Remand 会自动取代重叠的 Tree-sitter 检查以避免重复告警。预设配置见 [@judexlabs/remand-lint 规则](/zh-cn/remand/rules/remand-lint)。
+
+## 从源码构建
+
+```bash
+git clone https://github.com/judexlabs/remand.git
+cd remand
+cargo install --path crates/remand-cli
+```
+
+## 验证安装
+
+确认二进制可用并查询任意内置规则元数据：
+
+```bash
+remand --version
+remand explain RMD-TST-004
+```
+
+<Aside type="tip" title="原生工具链依赖">
+  Remand 会将代码检查、格式化与测试执行委托给项目自身的原生工具（`vp`/`oxlint`/`eslint`、`cargo clippy`/`cargo fmt`、`ruff`、`golangci-lint`/`gofmt`）。请确保本地终端和 CI 环境中已安装这些工具，以避免触发 `RMD-ENV-001`。
+</Aside>
+
+## 下一步
+
+- 在[快速开始](/zh-cn/remand/quick-start)中生成 `remand.toml`、`.gitignore` 与 Agent/Git 钩子。
+- 在[MCP 与 Agent 插件](/zh-cn/remand/mcp)中将只读 MCP 服务接入编码 Agent。

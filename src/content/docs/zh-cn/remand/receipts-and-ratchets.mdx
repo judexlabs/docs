@@ -1,0 +1,93 @@
+---
+title: 测试凭证与单向棘轮
+description: 了解 Remand 如何将测试运行结果与 BLAKE3 工作树哈希绑定至 .remand/receipt.json，并通过六张单向熵棘轮表防止技术债反弹。
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+
+Remand 用两项确定性机制替代“我记得测试过了”这类无证据宣称与持续膨胀的历史债务：**测试凭证（Receipts）**与**单向熵棘轮（Ratchets）**。
+
+## BLAKE3 测试凭证（`.remand/receipt.json`）
+
+执行 `remand test` 时，Remand 会运行各语言栈探测到的测试套件，解析结构化输出中的通过/失败/跳过计数，计算工作树 BLAKE3 哈希，并以原子方式写入 `.remand/receipt.json`。
+
+### 凭证 Schema v1
+
+```json
+{
+  "schema_version": 1,
+  "tree_hash": "<blake3-hex>",
+  "generated_at_epoch_s": 1766500000,
+  "scopes": [
+    {
+      "language": "rust",
+      "scope": ".",
+      "runner": "cargo test",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "scope_hash": "<blake3-hex>"
+    }
+  ]
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `schema_version` | 固定凭证格式版本号（`1`）。 |
+| `tree_hash` | 测试执行时刻的工作树 BLAKE3 摘要。 |
+| `generated_at_epoch_s` | 凭证写入时的 Unix 秒级时间戳。 |
+| `scopes[].language` | 语言栈标识（`ts`、`rust`、`python` 或 `go`）。 |
+| `scopes[].scope` | POSIX 相对根目录路径（仓库根目录为 `"."`）。 |
+| `scopes[].runner` | 实际执行的测试器命令标签。 |
+| `scopes[].passed` / `failed` / `skipped` | 从结构化测试输出解析的计数。 |
+| `scopes[].exit_code` | 测试器原始进程退出码。 |
+| `scopes[].scope_hash` | 该包/模块目录对应的 BLAKE3 摘要。 |
+
+### 凭证校验规则（`RMD-EVD-001`..`004`）
+
+启用 `--require-evidence`（或 `evidence.require_receipt = true`）后，Remand 会执行以下校验：
+
+- `RMD-EVD-001` —— 凭证文件缺失、损坏、无法解析或记录了失败结果。
+- `RMD-EVD-002` —— 凭证 `tree_hash` 与当前工作树哈希不一致（测试后又改动了文件）。
+- `RMD-EVD-003` —— 某个作用域执行了零条测试，或 `skipped` 数量超过了 `evidence.max_skipped_tests`（默认 `0`）。
+- `RMD-EVD-004` —— 发生变更的包、Crate 或模块在凭证中缺少对应作用域记录。
+
+<Aside type="caution" title="保持 .remand/ 不入库">
+  `remand init` 会将 `.remand/` 写入 `.gitignore`。切勿提交或手工篡改 `.remand/receipt.json`——始终在最终工作树上通过 `remand test` 重新生成。
+</Aside>
+
+## 单向熵棘轮
+
+棘轮机制让团队无需在接入第一天重写全部历史代码，同时确保技术债**只能下降、不能上升**。
+
+### 六张棘轮基线表
+
+| `remand.toml` 表名 | 追踪指标 |
+| --- | --- |
+| `[ratchet.max_file_lines]` | 超过 `guards.max_file_lines`（默认 `500`）的非测试、非生成源文件行数。 |
+| `[ratchet.max_files_per_dir]` | 超过 `guards.max_files_per_dir`（默认 `20`）的目录直接源文件数量。 |
+| `[ratchet.legacy_waivers]` | 存量行内豁免/禁用指令计数。 |
+| `[ratchet.rust_unwrap]` | 生产 Rust 代码中的存量 `unwrap()` / `expect()` 计数。 |
+| `[ratchet.ts_any]` | 生产 TypeScript 代码中的存量显式 `any` 计数。 |
+| `[ratchet.skipped_tests]` | 各作用域的存量跳过测试数。 |
+
+### 棘轮命令
+
+```bash
+remand ratchet status                  # 查看当前激活基线与实测值
+remand ratchet sync                    # 债务下降后向下收紧 remand.toml 基线
+remand ratchet snapshot --mode human   # 记录初始存量基线（仅限 human/CI）
+```
+
+| 诊断 | 触发条件 | 要求动作 |
+| --- | --- | --- |
+| `RMD-RAT-001`（`FIX`） | 实测值超过 `remand.toml` 记录的基线。 | 将指标降回基线以内，禁止调高基线。 |
+| `RMD-RAT-002`（`LOWER_RATCHET`） | 实测值低于 `remand.toml` 记录的基线。 | 运行 `remand ratchet sync` 锁定收益（已落入默认阈值的条目会被移除）。 |
+
+执行 `remand ratchet sync` 时，未被当前扫描覆盖的存量键（例如 `legacy_waivers` 或 `skipped_tests`）会被完整保留。
+
+<Aside type="danger" title="Agent 模式限制">
+  在 `--mode agent` 下运行 `remand ratchet snapshot` 会直接返回退出码 `2`（`RMD-CFG-001`）且不会修改 `remand.toml`。仅允许人类创建或上调棘轮基线。
+</Aside>

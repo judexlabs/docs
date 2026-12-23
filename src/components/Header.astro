@@ -2,6 +2,7 @@
 import JudexMarkDark from '../assets/judex-mark-dark.svg';
 import JudexMarkLight from '../assets/judex-mark-light.svg';
 import { DOCS_CONFIG } from '../config/docs';
+import { getProductForSlug, PRODUCTS } from '../config/products';
 import { toLocalePath, type Locale } from '../i18n/locales';
 import { getUiCopy } from '../i18n/ui';
 
@@ -18,6 +19,8 @@ const homeHref = toLocalePath('', locale);
 const switchSlug = is404 ? '' : slug;
 const enPath = toLocalePath(switchSlug, 'en');
 const zhPath = toLocalePath(switchSlug, 'zh-cn');
+const activeProduct = is404 ? null : getProductForSlug(slug);
+const repoHref = activeProduct?.repoUrl ?? DOCS_CONFIG.docsRepoUrl;
 ---
 
 <header
@@ -69,9 +72,75 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
         </span>
       </a>
 
-      <span class="hidden min-h-6 shrink-0 items-center rounded-full border border-hairline bg-surface px-2.5 font-mono text-[0.6875rem] font-medium tracking-[0.02em] text-ink-muted md:inline-flex">
-        {ui.productBadge}
-      </span>
+      <hamur-menu>
+        <hamur-menu-trigger>
+          <button
+            type="button"
+            aria-label={ui.productSwitcherLabel}
+            title={ui.productSwitcherLabel}
+            class="judex-motion-color inline-flex min-h-8.5 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-surface px-2.5 text-xs font-medium whitespace-nowrap text-ink hover:border-hairline-strong hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <span>{activeProduct ? activeProduct.name : ui.productsMenuLabel}</span>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="shrink-0 text-ink-subtle"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </hamur-menu-trigger>
+        <hamur-menu-positioner hidden data-menu-align="start" class="judex-menu-positioner">
+          <hamur-menu-popup
+            class="judex-menu-popup judex-product-menu-popup"
+            aria-label={ui.productSwitcherLabel}
+          >
+            {PRODUCTS.map((product) => {
+              const isCurrent = activeProduct?.id === product.id;
+
+              return (
+                <hamur-menu-link-item>
+                  <a
+                    href={toLocalePath(product.rootSlug, locale)}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    class="judex-menu-item"
+                  >
+                    <span class="flex flex-col gap-0.5">
+                      <span class="font-medium text-ink">{product.name}</span>
+                      <span class="text-[0.75rem] font-normal text-ink-muted">
+                        {product.shortDescription[locale]}
+                      </span>
+                    </span>
+                    {isCurrent && (
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        class="judex-menu-check"
+                      >
+                        <path d="m5 12 4.5 4.5L19 7" />
+                      </svg>
+                    )}
+                  </a>
+                </hamur-menu-link-item>
+              );
+            })}
+          </hamur-menu-popup>
+        </hamur-menu-positioner>
+      </hamur-menu>
     </div>
 
     <div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
@@ -390,7 +459,7 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
       <span class="mx-1 hidden h-4 w-px bg-hairline sm:block" aria-hidden="true"></span>
 
       <a
-        href={DOCS_CONFIG.mcpRepoUrl}
+        href={repoHref}
         aria-label={ui.githubLabel}
         title={ui.githubLabel}
         class="judex-motion-color hidden min-h-8.5 min-w-8.5 items-center justify-center rounded-md text-ink-muted hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:inline-flex"
@@ -504,6 +573,10 @@ const zhPath = toLocalePath(switchSlug, 'zh-cn');
 
   :global(.judex-menu-popup[hidden]) {
     display: none;
+  }
+
+  :global(.judex-product-menu-popup) {
+    min-width: 14.5rem;
   }
 
   :global(.judex-menu-item) {

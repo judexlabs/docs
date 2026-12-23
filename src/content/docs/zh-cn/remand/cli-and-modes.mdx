@@ -1,0 +1,110 @@
+---
+title: CLI 与运行模式
+description: Remand 全部 7 个子命令、标志参数、运行模式优先级（agent、human、ci）、输出格式（compact、json、sarif）、退出码及 ESCALATE_TO_HUMAN 停机协议参考。
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+
+Remand 提供 7 个子命令，确保本地开发者终端、AI 编码 Agent 与 CI 流水线共享完全一致的门禁语义。
+
+## 子命令一览
+
+| 子命令 | 用途 |
+| --- | --- |
+| `remand check [flags]` | 执行治理锁、测试凭证、Tree-sitter 守卫、原生适配器与熵棘轮检查。 |
+| `remand fmt [--check]` | 调用原生格式化器格式化工作区，或加 `--check` 仅校验不改写文件。 |
+| `remand test [-- <args>]` | 执行探测到的测试套件，并将结果与工作树哈希写入 `.remand/receipt.json`。 |
+| `remand init [flags]` | 创建 `remand.toml`、忽略 `.remand/` 并安装幂等宿主/Git 钩子。 |
+| `remand ratchet <status\|sync\|snapshot> [--mode <mode>]` | 查看基线、向下收紧已改善基线，或快照存量债基线（仅 human/CI）。 |
+| `remand explain <RULE_ID>` | 输出指定规则 ID 的完整目录元数据（`Why`、`Fix`、`Do NOT`、引擎、域、可豁免性）。 |
+| `remand mcp [--root <path>]` | 启动只读 stdio JSON-RPC 2.0 MCP 服务（默认使用当前目录所在的 Git 根目录）。 |
+
+### `remand check` 参数
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `--mode <agent\|human\|ci>` | 自动解析 | 显式覆盖当前运行模式。 |
+| `--format <compact\|json\|sarif>` | `compact` | 选择终端紧凑文本、schema v1 JSON 或 SARIF 2.1.0 格式。 |
+| `--changed` | `false` | 将原生适配器作用域限制为变更文件。 |
+| `--staged` | `false` | 检查暂存区变更，并从 `:remand.toml` / `HEAD:remand.toml` 读取治理配置。 |
+| `--fast` | `false` | 仅运行 diff 治理与 Tree-sitter 守卫，跳过原生适配器与棘轮扫描。 |
+| `--base <git-ref>` | `diff.base`（`HEAD`） | 覆盖用于 diff 计算的 Git 基准引用（例如 `origin/main`）。 |
+| `--require-evidence` | `evidence.require_receipt` | 强制要求新鲜、通过且覆盖所有变更作用域的 `.remand/receipt.json`。 |
+| `--max-issues <N>` | `gate.max_issues`（`10`） | 限制 `compact` 输出中打印的问题条数（JSON 与 SARIF 始终返回完整列表）。 |
+| `--all` | `false` | 在支持的检查项上审计全仓而非仅 diff 行。 |
+
+### `remand init` 参数
+
+| 参数 | 默认值 | 可选值 |
+| --- | --- | --- |
+| `--harness <list>` | `claude,git` | 逗号分隔：`claude`、`cursor`、`codex`、`antigravity`、`git` |
+| `--preset <name>` | `standard` | `standard`、`strict` |
+
+## 运行模式与解析优先级
+
+Remand 按以下顺序解析运行模式：
+
+1. 显式传入的 `--mode` 参数（`agent`、`human` 或 `ci`）。
+2. 环境变量 `CI` 为 `true`（不区分大小写）或 `1` 时解析为 `ci`。
+3. `remand.toml` 中的 `gate.default_mode`（默认为 `human`）。
+
+| 模式 | 修改锁定配置 | `WAIVER(reason):` | `remand ratchet snapshot` |
+| --- | --- | --- | --- |
+| `agent` | 拦截（`RMD-CFG-001`，退出码 `2`）；当 `allow_ratchet_shrink_in_agent_mode = true` 时仅允许 `[ratchet.*]` 严格向下收缩。 | 拦截（`RMD-WVR-001`，退出码 `2`）。 | 拦截（`RMD-CFG-001`，退出码 `2`）。 |
+| `human` | 允许。 | 可豁免规则附带非空原因时允许。 | 允许。 |
+| `ci` | 对照基准引用检查；配合分支保护与 `--base` 强制生效。 | 可豁免规则附带非空原因时允许。 | 允许。 |
+
+## 输出格式
+
+### `compact`（默认）
+
+面向人类与 Agent 的摘要行，后接每条诊断的 `Why`、`Fix` 与 `Do NOT`（最多显示 `--max-issues` 条）：
+
+```text
+PASS (mode=agent, exit=0, 0 issues, 28ms)
+```
+
+### `json`（Schema v1）
+
+输出单个确定性 JSON 对象：
+
+```json
+{
+  "schema_version": 1,
+  "status": "pass",
+  "exit_code": 0,
+  "mode": "agent",
+  "elapsed_ms": 28,
+  "tree_hash": "<blake3-hex>",
+  "issue_count": 0,
+  "diagnostics": [],
+  "ratchet_summary": null,
+  "evidence_summary": null
+}
+```
+
+### `sarif`（SARIF 2.1.0）
+
+遵循 `https://json.schemastore.org/sarif-2.1.0.json`，可直接上传至 GitHub Code Scanning 等平台。
+
+## 退出码
+
+| 退出码 | 标签 | 含义 |
+| --- | --- | --- |
+| `0` | `PASS` | 无阻断性诊断。 |
+| `1` | `FIX` / `LOWER_RATCHET` | 修复源码缺陷、重跑 `remand test` 或执行 `remand ratchet sync`。 |
+| `2` | `ESCALATE_TO_HUMAN` | 触发停机升级边界，需人工决策。 |
+| `3` | 运行错误 | 无效标志参数、未知规则 ID、`remand.toml` 格式错误、Git 故障或测试器崩溃。 |
+
+## `ESCALATE_TO_HUMAN` 停机协议
+
+<Aside type="danger" title="退出码 2 的强制行为">
+  当编码 Agent 看到 `[ESCALATE_TO_HUMAN]` 或退出码 `2` 时，必须立即停机，向人类报告准确的规则 ID、`file:line:col` 与摘要信息，切勿换参数重试、篡改锁定配置或插入豁免注释。
+</Aside>
+
+默认触发 `ESCALATE_TO_HUMAN` 的规则包括：
+
+- `RMD-CFG-001` —— 在 agent 模式下修改了受锁定的配置文件（或执行 `remand ratchet snapshot --mode agent`）。
+- `RMD-ENV-001` —— 缺失必需的原生工具链二进制。
+- `RMD-WVR-001` —— diff 中新增了未批准的豁免指令或 agent 模式 `WAIVER(...)`。
+- `RMD-TST-002` —— 被修改的测试文件中测试数量或断言数净减少。

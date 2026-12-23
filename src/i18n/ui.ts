@@ -4,7 +4,8 @@ import type { Locale } from './locales';
 export interface UiCopy {
   siteName: string;
   docsLabel: string;
-  productBadge: string;
+  productSwitcherLabel: string;
+  productsMenuLabel: string;
   skipToContent: string;
   openMenuLabel: string;
   closeMenuLabel: string;
@@ -64,6 +65,7 @@ export interface UiCopy {
     heading: string;
     tagline: string;
     homeLabel: string;
+    remandLabel: string;
     extensionLabel: string;
     portalLabel: string;
   };
@@ -73,7 +75,8 @@ const UI_COPY = {
   en: {
     siteName: 'Judex Labs Docs',
     docsLabel: 'Docs',
-    productBadge: 'Browser Extension',
+    productSwitcherLabel: 'Switch product',
+    productsMenuLabel: 'Products',
     skipToContent: 'Skip to content',
     openMenuLabel: 'Open navigation',
     closeMenuLabel: 'Close navigation',
@@ -96,9 +99,9 @@ const UI_COPY = {
     portalLabel: 'Portal',
     search: {
       title: 'Search documentation',
-      placeholder: 'Search guides, rules, MCP tools…',
+      placeholder: 'Search CLI, rules, guides, MCP tools…',
       closeLabel: 'Close search',
-      emptyPrompt: 'Type to search rules, workflows, and MCP tools.',
+      emptyPrompt: 'Type to search CLI commands, rules, workflows, and MCP tools.',
       loading: 'Searching…',
       noResults: 'No matching documentation pages found.',
       devUnavailable: 'Search index is unavailable in this environment.',
@@ -120,7 +123,8 @@ const UI_COPY = {
     footer: {
       docsLicenseLabel: 'CC BY 4.0',
       codeLicenseLabel: 'MIT',
-      trademarkNotice: 'Inquest, Judex & Judex Labs trademarks reserved (All Rights Reserved).',
+      trademarkNotice:
+        'Inquest, Remand, Judex & Judex Labs trademarks reserved (All Rights Reserved).',
       legalNavLabel: 'Legal links',
       portal: 'Portal',
       privacy: 'Privacy Policy',
@@ -134,6 +138,7 @@ const UI_COPY = {
       tagline:
         'We could not find that documentation page. It may have moved or is not published yet.',
       homeLabel: 'Docs Home',
+      remandLabel: 'Remand',
       extensionLabel: 'Inquest',
       portalLabel: 'Judex Labs Portal',
     },
@@ -141,7 +146,8 @@ const UI_COPY = {
   'zh-cn': {
     siteName: 'Judex Labs 文档',
     docsLabel: '文档',
-    productBadge: '浏览器扩展',
+    productSwitcherLabel: '切换产品',
+    productsMenuLabel: '产品',
     skipToContent: '跳至正文',
     openMenuLabel: '打开导航',
     closeMenuLabel: '关闭导航',
@@ -164,9 +170,9 @@ const UI_COPY = {
     portalLabel: '官网',
     search: {
       title: '搜索文档',
-      placeholder: '搜索指南、规则、MCP 工具…',
+      placeholder: '搜索 CLI、规则、指南、MCP 工具…',
       closeLabel: '关闭搜索',
-      emptyPrompt: '输入关键词以搜索规则、工作流与 MCP 工具。',
+      emptyPrompt: '输入关键词以搜索 CLI 命令、规则、工作流与 MCP 工具。',
       loading: '正在搜索…',
       noResults: '未找到匹配的文档页面。',
       devUnavailable: '当前环境暂无可用搜索索引。',
@@ -188,7 +194,8 @@ const UI_COPY = {
     footer: {
       docsLicenseLabel: 'CC BY 4.0',
       codeLicenseLabel: 'MIT',
-      trademarkNotice: 'Inquest、Judex 与 Judex Labs 商标保留所有权利（All Rights Reserved）。',
+      trademarkNotice:
+        'Inquest、Remand、Judex 与 Judex Labs 商标保留所有权利（All Rights Reserved）。',
       legalNavLabel: '法律与支持链接',
       portal: '官网',
       privacy: '隐私政策',
@@ -201,6 +208,7 @@ const UI_COPY = {
       heading: '页面未找到',
       tagline: '无法找到该文档页面，它可能已移动或尚未发布。',
       homeLabel: '文档首页',
+      remandLabel: 'Remand',
       extensionLabel: 'Inquest',
       portalLabel: 'Judex Labs 官网',
     },

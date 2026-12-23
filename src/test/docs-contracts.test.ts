@@ -60,13 +60,15 @@ describe('licensing and governance metadata', () => {
 });
 
 describe('bilingual built site artifacts and pruned Pagefind', () => {
-  it('emits 39 HTML files (19 EN + 19 ZH-CN + 404.html) and required static endpoints', () => {
+  it('emits 63 HTML files (31 EN + 31 ZH-CN + 404.html) and required static endpoints', () => {
     const requiredFiles = [
       'index.html',
       'zh-cn/index.html',
       '404.html',
       'llms.txt',
       'llms-full.txt',
+      'remand/llms-full.txt',
+      'inquest/llms-full.txt',
       'robots.txt',
       'sitemap-index.xml',
       'sitemap-0.xml',
@@ -91,7 +93,7 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
 
     const htmlFiles = walkFiles(distDir).filter((file) => file.endsWith('.html'));
 
-    expect(htmlFiles).toHaveLength(39);
+    expect(htmlFiles).toHaveLength(63);
   });
 
   it('ships ordered 301 rules in dist/_redirects without shadowed legacy HTML directories', () => {
@@ -131,10 +133,10 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
     ).toBeLessThan(lines.indexOf('/zh-cn/browser-extension/* /zh-cn/inquest/:splat 301'));
   });
 
-  it('emits exactly 38 slashless canonical URLs in sitemap-0.xml excluding /404', () => {
+  it('emits exactly 62 slashless canonical URLs in sitemap-0.xml excluding /404', () => {
     const locs = extractSitemapLocs(readDistFile('sitemap-0.xml'));
 
-    expect(locs).toHaveLength(38);
+    expect(locs).toHaveLength(62);
 
     for (const loc of locs) {
       expect(loc).toMatch(/^https:\/\/docs\.judexlabs\.com(\/|$)/);
@@ -166,8 +168,8 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
     };
 
     expect(Object.keys(entry.languages).sort()).toEqual(['en', 'zh-cn']);
-    expect(entry.languages.en.page_count).toBe(19);
-    expect(entry.languages['zh-cn'].page_count).toBe(19);
+    expect(entry.languages.en.page_count).toBe(31);
+    expect(entry.languages['zh-cn'].page_count).toBe(31);
 
     const pagefindFiles = walkFiles(pagefindDir).map((file) => path.basename(file));
 
@@ -178,26 +180,33 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
     expect(forbiddenAssets).toEqual([]);
   });
 
-  it('emits valid hub metadata, zero native <select>, and clean paragraphs across all 39 HTML files', () => {
+  it('emits valid hub metadata, zero native <select>, and clean paragraphs across all 63 HTML files', () => {
     for (const locale of CONTRACTS.locales) {
       const hubRoute = toLocalizedRoute('', locale.prefix);
       const html = readRouteHtml(hubRoute);
       const titleMatches = [...html.matchAll(/<title[^>]*>([^<]*)<\/title>/gi)];
       const extHref = locale.prefix === '' ? '/inquest' : '/zh-cn/inquest';
+      const remandHref = locale.prefix === '' ? '/remand' : '/zh-cn/remand';
 
       expect(titleMatches.map((match) => match[1])).toEqual([locale.hubTitle]);
+      expect(html).toContain(`href="${remandHref}"`);
+      expect(html).toContain(`href="${remandHref}/quick-start"`);
+      expect(html).toContain(`href="${remandHref}/rules"`);
+      expect(html).toContain(`href="${remandHref}/mcp"`);
       expect(html).toContain(`href="${extHref}"`);
       expect(html).toContain(`href="${extHref}/quick-start"`);
       expect(html).toContain(`href="${extHref}/rules"`);
       expect(html).toContain(`href="${extHref}/security-and-permissions"`);
       expect(html).toContain('href="/llms.txt"');
       expect(html).toContain('href="/llms-full.txt"');
+      expect(html).toContain('href="/remand/llms-full.txt"');
+      expect(html).toContain('href="/inquest/llms-full.txt"');
       expect(html).toContain('href="https://judexlabs.com/privacy/inquest"');
     }
 
     const htmlFiles = walkFiles(distDir).filter((file) => file.endsWith('.html'));
 
-    expect(htmlFiles).toHaveLength(39);
+    expect(htmlFiles).toHaveLength(63);
 
     for (const file of htmlFiles) {
       const html = fs.readFileSync(file, 'utf8');
@@ -209,7 +218,7 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
     }
   });
 
-  it('contains zero literal ** sequences in rendered article prose across all 38 content pages', () => {
+  it('contains zero literal ** sequences in rendered article prose across all 62 content pages', () => {
     for (const route of CONTRACTS.allContentRoutes) {
       for (const locale of CONTRACTS.locales) {
         const localized = toLocalizedRoute(route, locale.prefix);
@@ -233,7 +242,7 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
     }
   });
 
-  it('renders initially-closed @hamur/ui-web parts with SSR hidden across all 39 HTML files', () => {
+  it('renders initially-closed @hamur/ui-web parts with SSR hidden across all 63 HTML files', () => {
     const requiredHiddenTags = [
       'hamur-dialog-backdrop',
       'hamur-dialog-viewport',
@@ -270,22 +279,22 @@ describe('bilingual built site artifacts and pruned Pagefind', () => {
       }
     }
 
-    expect(counts.get('hamur-dialog-backdrop')).toBe(39);
-    expect(counts.get('hamur-dialog-viewport')).toBe(39);
-    expect(counts.get('hamur-dialog-popup')).toBe(39);
-    expect(counts.get('hamur-menu-positioner')).toBe(78);
-    expect(counts.get('hamur-menu-radio-item-indicator')).toBe(117);
-    expect(counts.get('hamur-drawer-backdrop')).toBe(36);
-    expect(counts.get('hamur-drawer-viewport')).toBe(36);
-    expect(counts.get('hamur-drawer-popup')).toBe(36);
+    expect(counts.get('hamur-dialog-backdrop')).toBe(63);
+    expect(counts.get('hamur-dialog-viewport')).toBe(63);
+    expect(counts.get('hamur-dialog-popup')).toBe(63);
+    expect(counts.get('hamur-menu-positioner')).toBe(189);
+    expect(counts.get('hamur-menu-radio-item-indicator')).toBe(189);
+    expect(counts.get('hamur-drawer-backdrop')).toBe(60);
+    expect(counts.get('hamur-drawer-viewport')).toBe(60);
+    expect(counts.get('hamur-drawer-popup')).toBe(60);
     expect(counts.get('hamur-collapsible-panel') ?? 0).toBeGreaterThan(0);
-    expect(counts.get('hamur-tabs-indicator')).toBe(2);
+    expect(counts.get('hamur-tabs-indicator')).toBe(4);
     expect(violations).toEqual([]);
   });
 });
 
 describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
-  it('sets matching lang, canonical, and hreflang alternates on all 19 EN and 19 ZH-CN pages (and omits canonical on 404)', () => {
+  it('sets matching lang, canonical, and hreflang alternates on all 31 EN and 31 ZH-CN pages (and omits canonical on 404)', () => {
     for (const route of CONTRACTS.allContentRoutes) {
       const enUrl = getExpectedCanonicalUrl(route);
       const zhUrl = getExpectedCanonicalUrl(toLocalizedRoute(route, 'zh-cn'));
@@ -320,10 +329,11 @@ describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
     );
   });
 
-  it('prevents unprefixed / and /inquest <a> links inside dist/zh-cn/** outside the language switcher', () => {
+  it('prevents unprefixed /, /inquest, and /remand <a> links inside dist/zh-cn/** outside the language switcher', () => {
     const zhFiles = walkFiles(path.join(distDir, 'zh-cn')).filter((file) => file.endsWith('.html'));
+    const allowedSharedEndpoints = new Set(['/remand/llms-full.txt', '/inquest/llms-full.txt']);
 
-    expect(zhFiles).toHaveLength(19);
+    expect(zhFiles).toHaveLength(31);
 
     const violations: string[] = [];
 
@@ -335,9 +345,12 @@ describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
         /<hamur-menu-link-item\b[^>]*>([\s\S]*?)<\/hamur-menu-link-item>/gi,
         (_block, inner: string) => {
           for (const match of inner.matchAll(
-            /<a\b([^>]*\bhref="(\/(?:$|[?#]|inquest[^"]*))"[^>]*)>/gi,
+            /<a\b([^>]*\bhref="(\/(?:$|[?#]|inquest[^"]*|remand[^"]*))"[^>]*)>/gi,
           )) {
-            if (!/\bhreflang="en"/.test(match[1])) {
+            if (
+              !/\bhreflang="en"/.test(match[1]) &&
+              !/\bhref="\/(?:inquest|remand)"/.test(match[1])
+            ) {
               violations.push(`${rel}: switcher link missing hreflang="en": "${match[2]}"`);
             }
           }
@@ -347,8 +360,12 @@ describe('bilingual HTML lang, hreflang, and ZH-CN link scoping', () => {
       );
 
       for (const match of withoutSwitcher.matchAll(
-        /<a\b[^>]*\bhref="(\/(?:$|[?#]|inquest[^"]*))"[^>]*>/gi,
+        /<a\b[^>]*\bhref="(\/(?:$|[?#]|inquest[^"]*|remand[^"]*))"[^>]*>/gi,
       )) {
+        if (allowedSharedEndpoints.has(match[1])) {
+          continue;
+        }
+
         violations.push(`${rel}: unprefixed ZH-CN link "${match[1]}"`);
       }
     }
@@ -384,7 +401,7 @@ describe('dual-language inquest content contracts', () => {
     }
   });
 
-  it('documents all 5 theme presets, 8 permissions, and Store Review Pending in EN and ZH-CN', () => {
+  it('documents all 5 theme presets, 8 permissions, and live Chrome Web Store listing in EN and ZH-CN', () => {
     for (const locale of CONTRACTS.locales) {
       const themeRoute = toLocalizedRoute('inquest/workflows/theme-sandbox', locale.prefix);
 
@@ -425,7 +442,11 @@ describe('dual-language inquest content contracts', () => {
 
       const articleHtml = articleMatch ? articleMatch[1] : '';
 
-      expect(articleHtml, `${installRoute} status`).toContain('Store Review Pending');
+      expect(articleHtml, `${installRoute} store link`).toContain(
+        'https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid',
+      );
+
+      expect(articleHtml, `${installRoute} no pending`).not.toContain('Store Review Pending');
       expect(articleHtml, `${installRoute} no git clone`).not.toContain('git clone');
       expect(articleHtml, `${installRoute} no pnpm build`).not.toContain('pnpm build');
       expect(installHtml, `${installRoute} full HTML no pnpm build`).not.toContain('pnpm build');

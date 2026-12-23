@@ -1,0 +1,73 @@
+---
+title: Language Stacks & Adapters
+description: Auto-detection manifests, skipped directories, fail-closed RMD-ENV-001 handling, native toolchain adapters for TS/JS, Rust, Python, and Go, and automatic @judexlabs/remand-lint rule supersession.
+---
+
+import Aside from '../../../../components/mdx/Aside.astro';
+
+Remand automatically detects language stacks by scanning manifests across your repository, collapses nested roots inside the same language stack, and delegates linting, formatting, and test execution to each stack's native toolchain.
+
+## Detection Manifests & Support Matrix
+
+| Stack | Manifests Detected | Linter | Formatter | Test Runner | Deep Lint Plugin |
+| --- | --- | --- | --- | --- | --- |
+| TypeScript / JavaScript (`ts`) | `package.json`, `tsconfig.json`, `vite.config.*` | `vp lint`, `oxlint`, `eslint` | `vp fmt`, `oxfmt` | `vp test`, `vitest`, `node --test` | `@judexlabs/remand-lint` |
+| Rust (`rust`) | `Cargo.toml` | `cargo clippy` | `cargo fmt` | `cargo nextest`, `cargo test` | Tree-sitter guards |
+| Python (`python`) | `pyproject.toml`, `ruff.toml`, `.ruff.toml`, `requirements.txt`, `setup.py` | `ruff check` | `ruff format` | `pytest` (JUnit XML) | Tree-sitter guards |
+| Go (`go`) | `go.mod` | `golangci-lint` (optional `go vet` fallback) | `gofmt` | `go test -json` | Tree-sitter guards |
+
+### Skipped Directories
+
+Directory discovery honors `.gitignore` and `ignore.paths` in `remand.toml`, and always skips:
+
+- `.git`
+- `.remand`
+- `node_modules`
+- `target`
+- `.venv`
+- `venv`
+- `__pycache__`
+- `dist`
+- `build`
+
+## Adapter Controls & Fail-Closed Behavior
+
+Each adapter supports `enabled = "auto" | true | false` in `remand.toml`:
+
+- `"auto"` (default) — runs the adapter whenever matching manifests are detected.
+- `true` — forces the adapter to run at the repository root even if manifests are absent.
+- `false` — disables the adapter explicitly.
+
+<Aside type="note" title="Fail-closed missing toolchains (RMD-ENV-001)">
+  When `gate.fail_on_missing_tool = true` (default) and an active stack is missing its required linter, formatter, or test runner binary, Remand exits `2` (`ESCALATE_TO_HUMAN`) with `RMD-ENV-001`. It never silently skips a check.
+</Aside>
+
+### TypeScript / JavaScript Runner Selection
+
+Configure `adapters.ts.runner` to override automatic detection:
+
+- `"auto"` (default) — prefers `vp` when `package.json` or `vite.config.*` references `vite-plus`, otherwise falls back to `oxlint` or `eslint`.
+- `"vp"` — forces `vp lint` / `vp fmt` / `vp test`.
+- `"oxlint"` — forces `oxlint` with `oxfmt` where available.
+- `"eslint"` — forces `eslint`.
+
+### Go `go vet` Fallback
+
+By default, Go linting requires `golangci-lint` (`allow_go_vet_fallback = false`). Set `allow_go_vet_fallback = true` under `[adapters.go]` only if your environment intentionally uses `go vet` instead of `golangci-lint`.
+
+## Automatic `@judexlabs/remand-lint` Supersession
+
+When `@judexlabs/remand-lint` is referenced in `vite.config.*`, `eslint.config.*`, or `.oxlintrc*`, Remand automatically suppresses the overlapping Tree-sitter guard rules on that JS/TS stack to eliminate duplicate diagnostics:
+
+| `@judexlabs/remand-lint` Configuration | Superseded Built-in Rules |
+| --- | --- |
+| `recommended` preset | `RMD-TST-004`, `RMD-TST-005`, `RMD-INT-001`, `RMD-INT-003` |
+| `strict` or `all` preset | `RMD-TST-004`, `RMD-TST-005`, `RMD-INT-001`, `RMD-INT-003`, `RMD-INT-002`, `RMD-CMT-001` |
+| Explicit `"remand-lint/no-fixed-sleep": "error"` | `RMD-TST-004` |
+| Explicit `"remand-lint/no-flake-masking": "error"` | `RMD-TST-005` |
+| Explicit `"remand-lint/no-silent-catch": "error"` | `RMD-INT-001` |
+| Explicit `"remand-lint/no-conditional-expect": "error"` | `RMD-INT-003` |
+| Explicit `"remand-lint/contract-comments": "error"` | `RMD-CMT-001` |
+| Both `no-double-type-assertion` and `no-unsafe-type-escape` set to `"error"` | `RMD-INT-002` |
+
+Non-overlapping guards (such as `RMD-WVR-001`, `RMD-TST-001`, `RMD-TST-002`, `RMD-TST-003`, `RMD-ENT-001`, and `RMD-ENT-002`) always remain active.

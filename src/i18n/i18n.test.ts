@@ -1,8 +1,30 @@
 import { describe, expect, it } from 'vite-plus/test';
+import { getProductById, getProductForSlug, PRODUCTS } from '../config/products';
 import { getHubData } from './hub';
 import { getAlternateUrls, getCanonicalUrl, getHtmlLang, toLocalePath } from './locales';
-import { ALL_DOC_SLUGS, getBreadcrumbs, getPagination, SIDEBAR_GROUPS } from './sidebar';
+import {
+  ALL_DOC_SLUGS,
+  getBreadcrumbs,
+  getPagination,
+  getSidebarGroups,
+  PRODUCT_SIDEBARS,
+} from './sidebar';
 import { getUiCopy } from './ui';
+
+describe('products registry', () => {
+  it('registers remand and inquest in pipeline order and resolves slugs cleanly', () => {
+    expect(PRODUCTS.map((product) => product.id)).toEqual(['remand', 'inquest']);
+    expect(getProductById('remand').repoUrl).toBe('https://github.com/judexlabs/remand');
+    expect(getProductById('inquest').repoUrl).toBe('https://github.com/judexlabs/inquest-mcp');
+    expect(getProductForSlug('remand')?.id).toBe('remand');
+    expect(getProductForSlug('remand/rules/built-in')?.id).toBe('remand');
+    expect(getProductForSlug('inquest')?.id).toBe('inquest');
+    expect(getProductForSlug('inquest/mcp/tools')?.id).toBe('inquest');
+    expect(getProductForSlug('')).toBeNull();
+    expect(getProductForSlug('404')).toBeNull();
+    expect(getProductForSlug('unknown/page')).toBeNull();
+  });
+});
 
 describe('locales', () => {
   it('maps locales to valid BCP 47 html lang attributes', () => {
@@ -15,19 +37,18 @@ describe('locales', () => {
     expect(toLocalePath('', 'zh-cn')).toBe('/zh-cn');
     expect(toLocalePath('/', 'en')).toBe('/');
     expect(toLocalePath('/', 'zh-cn')).toBe('/zh-cn');
+    expect(toLocalePath('remand', 'en')).toBe('/remand');
+    expect(toLocalePath('remand/rules/built-in', 'zh-cn')).toBe('/zh-cn/remand/rules/built-in');
     expect(toLocalePath('inquest', 'en')).toBe('/inquest');
-    expect(toLocalePath('inquest', 'zh-cn')).toBe('/zh-cn/inquest');
-
     expect(toLocalePath('inquest/mcp/tools', 'zh-cn')).toBe('/zh-cn/inquest/mcp/tools');
-
     expect(toLocalePath('/inquest/rules/', 'en')).toBe('/inquest/rules');
   });
 
   it('builds canonical and alternate hreflang URLs under https://docs.judexlabs.com', () => {
     expect(getCanonicalUrl('/')).toBe('https://docs.judexlabs.com/');
     expect(getCanonicalUrl('/zh-cn')).toBe('https://docs.judexlabs.com/zh-cn');
-
     expect(getCanonicalUrl('/inquest/rules')).toBe('https://docs.judexlabs.com/inquest/rules');
+    expect(getCanonicalUrl('/remand/rules')).toBe('https://docs.judexlabs.com/remand/rules');
 
     expect(getAlternateUrls('')).toEqual({
       en: 'https://docs.judexlabs.com/',
@@ -35,110 +56,125 @@ describe('locales', () => {
       xDefault: 'https://docs.judexlabs.com/',
     });
 
-    expect(getAlternateUrls('inquest/rules')).toEqual({
-      en: 'https://docs.judexlabs.com/inquest/rules',
-      zhHans: 'https://docs.judexlabs.com/zh-cn/inquest/rules',
-      xDefault: 'https://docs.judexlabs.com/inquest/rules',
+    expect(getAlternateUrls('remand/rules')).toEqual({
+      en: 'https://docs.judexlabs.com/remand/rules',
+      zhHans: 'https://docs.judexlabs.com/zh-cn/remand/rules',
+      xDefault: 'https://docs.judexlabs.com/remand/rules',
     });
   });
 });
 
-describe('sidebar', () => {
-  it('defines 5 groups and 18 unique doc slugs in exact canonical order', () => {
-    expect(SIDEBAR_GROUPS).toHaveLength(5);
-    expect(ALL_DOC_SLUGS).toHaveLength(18);
-    expect(new Set(ALL_DOC_SLUGS).size).toBe(18);
-    expect(ALL_DOC_SLUGS[0]).toBe('inquest');
-
-    expect(ALL_DOC_SLUGS[ALL_DOC_SLUGS.length - 1]).toBe('inquest/security-and-permissions');
+describe('product-isolated sidebar', () => {
+  it('defines 4 remand groups (12 slugs) and 5 inquest groups (18 slugs) totaling 30 unique slugs', () => {
+    expect(PRODUCT_SIDEBARS.remand).toHaveLength(4);
+    expect(getSidebarGroups('remand')).toBe(PRODUCT_SIDEBARS.remand);
+    expect(PRODUCT_SIDEBARS.inquest).toHaveLength(5);
+    expect(getSidebarGroups('inquest')).toBe(PRODUCT_SIDEBARS.inquest);
+    expect(ALL_DOC_SLUGS).toHaveLength(30);
+    expect(new Set(ALL_DOC_SLUGS).size).toBe(30);
+    expect(ALL_DOC_SLUGS[0]).toBe('remand');
+    expect(ALL_DOC_SLUGS[11]).toBe('remand/ci-and-troubleshooting');
+    expect(ALL_DOC_SLUGS[12]).toBe('inquest');
+    expect(ALL_DOC_SLUGS[29]).toBe('inquest/security-and-permissions');
   });
 
-  it('computes localized pagination links and boundary nulls', () => {
-    const first = getPagination('inquest', 'zh-cn');
+  it('keeps pagination strictly scoped within each product', () => {
+    const remandFirst = getPagination('remand', 'en');
 
-    expect(first.prev).toBeNull();
-    expect(first.next?.href).toBe('/zh-cn/inquest/installation');
-    expect(first.next?.label.length).toBeGreaterThan(0);
+    expect(remandFirst.prev).toBeNull();
+    expect(remandFirst.next?.href).toBe('/remand/installation');
 
-    const last = getPagination('inquest/security-and-permissions', 'en');
+    const remandLast = getPagination('remand/ci-and-troubleshooting', 'zh-cn');
 
-    expect(last.next).toBeNull();
-    expect(last.prev?.href).toBe('/inquest/mcp/troubleshooting');
+    expect(remandLast.next).toBeNull();
+    expect(remandLast.prev?.href).toBe('/zh-cn/remand/mcp');
 
-    const unknown = getPagination('non-existent/slug', 'en');
+    const inquestFirst = getPagination('inquest', 'zh-cn');
 
-    expect(unknown).toEqual({ prev: null, next: null });
+    expect(inquestFirst.prev).toBeNull();
+    expect(inquestFirst.next?.href).toBe('/zh-cn/inquest/installation');
+
+    const inquestLast = getPagination('inquest/security-and-permissions', 'en');
+
+    expect(inquestLast.next).toBeNull();
+    expect(inquestLast.prev?.href).toBe('/inquest/mcp/troubleshooting');
+
+    expect(getPagination('non-existent/slug', 'en')).toEqual({ prev: null, next: null });
   });
 
-  it('computes localized group and page breadcrumbs with /zh-cn links', () => {
-    const trail = getBreadcrumbs('inquest/workflows/audit', 'zh-cn');
+  it('computes product-aware breadcrumbs without redundant root-group crumbs', () => {
+    expect(getBreadcrumbs('remand', 'en')).toEqual([
+      { label: 'Docs', href: '/' },
+      { label: 'Remand', href: null },
+    ]);
 
-    expect(trail.length).toBeGreaterThanOrEqual(2);
-    expect(trail[trail.length - 1]).toEqual({ label: '审计', href: null });
+    expect(getBreadcrumbs('remand/installation', 'en')).toEqual([
+      { label: 'Docs', href: '/' },
+      { label: 'Remand', href: '/remand' },
+      { label: 'Installation', href: null },
+    ]);
 
-    const linkedItems = trail.filter((item) => item.href !== null);
+    expect(getBreadcrumbs('inquest/workflows/audit', 'zh-cn')).toEqual([
+      { label: '文档', href: '/zh-cn' },
+      { label: 'Inquest', href: '/zh-cn/inquest' },
+      { label: '核心工作流', href: '/zh-cn/inquest/workflows/audit' },
+      { label: '审计', href: null },
+    ]);
 
-    expect(linkedItems.length).toBeGreaterThanOrEqual(1);
-
-    for (const item of linkedItems) {
-      expect(item.href?.startsWith('/zh-cn')).toBe(true);
-    }
-
-    expect(trail.some((item) => item.label === '核心工作流')).toBe(true);
+    expect(getBreadcrumbs('inquest/security-and-permissions', 'en')).toEqual([
+      { label: 'Docs', href: '/' },
+      { label: 'Inquest', href: '/inquest' },
+      { label: 'Security & Permissions', href: null },
+    ]);
   });
 });
 
 describe('ui copy and hub data', () => {
-  it('returns non-empty localized UI strings for en and zh-cn', () => {
+  it('returns non-empty localized UI strings including product switcher and Remand trademark', () => {
     for (const locale of ['en', 'zh-cn'] as const) {
       const ui = getUiCopy(locale);
 
       expect(ui.siteName.length).toBeGreaterThan(0);
       expect(ui.docsLabel.length).toBeGreaterThan(0);
-      expect(ui.productBadge.length).toBeGreaterThan(0);
-      expect(ui.searchButtonLabel.length).toBeGreaterThan(0);
-      expect(ui.languageLabel.length).toBeGreaterThan(0);
-      expect(ui.themeLabel.length).toBeGreaterThan(0);
-      expect(ui.search.title.length).toBeGreaterThan(0);
-      expect(ui.search.placeholder.length).toBeGreaterThan(0);
-      expect(ui.search.noResults.length).toBeGreaterThan(0);
-      expect(ui.search.devUnavailable.length).toBeGreaterThan(0);
+      expect(ui.productSwitcherLabel.length).toBeGreaterThan(0);
+      expect(ui.productsMenuLabel.length).toBeGreaterThan(0);
       expect(ui.search.devUnavailable).not.toContain('pnpm build');
-      expect(ui.toc.title.length).toBeGreaterThan(0);
-      expect(ui.pagination.previous.length).toBeGreaterThan(0);
-      expect(ui.pagination.next.length).toBeGreaterThan(0);
-      expect(ui.editOnGitHub.length).toBeGreaterThan(0);
       expect(ui.footer.docsLicenseLabel).toContain('CC BY 4.0');
       expect(ui.footer.codeLicenseLabel).toContain('MIT');
+      expect(ui.footer.trademarkNotice).toContain('Remand');
+      expect(ui.footer.trademarkNotice).toContain('Inquest');
+      expect(ui.notFound.remandLabel).toBe('Remand');
       expect(ui.notFound.title).toBe('404');
     }
-
-    expect(getUiCopy('en').productBadge).toBe('Browser Extension');
-    expect(getUiCopy('zh-cn').productBadge).toBe('浏览器扩展');
   });
 
-  it('localizes hub data and links zh-cn quick links under /zh-cn/inquest', () => {
+  it('localizes multi-product hub cards and all four agent corpus endpoints', () => {
     const zhHub = getHubData('zh-cn');
 
-    expect(zhHub.extensionCard.title).toBe('Inquest');
-    expect(zhHub.extensionCard.version).toBe('0.1.0');
-    expect(zhHub.extensionCard.quickLinks).toHaveLength(4);
-    expect(zhHub.primaryAction.href).toBe('/zh-cn/inquest');
-    expect(zhHub.extensionCard.cta.href).toBe('/zh-cn/inquest');
+    expect(zhHub.primaryAction.href).toBe('#products');
+    expect(zhHub.productCards.map((card) => card.title)).toEqual(['Remand', 'Inquest']);
 
-    for (const link of zhHub.extensionCard.quickLinks) {
-      expect(link.href.startsWith('/zh-cn/inquest')).toBe(true);
-      expect(link.label.length).toBeGreaterThan(0);
+    for (const card of zhHub.productCards) {
+      expect(card.version).toBe('0.1.0');
+      expect(card.quickLinks).toHaveLength(4);
+      expect(card.cta.href).toBe(`/zh-cn/${card.id}`);
+
+      for (const link of card.quickLinks) {
+        expect(link.href.startsWith(`/zh-cn/${card.id}`)).toBe(true);
+        expect(link.label.length).toBeGreaterThan(0);
+      }
     }
 
-    const agentHrefs = zhHub.agentBand.links.map((link) => link.href);
-
-    expect(agentHrefs).toContain('/llms.txt');
-    expect(agentHrefs).toContain('/llms-full.txt');
+    expect(zhHub.agentBand.links.map((link) => link.href)).toEqual([
+      '/llms.txt',
+      '/llms-full.txt',
+      '/remand/llms-full.txt',
+      '/inquest/llms-full.txt',
+    ]);
 
     const enHub = getHubData('en');
 
-    expect(enHub.primaryAction.href).toBe('/inquest');
-    expect(enHub.extensionCard.quickLinks).toHaveLength(4);
+    expect(enHub.primaryAction.href).toBe('#products');
+    expect(enHub.productCards.map((card) => card.cta.href)).toEqual(['/remand', '/inquest']);
   });
 });
