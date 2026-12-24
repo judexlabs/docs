@@ -163,7 +163,13 @@ Preview a built-in preset, apply a partial WCAG-guarded theme patch, or toggle `
 - **Parameters:**
   - `tabId` (`number`, optional)
   - `presetId` (`string`, min length 1, optional) — One of `local-fix`, `warm-editorial`, `precision-slate`, `deep-obsidian`, or `high-contrast`.
-  - `patch` (`object`, optional) — Custom partial patch (`id?`, `name`, `targetMode`, `rationale`, `roles`, `tokenOverrides?`).
+  - `patch` (`object`, optional) — Custom partial patch:
+    - `id` (`string`, min length 1, optional)
+    - `name` (`string`, min length 1, required)
+    - `targetMode` (`'light' | 'dark'`, required)
+    - `rationale` (`string`, required)
+    - `roles` (`object`, required — may be `{}` or a subset of `canvas`, `surface`, `surfaceSubtle`, `textPrimary`, `textMuted`, `border`, `accent`, `accentText`; any supplied role string must be non-empty, min length 1)
+    - `tokenOverrides` (`Record<string, string>`, optional)
   - `comparingOriginal` (`boolean`, optional) — Toggle live before/after comparison without discarding the active patch.
 - **Return shape:** `ThemePreviewRpcResult & { resolvedTab: McpResolvedTab }` (`state`, `css`), plus top-level `structuredContent` convenience fields `wcagAdjusted` (`boolean`) and `wcagNotes` (`string[]`).
 - **Page impact:** Injects a reversible temporary preview stylesheet.

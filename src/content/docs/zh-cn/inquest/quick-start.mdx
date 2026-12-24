@@ -5,6 +5,7 @@ description: 在本地开发服务器上运行首个 3 分钟 Inquest 验证闭�
 
 import Aside from '../../../../components/mdx/Aside.astro';
 import Steps from '../../../../components/mdx/Steps.astro';
+import UpstreamCount from '../../../../components/mdx/UpstreamCount.astro';
 
 无需离开浏览器，也无需改动源码，约三分钟即可在 `localhost`（或任意 `http://` / `https://` 站点）上完成一次实时页面验证。
 
@@ -23,7 +24,7 @@ import Steps from '../../../../components/mdx/Steps.astro';
 
 2. **运行审计**
 
-   点击浏览器工具栏中的 Inquest 图标并触发**审计**（也可以先打开 **Side Panel** 再触发）。Inquest 会针对当前渲染出的 DOM 执行全部 14 条确定性规则，并在页面上为检出的问题绘制高亮标记。
+   点击浏览器工具栏中的 Inquest 图标并触发**审计**（也可以先打开 **Side Panel** 再触发）。Inquest 会针对当前渲染出的 DOM 执行全部 <UpstreamCount source="inquest-mcp" metric="rules" /> 条确定性规则，并在页面上为检出的问题绘制高亮标记。
 
 3. **查看判定结果与页面高亮**
 

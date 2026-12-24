@@ -163,7 +163,13 @@ import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 - **参数：**
   - `tabId`（`number`，可选）
   - `presetId`（`string`，最小长度 1，可选）— 可选值为 `local-fix`、`warm-editorial`、`precision-slate`、`deep-obsidian` 或 `high-contrast`。
-  - `patch`（`object`，可选）— 自定义局部补丁（`id?`、`name`、`targetMode`、`rationale`、`roles`、`tokenOverrides?`）。
+  - `patch`（`object`，可选）— 自定义局部补丁：
+    - `id`（`string`，最小长度 1，可选）
+    - `name`（`string`，最小长度 1，必填）
+    - `targetMode`（`'light' | 'dark'`，必填）
+    - `rationale`（`string`，必填）
+    - `roles`（`object`，必填 — 可为 `{}` 或 `canvas`、`surface`、`surfaceSubtle`、`textPrimary`、`textMuted`、`border`、`accent`、`accentText` 的任意子集；传入的每个角色值必须为非空字符串，最小长度 1）
+    - `tokenOverrides`（`Record<string, string>`，可选）
   - `comparingOriginal`（`boolean`，可选）— 在不丢弃当前生效补丁的前提下，切换实时原样/预览对比视图。
 - **返回结构：** `ThemePreviewRpcResult & { resolvedTab: McpResolvedTab }`（含 `state`、`css`），以及顶层 `structuredContent` 便捷字段 `wcagAdjusted`（`boolean`）和 `wcagNotes`（`string[]`）。
 - **页面影响：** 注入可逆的临时预览样式表。

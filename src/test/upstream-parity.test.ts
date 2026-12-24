@@ -320,4 +320,14 @@ describe('Inquest extension security, SEO/GEO, and MCP parity in built HTML', ()
       }
     }
   });
+
+  it('contains no stale 14-rule references in LLM corpora', () => {
+    const stalePattern = /\b14 (?:deterministic )?rules\b|14 条(?:确定性)?规则/i;
+
+    for (const file of ['llms-full.txt', 'inquest/llms-full.txt']) {
+      expect(readDistFile(file), `dist/${file} must not contain stale 14-rule text`).not.toMatch(
+        stalePattern,
+      );
+    }
+  });
 });
