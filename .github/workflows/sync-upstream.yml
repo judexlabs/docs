@@ -79,6 +79,7 @@ jobs:
       - name: Sync upstream snapshots and update PRs
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GITHUB_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_PAYLOAD: ${{ toJson(github.event.client_payload) }}
@@ -110,64 +111,52 @@ jobs:
             EXTRA_ARGS+=(--allow-downgrade)
           fi
 
+          json_get() {
+            node -e '
+              const fs = require("node:fs");
+              const [src, expr, fallback = ""] = process.argv.slice(1);
+              const data = JSON.parse(fs.existsSync(src) && src.endsWith(".json") ? fs.readFileSync(src, "utf8") : src);
+              const val = expr.split(".").reduce((cur, k) => (cur == null ? undefined : cur[k]), data);
+              process.stdout.write(val == null ? fallback : typeof val === "boolean" ? String(val) : String(val));
+            ' "$1" "$2" "${3:-}"
+          }
+
           read_snapshot_meta() {
             node --input-type=module -e '
               import fs from "node:fs";
               import { getManifestVersion } from "./tools/sync-upstream/src/schema.ts";
-              const filePath = process.argv[1];
-              const field = process.argv[2];
+              const [filePath, field] = process.argv.slice(1);
               if (!fs.existsSync(filePath)) {
                 process.stdout.write(field === "version" ? "none" : "");
                 process.exit(0);
               }
               const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
-              if (field === "version") {
-                process.stdout.write(getManifestVersion(data));
-              } else {
-                const value = data[field];
-                process.stdout.write(typeof value === "string" ? value : "");
-              }
+              process.stdout.write(field === "version" ? getManifestVersion(data) : typeof data[field] === "string" ? data[field] : "");
             ' "$1" "$2"
           }
 
           restore_clean_base() {
-            if [ -f .git/MERGE_HEAD ]; then
-              git merge --abort || true
-            fi
+            if [ -f .git/MERGE_HEAD ]; then git merge --abort || true; fi
             git checkout -f --detach "${BASE_SHA}"
             git clean -fd -- src/data/upstream
           }
 
           sync_and_update_pr() {
-            local SOURCE_ID="$1"
-            local FROM_VERSION="$2"
-            local TO_VERSION="$3"
-            local CHANGELOG_URL="$4"
-            local RELEASE_URL="$5"
-
-            case "${SOURCE_ID}" in
-              inquest-mcp|inquest-extension|remand|docket) ;;
-              *)
-                echo "::error::Unsupported sourceId: ${SOURCE_ID}"
-                exit 1
-                ;;
-            esac
-
+            local SOURCE_ID="$1" FROM_VERSION="$2" TO_VERSION="$3" CHANGELOG_URL="$4" RELEASE_URL="$5"
             local BRANCH="sync/upstream-${SOURCE_ID}"
             local TMP_BRANCH="tmp-sync-${SOURCE_ID}"
             local SNAPSHOT_FILE="src/data/upstream/${SOURCE_ID}.json"
             local VERIFY_LOG="${WORK_DIR}/verify-${SOURCE_ID}.log"
+            local EXCERPT_FILE="${WORK_DIR}/excerpt-${SOURCE_ID}.txt"
             local PR_BODY_FILE="${WORK_DIR}/pr-body-${SOURCE_ID}.md"
             local COMMENT_FILE="${WORK_DIR}/comment-${SOURCE_ID}.md"
             local BRANCH_JSON="${WORK_DIR}/branch-${SOURCE_ID}.json"
+            local COMPARE_JSON="${WORK_DIR}/compare-${SOURCE_ID}.json"
             local BRANCH_ERR="${WORK_DIR}/branch-${SOURCE_ID}.err"
+            local PR_JSON="${WORK_DIR}/pr-${SOURCE_ID}.json"
 
-            if [ -z "${CHANGELOG_URL}" ]; then
-              CHANGELOG_URL="$(read_snapshot_meta "${SNAPSHOT_FILE}" changelogUrl)"
-            fi
-            if [ -z "${RELEASE_URL}" ]; then
-              RELEASE_URL="$(read_snapshot_meta "${SNAPSHOT_FILE}" releaseUrl)"
-            fi
+            [ -n "${CHANGELOG_URL}" ] || CHANGELOG_URL="$(read_snapshot_meta "${SNAPSHOT_FILE}" changelogUrl)"
+            [ -n "${RELEASE_URL}" ] || RELEASE_URL="$(read_snapshot_meta "${SNAPSHOT_FILE}" releaseUrl)"
 
             set +e
             pnpm build > "${VERIFY_LOG}" 2>&1 && pnpm test >> "${VERIFY_LOG}" 2>&1
@@ -177,10 +166,6 @@ jobs:
             local TESTS_PASSED="false"
             if [ "${TEST_EXIT}" -eq 0 ]; then
               TESTS_PASSED="true"
-            fi
-
-            local EXCERPT_FILE="${WORK_DIR}/excerpt-${SOURCE_ID}.txt"
-            if [ "${TESTS_PASSED}" = "true" ]; then
               : > "${EXCERPT_FILE}"
             else
               tail -n 60 "${VERIFY_LOG}" > "${EXCERPT_FILE}"
@@ -189,16 +174,15 @@ jobs:
             node --input-type=module -e '
               import fs from "node:fs";
               import { buildSyncPrBody } from "./tools/sync-upstream/src/pr-sync.ts";
-              const [sourceId, fromVersion, toVersion, changelogUrl, releaseUrl, testsPassedRaw, excerptFile, outFile] = process.argv.slice(1);
-              const failureExcerpt = fs.readFileSync(excerptFile, "utf8");
+              const [sourceId, fromVersion, toVersion, changelogUrl, releaseUrl, passed, excerptFile, outFile] = process.argv.slice(1);
               const body = buildSyncPrBody({
                 sourceId,
                 fromVersion,
                 toVersion,
                 changelogUrl: changelogUrl || undefined,
                 releaseUrl: releaseUrl || undefined,
-                testsPassed: testsPassedRaw === "true",
-                failureExcerpt: testsPassedRaw === "true" ? undefined : failureExcerpt,
+                testsPassed: passed === "true",
+                failureExcerpt: passed === "true" ? undefined : fs.readFileSync(excerptFile, "utf8"),
               });
               fs.writeFileSync(outFile, `${body}\n`, "utf8");
             ' "${SOURCE_ID}" "${FROM_VERSION}" "${TO_VERSION}" "${CHANGELOG_URL}" "${RELEASE_URL}" "${TESTS_PASSED}" "${EXCERPT_FILE}" "${PR_BODY_FILE}"
@@ -209,21 +193,35 @@ jobs:
             local TMP_SHA
             TMP_SHA="$(git rev-parse HEAD)"
 
-            local BRANCH_EXISTS="false"
-            local HEAD_AUTHOR_LOGIN=""
-            local EXPECTED_REMOTE_SHA=""
+            local BRANCH_EXISTS="false" HEAD_AUTHOR_LOGIN="" EXPECTED_REMOTE_SHA=""
             if gh api "repos/${REPO}/branches/${BRANCH}" > "${BRANCH_JSON}" 2> "${BRANCH_ERR}"; then
               BRANCH_EXISTS="true"
-              HEAD_AUTHOR_LOGIN="$(node -e '
-                const fs = require("node:fs");
-                const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-                process.stdout.write(data.commit?.author?.login ?? "");
-              ' "${BRANCH_JSON}")"
-              EXPECTED_REMOTE_SHA="$(node -e '
-                const fs = require("node:fs");
-                const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-                process.stdout.write(data.commit?.sha ?? "");
-              ' "${BRANCH_JSON}")"
+              EXPECTED_REMOTE_SHA="$(json_get "${BRANCH_JSON}" commit.sha)"
+              if gh api "repos/${REPO}/compare/release...${BRANCH}" > "${COMPARE_JSON}" 2> "${BRANCH_ERR}"; then
+                HEAD_AUTHOR_LOGIN="$(node -e '
+                  const fs = require("node:fs");
+                  const branchData = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+                  const compareData = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+                  const bot = process.argv[3].trim().toLowerCase();
+                  const isBot = (u) => typeof u?.login === "string" && u.login.trim().toLowerCase() === bot;
+                  const tip = branchData.commit;
+                  const commits = Array.isArray(compareData.commits) ? compareData.commits : null;
+                  const aheadBy = typeof compareData.ahead_by === "number" ? compareData.ahead_by : NaN;
+                  const allBot =
+                    bot.length > 0 &&
+                    isBot(tip?.author) &&
+                    isBot(tip?.committer) &&
+                    commits !== null &&
+                    Number.isInteger(aheadBy) &&
+                    aheadBy >= 0 &&
+                    commits.length >= aheadBy &&
+                    commits.every((c) => isBot(c?.author) && isBot(c?.committer));
+                  process.stdout.write(allBot ? process.argv[3] : "non-bot-history");
+                ' "${BRANCH_JSON}" "${COMPARE_JSON}" "${BOT_LOGIN}")"
+              else
+                echo "::error::Failed to compare release...${BRANCH}: $(cat "${BRANCH_ERR}")"
+                exit 1
+              fi
             elif grep -q 'HTTP 404' "${BRANCH_ERR}"; then
               BRANCH_EXISTS="false"
             else
@@ -236,14 +234,8 @@ jobs:
               git_auth fetch origin "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
               if [ "$(printf '%s' "${HEAD_AUTHOR_LOGIN}" | tr '[:upper:]' '[:lower:]')" != "$(printf '%s' "${BOT_LOGIN}" | tr '[:upper:]' '[:lower:]')" ]; then
                 git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
-                if git merge --no-commit --no-ff "${TMP_BRANCH}"; then
-                  CAN_CLEAN_MERGE="true"
-                else
-                  CAN_CLEAN_MERGE="false"
-                fi
-                if [ -f .git/MERGE_HEAD ]; then
-                  git merge --abort || true
-                fi
+                if git merge --no-commit --no-ff "${TMP_BRANCH}"; then CAN_CLEAN_MERGE="true"; fi
+                if [ -f .git/MERGE_HEAD ]; then git merge --abort || true; fi
                 git reset --hard "refs/remotes/origin/${BRANCH}"
               fi
             fi
@@ -252,32 +244,14 @@ jobs:
             ACTION="$(node --input-type=module -e '
               import { decideBranchAction } from "./tools/sync-upstream/src/pr-sync.ts";
               const [branchExists, headAuthorLogin, botLogin, canCleanMerge] = process.argv.slice(1);
-              process.stdout.write(
-                decideBranchAction({
-                  branchExists: branchExists === "true",
-                  headAuthorLogin,
-                  botLogin,
-                  canCleanMerge: canCleanMerge === "true",
-                }),
-              );
+              process.stdout.write(decideBranchAction({ branchExists: branchExists === "true", headAuthorLogin, botLogin, canCleanMerge: canCleanMerge === "true" }));
             ' "${BRANCH_EXISTS}" "${HEAD_AUTHOR_LOGIN}" "${BOT_LOGIN}" "${CAN_CLEAN_MERGE}")"
 
             local PR_TITLE="chore(sync): update ${SOURCE_ID} to ${TO_VERSION}"
-            local PR_JSON="${WORK_DIR}/pr-${SOURCE_ID}.json"
             gh pr list --repo "${REPO}" --head "${BRANCH}" --state open --json number,labels > "${PR_JSON}"
-            local PR_NUMBER
-            PR_NUMBER="$(node -e '
-              const fs = require("node:fs");
-              const prs = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-              process.stdout.write(prs[0]?.number ? String(prs[0].number) : "");
-            ' "${PR_JSON}")"
-            local HAS_DRIFT_LABEL
-            HAS_DRIFT_LABEL="$(node -e '
-              const fs = require("node:fs");
-              const prs = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-              const has = (prs[0]?.labels ?? []).some((l) => l.name === "docs-drift");
-              process.stdout.write(has ? "true" : "false");
-            ' "${PR_JSON}")"
+            local PR_NUMBER HAS_DRIFT_LABEL
+            PR_NUMBER="$(node -e 'const p = JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"))[0]; process.stdout.write(p?.number ? String(p.number) : "");' "${PR_JSON}")"
+            HAS_DRIFT_LABEL="$(node -e 'const p = JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"))[0]; process.stdout.write((p?.labels ?? []).some((l) => l.name === "docs-drift") ? "true" : "false");' "${PR_JSON}")"
 
             case "${ACTION}" in
               create)
@@ -300,13 +274,9 @@ jobs:
                   echo "### Upstream update available: \`${SOURCE_ID}\` (\`${FROM_VERSION}\` → \`${TO_VERSION}\`)"
                   echo ""
                   echo "This branch contains contributor commits and the new snapshot could not be merged cleanly without conflicts, so the branch was left untouched."
-                  if [ -n "${CHANGELOG_URL}" ]; then
-                    echo "- Changelog: ${CHANGELOG_URL}"
-                  fi
-                  if [ -n "${RELEASE_URL}" ]; then
-                    echo "- Release: ${RELEASE_URL}"
-                  fi
-                  echo "- Verification on \`release\`: $( [ "${TESTS_PASSED}" = "true" ] && echo "passed" || echo "failed (\`docs-drift\`)" )"
+                  [ -z "${CHANGELOG_URL}" ] || echo "- Changelog: ${CHANGELOG_URL}"
+                  [ -z "${RELEASE_URL}" ] || echo "- Release: ${RELEASE_URL}"
+                  echo "- Verification on \`release\`: $([ "${TESTS_PASSED}" = "true" ] && echo "passed" || echo "failed (\`docs-drift\`)")"
                   echo ""
                   echo "To update, rebase or merge \`release\` manually, apply \`${SOURCE_ID}\` \`${TO_VERSION}\`, or close this PR and delete \`${BRANCH}\` so the next sync run can recreate it cleanly."
                 } > "${COMMENT_FILE}"
@@ -314,14 +284,10 @@ jobs:
                   gh pr comment "${PR_NUMBER}" --repo "${REPO}" --body-file "${COMMENT_FILE}"
                 else
                   echo "::warning::Branch ${BRANCH} has contributor commits with conflicts and no open PR; skipping push."
-                  {
-                    echo "### Conflict skipped: \`${SOURCE_ID}\` (${TO_VERSION})"
-                    echo "Branch \`${BRANCH}\` has contributor commits and no open PR; left untouched."
-                  } >> "${GITHUB_STEP_SUMMARY}"
+                  printf '### Conflict skipped: `%s` (%s)\nBranch `%s` has contributor commits and no open PR; left untouched.\n' "${SOURCE_ID}" "${TO_VERSION}" "${BRANCH}" >> "${GITHUB_STEP_SUMMARY}"
                 fi
                 restore_clean_base
-                git branch -D "${TMP_BRANCH}" || true
-                git branch -D "${BRANCH}" || true
+                git branch -D "${TMP_BRANCH}" "${BRANCH}" || true
                 return 0
                 ;;
               *)
@@ -332,9 +298,7 @@ jobs:
 
             if [ -z "${PR_NUMBER}" ]; then
               local CREATE_ARGS=(--repo "${REPO}" --base release --head "${BRANCH}" --title "${PR_TITLE}" --body-file "${PR_BODY_FILE}" --label upstream-sync)
-              if [ "${TESTS_PASSED}" = "false" ]; then
-                CREATE_ARGS+=(--label docs-drift)
-              fi
+              [ "${TESTS_PASSED}" = "true" ] || CREATE_ARGS+=(--label docs-drift)
               gh pr create "${CREATE_ARGS[@]}"
             else
               local EDIT_ARGS=(--repo "${REPO}" --title "${PR_TITLE}" --body-file "${PR_BODY_FILE}" --add-label upstream-sync)
@@ -347,21 +311,13 @@ jobs:
             fi
 
             restore_clean_base
-            git branch -D "${TMP_BRANCH}" || true
-            git branch -D "${BRANCH}" || true
+            git branch -D "${TMP_BRANCH}" "${BRANCH}" || true
           }
 
           if [ "${EVENT_NAME}" = "repository_dispatch" ]; then
             EVENT_FILE="${WORK_DIR}/event.json"
             printf '%s' "${EVENT_PAYLOAD}" > "${EVENT_FILE}"
-            SOURCE_ID="$(node -e '
-              const fs = require("node:fs");
-              const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-              if (typeof data.sourceId !== "string" || !data.sourceId) {
-                throw new Error("repository_dispatch payload missing sourceId");
-              }
-              process.stdout.write(data.sourceId);
-            ' "${EVENT_FILE}")"
+            SOURCE_ID="$(json_get "${EVENT_FILE}" sourceId)"
             case "${SOURCE_ID}" in
               inquest-mcp|inquest-extension|remand|docket) ;;
               *)
@@ -369,22 +325,12 @@ jobs:
                 exit 1
                 ;;
             esac
-            CHANGELOG_URL="$(node -e '
-              const fs = require("node:fs");
-              const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-              process.stdout.write(typeof data.changelogUrl === "string" ? data.changelogUrl : "");
-            ' "${EVENT_FILE}")"
-            RELEASE_URL="$(node -e '
-              const fs = require("node:fs");
-              const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-              process.stdout.write(typeof data.releaseUrl === "string" ? data.releaseUrl : "");
-            ' "${EVENT_FILE}")"
-
+            CHANGELOG_URL="$(json_get "${EVENT_FILE}" changelogUrl)"
+            RELEASE_URL="$(json_get "${EVENT_FILE}" releaseUrl)"
             FROM_VERSION="$(read_snapshot_meta "src/data/upstream/${SOURCE_ID}.json" version)"
             CLI_OUT="$(node tools/sync-upstream/src/cli.ts --from-event "${EVENT_FILE}" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"})"
-            CHANGED="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).changed ? "true" : "false")' "${CLI_OUT}")"
-            TO_VERSION="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).version ?? ""))' "${CLI_OUT}")"
-
+            CHANGED="$(json_get "${CLI_OUT}" changed false)"
+            TO_VERSION="$(json_get "${CLI_OUT}" version)"
             if [ "${CHANGED}" = "true" ]; then
               sync_and_update_pr "${SOURCE_ID}" "${FROM_VERSION}" "${TO_VERSION}" "${CHANGELOG_URL}" "${RELEASE_URL}"
             else
@@ -400,19 +346,12 @@ jobs:
                 exit 1
                 ;;
             esac
-
             for SOURCE_ID in "${SOURCES[@]}"; do
               restore_clean_base
               FROM_VERSION="$(read_snapshot_meta "src/data/upstream/${SOURCE_ID}.json" version)"
               CLI_OUT="$(node tools/sync-upstream/src/cli.ts --poll-public --source "${SOURCE_ID}" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"})"
-              CHANGED="$(node -e '
-                const item = JSON.parse(process.argv[1]).results?.[0];
-                process.stdout.write(item?.changed ? "true" : "false");
-              ' "${CLI_OUT}")"
-              TO_VERSION="$(node -e '
-                const item = JSON.parse(process.argv[1]).results?.[0];
-                process.stdout.write(typeof item?.version === "string" ? item.version : "");
-              ' "${CLI_OUT}")"
+              CHANGED="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).results?.[0]?.changed ? "true" : "false")' "${CLI_OUT}")"
+              TO_VERSION="$(node -e 'const v = JSON.parse(process.argv[1]).results?.[0]?.version; process.stdout.write(typeof v === "string" ? v : "")' "${CLI_OUT}")"
               if [ "${CHANGED}" = "true" ]; then
                 sync_and_update_pr "${SOURCE_ID}" "${FROM_VERSION}" "${TO_VERSION}" "" ""
               else
@@ -422,7 +361,7 @@ jobs:
           fi
 
       - name: Check stale upstream-sync PRs
-        if: github.event_name == 'schedule'
+        if: always() && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
@@ -442,22 +381,12 @@ jobs:
             import fs from "node:fs";
             import { findStaleSyncPrNumbers } from "./tools/sync-upstream/src/pr-sync.ts";
             const raw = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-            const normalized = raw.map((pr) => ({
-              number: pr.number,
-              updatedAt: pr.updatedAt,
-              labels: (pr.labels ?? []).map((label) => label.name),
-            }));
+            const normalized = raw.map((pr) => ({ number: pr.number, updatedAt: pr.updatedAt, labels: (pr.labels ?? []).map((l) => l.name) }));
             const staleSet = new Set(findStaleSyncPrNumbers(normalized, Date.now(), 7));
-            const stale = raw.filter((pr) => staleSet.has(pr.number));
-            fs.writeFileSync(process.argv[2], JSON.stringify(stale), "utf8");
+            fs.writeFileSync(process.argv[2], JSON.stringify(raw.filter((pr) => staleSet.has(pr.number))), "utf8");
           ' "${PRS_JSON}" "${STALE_JSON}"
 
-          STALE_NUMBERS="$(node -e '
-            const fs = require("node:fs");
-            const stale = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-            process.stdout.write(stale.map((pr) => pr.number).join("\n"));
-          ' "${STALE_JSON}")"
-
+          STALE_NUMBERS="$(node -e 'const s = JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); process.stdout.write(s.map((p) => p.number).join("\n"));' "${STALE_JSON}")"
           if [ -n "${STALE_NUMBERS}" ]; then
             while IFS= read -r PR_NUMBER; do
               [ -n "${PR_NUMBER}" ] || continue
