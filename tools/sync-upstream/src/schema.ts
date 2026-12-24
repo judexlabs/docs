@@ -27,6 +27,8 @@ const PRIVATE_REPO_PATTERN = new RegExp(
   'i',
 );
 
+const WCAG_GUARD_PATTERN = new RegExp(`${['wcag', 'guard'].join('-')}(?![a-z])`, 'i');
+
 const FORBIDDEN_LITERALS: readonly string[] = [
   ['@judexlabs', 'inquest-extension'].join('/'),
   ['@judexlabs', 'inquest-core'].join('/'),
@@ -34,7 +36,6 @@ const FORBIDDEN_LITERALS: readonly string[] = [
   ['apps', 'extension'].join('/'),
   ['packages', 'core'].join('/'),
   ['normalize', 'ThemePatch'].join(''),
-  ['wcag', 'guard'].join('-'),
   ['docs', 'superpowers', ''].join('/'),
   ['', 'Users', ''].join('/'),
   ['', 'home', ''].join('/'),
@@ -46,6 +47,11 @@ const FORBIDDEN_LITERALS: readonly string[] = [
   ['javascript:', 'void(0)'].join(''),
   ['animate', 'pulse'].join('-'),
 ];
+
+const FORBIDDEN_CHECKS = FORBIDDEN_LITERALS.map((token) => ({
+  token,
+  lower: token.toLowerCase(),
+}));
 
 const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}(?:T.*)?$/;
 
@@ -130,8 +136,14 @@ function scanForForbiddenTokens(value: unknown, pathLabel: string): void {
       throw new Error(`Forbidden private repository reference detected at ${pathLabel}`);
     }
 
-    for (const token of FORBIDDEN_LITERALS) {
-      if (value.includes(token)) {
+    if (WCAG_GUARD_PATTERN.test(value)) {
+      throw new Error(`Forbidden internal guard reference detected at ${pathLabel}`);
+    }
+
+    const lowerValue = value.toLowerCase();
+
+    for (const { token, lower } of FORBIDDEN_CHECKS) {
+      if (lowerValue.includes(lower)) {
         throw new Error(`Forbidden token "${token}" detected at ${pathLabel}`);
       }
     }

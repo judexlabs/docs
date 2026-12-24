@@ -226,6 +226,14 @@ describe('canonicalizeJson and sha256Hex', () => {
 
     expect(sha256Hex(canonical)).toMatch(/^[a-f0-9]{64}$/);
   });
+
+  it('preserves own __proto__ properties parsed from JSON', () => {
+    const parsed: unknown = JSON.parse('{"__proto__":{"a":1},"b":2}');
+    const canonical = canonicalizeJson(parsed);
+
+    expect(canonical).not.toBe(canonicalizeJson({ b: 2 }));
+    expect(canonical).toBe(`{\n  "__proto__": {\n    "a": 1\n  },\n  "b": 2\n}\n`);
+  });
 });
 
 describe('semver helpers', () => {
@@ -275,6 +283,11 @@ describe('validateManifest security and schema invariants', () => {
       ['wcag', 'guard'].join('-'),
       ['docs', 'superpowers', ''].join('/'),
       ['', 'Users', ''].join('/'),
+      ['', 'users', 'alice'].join('/'),
+      ['@JUDEXLABS', 'inquest-core'].join('/'),
+      ['APPS', 'extension'].join('/'),
+      ['DOCS', 'SUPERPOWERS', ''].join('/'),
+      ['FILE:..', ''].join('/'),
       ['', 'home', ''].join('/'),
       ['file:..', ''].join('/'),
     ];
@@ -293,8 +306,13 @@ describe('validateManifest security and schema invariants', () => {
     }
   });
 
-  it('allows public inquest-mcp and inquest-protocol identifiers', () => {
+  it('allows public inquest-mcp, inquest-protocol, and WCAG-guarded prose', () => {
     const valid = createValidInquestMcp();
+
+    valid.mcpTools[0] = {
+      ...valid.mcpTools[0],
+      description: `Preview a ${['partial WCAG', 'guarded theme patch'].join('-')}.`,
+    };
 
     expect(() => validateManifest(valid)).not.toThrow();
     expect(() => validateManifest(createValidRemand())).not.toThrow();

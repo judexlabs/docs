@@ -27,7 +27,7 @@ function normalizeJsonValue(value: unknown): unknown {
 
   if (typeof value === 'object') {
     const record = value as Record<string, unknown>;
-    const normalized: Record<string, unknown> = {};
+    const normalized = Object.create(null) as Record<string, unknown>;
 
     for (const key of Object.keys(record).sort(compareUtf16)) {
       const entry = record[key];
