@@ -32,10 +32,14 @@ Prerequisites: Node.js `>=22.18.0` and `pnpm`.
 pnpm install
 pnpm build
 pnpm check
+pnpm lint
+pnpm format
 pnpm test
 ```
 
 - `pnpm build` runs `astro build && node scripts/build-pagefind.mjs` to emit static HTML, sitemaps, `llms.txt`/`llms-full.txt`, and the pruned bilingual Pagefind index.
+- `pnpm lint` runs `vp check --deny-warnings` using `@judexlabs/remand-lint` and `vite-plus` rules; `pnpm format` runs `vp fmt`.
+- `.vite-hooks/pre-commit` runs `vp staged` (`vp check --fix` on staged `*.{ts,tsx,js,jsx,mjs,json}` files); enable hooks locally with `pnpm exec vp hooks enable`.
 - Always run `pnpm build` before `pnpm test`, because `src/test/docs-contracts.test.ts` and `src/test/mcp-contracts.test.ts` validate built artifacts under `dist/`.
 - Keep `trailingSlash: 'never'` in `astro.config.mjs` aligned with `"html_handling": "drop-trailing-slash"` and `"not_found_handling": "404-page"` in `wrangler.jsonc`.
 - Verify `git status` and `git diff` before committing to ensure no unintended files, secrets, or local paths are staged.

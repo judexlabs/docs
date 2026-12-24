@@ -8,6 +8,7 @@
     "deploy": "wrangler deploy",
     "dev": "astro dev",
     "format": "vp fmt",
+    "lint": "vp check --deny-warnings",
     "preview": "wrangler dev",
     "test": "vp test"
   },
@@ -24,7 +25,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@interfere/landmines": "^0.4.0",
+    "@judexlabs/remand-lint": "^0.1.1",
     "@types/node": "^26.6.12",
     "pagefind": "^1.6.0",
     "typescript": "^6.0.3",
