@@ -8,7 +8,7 @@ export default defineConfig({
     singleQuote: true,
     semi: true,
     sortPackageJson: true,
-    ignorePatterns,
+    ignorePatterns: [...ignorePatterns, 'src/data/upstream/*.json'],
   },
   lint: {
     extends: [landminesAll as NonNullable<UserConfig['lint']>],
@@ -46,6 +46,6 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tools/sync-upstream/**/*.test.ts'],
   },
 });

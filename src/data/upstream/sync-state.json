@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "inquest-mcp": {
+      "syncedMajorMinor": "0.3",
+      "lastReviewedVersion": "0.3.0",
+      "lastReviewedAt": "2026-12-24"
+    },
+    "inquest-extension": {
+      "syncedMajorMinor": "0.3",
+      "lastReviewedVersion": "0.3.0",
+      "lastReviewedAt": "2026-12-24"
+    },
+    "remand": {
+      "syncedMajorMinor": "0.1",
+      "lastReviewedVersion": "0.1.0",
+      "lastReviewedAt": "2026-12-24"
+    }
+  }
+}
