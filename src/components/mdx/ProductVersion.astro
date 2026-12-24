@@ -1,0 +1,19 @@
+---
+import { resolveProductVersion } from '../../lib/upstream-markdown';
+
+interface Props {
+  product: 'inquest' | 'remand';
+  artifact?: 'extension' | 'liveChrome' | 'mcp' | 'protocol' | 'cli' | 'lint';
+}
+
+const { product, artifact } = Astro.props;
+const version = resolveProductVersion(product, artifact);
+---
+
+<span class="judex-upstream-value">{version}</span>
+
+<style>
+  .judex-upstream-value {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { DOCS_CONFIG } from '../config/docs';
 import { PRODUCTS } from '../config/products';
+import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '../data/upstream';
 import { getCanonicalUrl, toLocalePath } from '../i18n/locales';
 import { ALL_DOC_SLUGS, getSidebarGroups } from '../i18n/sidebar';
 import {
@@ -142,6 +143,84 @@ describe('normalizeMdxToMarkdown', () => {
     expect(output).toContain('| `layout/horizontal-overflow` | `Veto` |');
     expect(output).not.toMatch(/<\/?(Aside|Badge|Card|CardGrid|Steps|Tabs|TabItem)\b/);
   });
+
+  it('expands ProductVersion, UpstreamCount, and RuleIndexTable tags outside code fences', () => {
+    const input = [
+      "import ProductVersion from '../../../../components/mdx/ProductVersion.astro';",
+      "import UpstreamCount from '../../../../components/mdx/UpstreamCount.astro';",
+      "import RuleIndexTable from '../../../../components/mdx/RuleIndexTable.astro';",
+      '',
+      'MCP: <ProductVersion product="inquest" artifact="mcp" />',
+      'Live Chrome: <ProductVersion product="inquest" artifact="liveChrome"></ProductVersion>',
+      'Remand CLI: <ProductVersion product="remand" artifact="cli" />',
+      'Inquest Rules: <UpstreamCount source="inquest-mcp" metric="rules" />',
+      'SEO/GEO Checks: <UpstreamCount source="inquest-mcp" metric="seoGeoChecks"></UpstreamCount>',
+      'MCP Tools: <UpstreamCount source="inquest-mcp" metric="mcpTools" />',
+      'Error Codes: <UpstreamCount source="inquest-mcp" metric="errorCodes" />',
+      'Remand Built-in: <UpstreamCount source="remand" metric="remandBuiltInRules" />',
+      'Remand Lint: <UpstreamCount source="remand" metric="remandLintRules" />',
+      '',
+      '<RuleIndexTable source="inquest-mcp" locale="en" />',
+      '',
+      '<RuleIndexTable source="remand" locale="en"></RuleIndexTable>',
+      '',
+      '```mdx',
+      '<ProductVersion product="inquest" artifact="mcp" />',
+      '<UpstreamCount source="inquest-mcp" metric="rules" />',
+      '<RuleIndexTable source="inquest-mcp" locale="en" />',
+      '```',
+    ].join('\n');
+
+    const output = normalizeMdxToMarkdown(input);
+    const outside = stripFencedCodeBlocks(output);
+
+    expect(outside).not.toMatch(/<\/?(ProductVersion|UpstreamCount|RuleIndexTable)\b/);
+    expect(outside).not.toMatch(/^import\s+/m);
+    expect(outside).toContain('MCP: 0.3.0');
+    expect(outside).toContain('Live Chrome: 0.1.0');
+    expect(outside).toContain('Remand CLI: 0.1.0');
+    expect(outside).toContain('Inquest Rules: 22');
+    expect(outside).toContain('SEO/GEO Checks: 17');
+    expect(outside).toContain('MCP Tools: 16');
+    expect(outside).toContain('Error Codes: 16');
+    expect(outside).toContain('Remand Built-in: 20');
+    expect(outside).toContain('Remand Lint: 15');
+
+    expect(outside).toContain('| Rule ID | Group | Category | Severity | Scope |');
+    expect(outside).toContain('design-drift/color-token-bypass');
+    expect(outside).toContain('slop/heavy-ai-decoration');
+
+    for (const rule of UPSTREAM_INQUEST_MCP.rules) {
+      expect(outside, `expected inquest rule ${rule.id}`).toContain(rule.id);
+    }
+
+    expect(outside).toContain('| Rule ID | Domain | Engine | Default Action | Languages |');
+
+    for (const rule of UPSTREAM_REMAND.rules) {
+      expect(outside, `expected remand rule ${rule.id}`).toContain(rule.id);
+    }
+
+    expect(output).toContain('```mdx\n<ProductVersion product="inquest" artifact="mcp" />');
+    expect(output).toContain('<UpstreamCount source="inquest-mcp" metric="rules" />');
+    expect(output).toContain('<RuleIndexTable source="inquest-mcp" locale="en" />\n```');
+  });
+
+  it('expands dynamic upstream tags inside Aside and Card blocks and localizes RuleIndexTable headers', () => {
+    const input = [
+      '<Aside type="note" title="Release">',
+      '  Inquest <ProductVersion product="inquest" artifact="mcp" /> checks <UpstreamCount source="inquest-mcp" metric="rules" /> rules.',
+      '</Aside>',
+      '',
+      '<RuleIndexTable source="inquest-mcp" locale="zh-cn" />',
+    ].join('\n');
+
+    const output = normalizeMdxToMarkdown(input);
+
+    expect(output).toContain('> **Release:** Inquest 0.3.0 checks 22 rules.');
+    expect(output).toContain('| 规则 ID | 分组 | 类别 | 严重级别 | 作用域 |');
+    expect(output).toContain('design-drift/color-token-bypass');
+    expect(output).not.toMatch(/<\/?(ProductVersion|UpstreamCount|RuleIndexTable)\b/);
+  });
 });
 
 describe('multi-product LLM corpora', () => {
@@ -208,7 +287,10 @@ describe('multi-product LLM corpora', () => {
 
     expect(outsideCodeFences).not.toMatch(/^import\s+/m);
     expect(outsideCodeFences).not.toContain('import {');
-    expect(outsideCodeFences).not.toMatch(/<\/?(Aside|Badge|Card|CardGrid|Steps|Tabs|TabItem)\b/);
+
+    expect(outsideCodeFences).not.toMatch(
+      /<\/?(Aside|Badge|Card|CardGrid|Steps|Tabs|TabItem|ProductVersion|UpstreamCount|RuleIndexTable)\b/,
+    );
   });
 
   it('builds isolated per-product corpora for remand (12 pages) and inquest (18 pages)', () => {
@@ -228,10 +310,59 @@ describe('multi-product LLM corpora', () => {
 
     expect(remandFull).not.toContain('URL: https://docs.judexlabs.com/inquest');
 
+    expect(stripFencedCodeBlocks(remandFull)).not.toMatch(
+      /<\/?(ProductVersion|UpstreamCount|RuleIndexTable)\b/,
+    );
+
     for (const slug of inquestSlugs) {
       expect(inquestFull).toContain(`URL: ${getCanonicalUrl(toLocalePath(slug, 'en'))}`);
     }
 
     expect(inquestFull).not.toContain('URL: https://docs.judexlabs.com/remand');
+
+    expect(stripFencedCodeBlocks(inquestFull)).not.toMatch(
+      /<\/?(ProductVersion|UpstreamCount|RuleIndexTable)\b/,
+    );
+  });
+
+  it('expands dynamic upstream tags inside buildLlmsFull and both buildProductLlmsFull outputs', () => {
+    const syntheticRecords = [
+      {
+        slug: 'remand',
+        title: 'Remand',
+        description: 'Remand overview.',
+        body: [
+          'CLI <ProductVersion product="remand" artifact="cli" />',
+          'Built-in <UpstreamCount source="remand" metric="remandBuiltInRules" />',
+          '<RuleIndexTable source="remand" locale="en" />',
+        ].join('\n\n'),
+      },
+      {
+        slug: 'inquest',
+        title: 'Inquest',
+        description: 'Inquest overview.',
+        body: [
+          'MCP <ProductVersion product="inquest" artifact="mcp" />',
+          'Rules <UpstreamCount source="inquest-mcp" metric="rules" />',
+          '<RuleIndexTable source="inquest-mcp" locale="en" />',
+        ].join('\n\n'),
+      },
+    ];
+
+    const full = stripFencedCodeBlocks(buildLlmsFull(syntheticRecords));
+    const remandFull = stripFencedCodeBlocks(buildProductLlmsFull('remand', syntheticRecords));
+    const inquestFull = stripFencedCodeBlocks(buildProductLlmsFull('inquest', syntheticRecords));
+
+    for (const corpus of [full, remandFull, inquestFull]) {
+      expect(corpus).not.toMatch(/<\/?(ProductVersion|UpstreamCount|RuleIndexTable)\b/);
+    }
+
+    expect(remandFull).toContain('CLI 0.1.0');
+    expect(remandFull).toContain('Built-in 20');
+    expect(remandFull).toContain('RMD-CFG-001');
+    expect(inquestFull).toContain('MCP 0.3.0');
+    expect(inquestFull).toContain('Rules 22');
+    expect(inquestFull).toContain('design-drift/color-token-bypass');
+    expect(inquestFull).toContain('slop/heavy-ai-decoration');
   });
 });

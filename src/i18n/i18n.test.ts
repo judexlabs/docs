@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+import { DOCS_CONFIG } from '../config/docs';
 import { getProductById, getProductForSlug, PRODUCTS } from '../config/products';
 import { getHubData } from './hub';
 import { getAlternateUrls, getCanonicalUrl, getHtmlLang, toLocalePath } from './locales';
@@ -155,7 +156,10 @@ describe('ui copy and hub data', () => {
     expect(zhHub.productCards.map((card) => card.title)).toEqual(['Remand', 'Inquest']);
 
     for (const card of zhHub.productCards) {
-      expect(card.version).toBe('0.1.0');
+      expect(card.version).toBe(
+        card.id === 'remand' ? DOCS_CONFIG.remandVersion : DOCS_CONFIG.version,
+      );
+
       expect(card.quickLinks).toHaveLength(4);
       expect(card.cta.href).toBe(`/zh-cn/${card.id}`);
 
