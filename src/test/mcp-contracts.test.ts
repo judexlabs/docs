@@ -10,6 +10,7 @@ import {
 } from './contracts.fixture';
 
 const { distDir, repoRoot } = CONTRACTS;
+const expectedHtml = CONTRACTS.allContentRoutes.length * CONTRACTS.locales.length + 1;
 
 describe('LLM endpoints and hub MCP links', () => {
   it('emits clean /llms.txt and /llms-full.txt without legacy llms-small.txt or _llms-txt/', () => {
@@ -200,11 +201,11 @@ describe('dual-language MCP & Agent Plugins content contracts', () => {
   });
 });
 
-describe('HTML link, anchor, and SVG integrity across all 63 built files', () => {
+describe(`HTML link, anchor, and SVG integrity across all ${expectedHtml} built files`, () => {
   it('contains zero empty SVGs and zero broken internal links or anchors across EN and ZH-CN', () => {
     const htmlFiles = walkFiles(distDir).filter((file) => file.endsWith('.html'));
 
-    expect(htmlFiles).toHaveLength(63);
+    expect(htmlFiles).toHaveLength(expectedHtml);
 
     const idCache = new Map<string, Set<string>>();
 

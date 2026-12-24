@@ -1,6 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  UPSTREAM_INQUEST_EXTENSION,
+  UPSTREAM_INQUEST_MCP,
+  UPSTREAM_REMAND,
+  UPSTREAM_SYNC_STATE,
+} from '../data/upstream';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const distDir = path.join(repoRoot, 'dist');
@@ -22,10 +28,13 @@ const EXTENSION_DOC_ROUTES = [
   'inquest/workflows/element-probe',
   'inquest/workflows/theme-sandbox',
   'inquest/workflows/ai-critique',
+  'inquest/workflows/seo-geo',
   'inquest/rules',
   'inquest/rules/hard-defects',
   'inquest/rules/visual-order',
   'inquest/rules/interaction-craft',
+  'inquest/rules/design-drift',
+  'inquest/rules/slop',
   ...MCP_ROUTES,
   'inquest/security-and-permissions',
 ] as const;
@@ -45,218 +54,48 @@ const REMAND_DOC_ROUTES = [
   'remand/ci-and-troubleshooting',
 ] as const;
 
-const REMAND_BUILT_IN_RULE_IDS = [
-  'RMD-CFG-001',
-  'RMD-RAT-001',
-  'RMD-RAT-002',
-  'RMD-EVD-001',
-  'RMD-EVD-002',
-  'RMD-EVD-003',
-  'RMD-EVD-004',
-  'RMD-ENV-001',
-  'RMD-WVR-001',
-  'RMD-TST-001',
-  'RMD-TST-002',
-  'RMD-TST-003',
-  'RMD-TST-004',
-  'RMD-TST-005',
-  'RMD-INT-001',
-  'RMD-INT-002',
-  'RMD-INT-003',
-  'RMD-CMT-001',
-  'RMD-ENT-001',
-  'RMD-ENT-002',
-] as const;
+const REMAND_BUILT_IN_RULE_IDS = UPSTREAM_REMAND.rules
+  .filter((rule) => rule.engine !== 'remand-lint')
+  .map((rule) => rule.id);
 
-const REMAND_LINT_RULE_IDS = [
-  'RMD-TS-001',
-  'RMD-TS-002',
-  'RMD-TS-003',
-  'RMD-TS-004',
-  'RMD-TS-005',
-  'RMD-TS-006',
-  'RMD-TS-007',
-  'RMD-TS-008',
-  'RMD-TS-009',
-  'RMD-TS-010',
-  'RMD-TS-011',
-  'RMD-TS-012',
-  'RMD-TS-013',
-  'RMD-TS-014',
-  'RMD-TS-015',
-] as const;
+const REMAND_LINT_RULE_IDS = UPSTREAM_REMAND.rules
+  .filter((rule) => rule.engine === 'remand-lint')
+  .map((rule) => rule.id);
 
-const REMAND_LINT_RULE_NAMES = [
-  'no-test-doubles',
-  'no-fixed-sleep',
-  'no-flake-masking',
-  'no-unsignaled-poll',
-  'no-conditional-expect',
-  'no-silent-catch',
-  'no-imported-mutation',
-  'no-elapsed-time-bound',
-  'no-cold-start-in-test',
-  'strict-msw',
-  'no-double-type-assertion',
-  'no-unsafe-type-escape',
-  'contract-comments',
-  'max-exports-per-module',
-  'package-exports',
-] as const;
+const REMAND_LINT_RULE_NAMES = UPSTREAM_REMAND.rules.flatMap((rule) =>
+  rule.lintRule === null ? [] : [rule.lintRule],
+);
 
-const REMAND_CLI_SUBCOMMANDS = [
-  'check',
-  'fmt',
-  'test',
-  'init',
-  'ratchet',
-  'explain',
-  'mcp',
-] as const;
+const REMAND_CLI_SUBCOMMANDS = UPSTREAM_REMAND.cliSubcommands;
 
-const REMAND_MCP_TOOLS = [
-  'remand_check',
-  'remand_diff_audit',
-  'remand_ratchet_status',
-  'remand_test_receipt',
-  'remand_explain_rule',
-] as const;
+const REMAND_MCP_TOOLS = UPSTREAM_REMAND.mcpTools.map((tool) => tool.name);
 
 const ALL_CONTENT_ROUTES = ['', ...REMAND_DOC_ROUTES, ...EXTENSION_DOC_ROUTES] as const;
 
-const RULE_PAGES = [
-  {
-    route: 'inquest/rules/hard-defects',
-    severity: 'Veto',
-    rules: [
-      {
-        id: 'layout/horizontal-overflow',
-        urls: [
-          'https://www.w3.org/TR/css-overflow-3/',
-          'https://www.w3.org/WAI/WCAG21/Understanding/reflow.html',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-x',
-        ],
-      },
-      {
-        id: 'layout/silent-text-clipping',
-        urls: [
-          'https://www.w3.org/TR/css-overflow-3/#overflow-properties',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/text-overflow',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/line-clamp',
-        ],
-      },
-      {
-        id: 'layout/hit-test-occlusion',
-        urls: [
-          'https://www.w3.org/TR/cssom-view-1/#dom-document-elementsfrompoint',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events',
-          'https://developer.mozilla.org/en-US/docs/Web/API/Document/elementsFromPoint',
-        ],
-      },
-      {
-        id: 'layout/element-collision',
-        urls: [
-          'https://www.w3.org/TR/css-box-3/',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_model/Introduction_to_the_CSS_box_model',
-        ],
-      },
-    ],
-  },
-  {
-    route: 'inquest/rules/visual-order',
-    severity: 'Warn',
-    rules: [
-      {
-        id: 'style/low-contrast',
-        urls: [
-          'https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html',
-          'https://www.w3.org/WAI/WCAG21/Understanding/contrast-enhanced.html',
-          'https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast',
-        ],
-      },
-      {
-        id: 'layout/distorted-image',
-        urls: [
-          'https://www.w3.org/TR/css-images-3/#the-object-fit',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/object-fit',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio',
-        ],
-      },
-      {
-        id: 'style/palette-disorder',
-        urls: [
-          'https://www.w3.org/TR/css-color-4/#ok-lab-ok-lch',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch',
-        ],
-      },
-      {
-        id: 'layout/spacing-rhythm',
-        urls: [
-          'https://www.w3.org/TR/css-align-3/#gaps',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/gap',
-        ],
-      },
-      {
-        id: 'layout/micro-misalignment',
-        urls: [
-          'https://www.w3.org/TR/css-align-3/',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_alignment',
-        ],
-      },
-      {
-        id: 'style/weak-hierarchy',
-        urls: [
-          'https://www.w3.org/WAI/WCAG21/Understanding/info-and-relationships.html',
-          'https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html',
-          'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/Heading_Elements',
-        ],
-      },
-    ],
-  },
-  {
-    route: 'inquest/rules/interaction-craft',
-    severity: 'Warn',
-    rules: [
-      {
-        id: 'layout/small-touch-target',
-        urls: [
-          'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
-          'https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html',
-          'https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Operable#target_size_minimum',
-        ],
-      },
-      {
-        id: 'layout/stacking-z-index',
-        urls: [
-          'https://www.w3.org/TR/css-position-3/#z-index',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Understanding_z-index/Stacking_context',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/z-index',
-        ],
-      },
-      {
-        id: 'interaction/missing-state-feedback',
-        urls: [
-          'https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible',
-          'https://developer.mozilla.org/en-US/docs/Web/CSS/:hover',
-        ],
-      },
-      {
-        id: 'interaction/form-usability',
-        urls: [
-          'https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html',
-          'https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/',
-          'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label',
-        ],
-      },
-    ],
-  },
-] as const;
+const RULE_PAGES = UPSTREAM_INQUEST_MCP.ruleGroups.map((group) => {
+  const groupRules = UPSTREAM_INQUEST_MCP.rules.filter((rule) => rule.group === group);
+  const rawSeverity = groupRules[0]?.defaultSeverity ?? 'warn';
+
+  return {
+    route: `inquest/rules/${group}`,
+    severity: rawSeverity === 'veto' ? 'Veto' : 'Warn',
+    rules: groupRules.map((rule) => ({
+      id: rule.id,
+      urls: rule.standards.map((std) => std.url),
+    })),
+  };
+});
 
 export const CONTRACTS = {
   repoRoot,
   distDir,
   selfFile: path.resolve(fileURLToPath(import.meta.url)),
+  upstream: {
+    inquestMcp: UPSTREAM_INQUEST_MCP,
+    inquestExtension: UPSTREAM_INQUEST_EXTENSION,
+    remand: UPSTREAM_REMAND,
+    syncState: UPSTREAM_SYNC_STATE,
+  },
   locales: [
     { prefix: '', htmlLang: 'en', hubTitle: 'Judex Labs Docs' },
     { prefix: 'zh-cn', htmlLang: 'zh-CN', hubTitle: 'Judex Labs 文档' },
@@ -273,52 +112,10 @@ export const CONTRACTS = {
   remandMcpTools: REMAND_MCP_TOOLS,
   rulePages: RULE_PAGES,
   allRuleIds: RULE_PAGES.flatMap((group) => group.rules.map((rule) => rule.id)),
-  themePresets: [
-    'local-fix',
-    'warm-editorial',
-    'precision-slate',
-    'deep-obsidian',
-    'high-contrast',
-  ],
-  requiredPermissions: [
-    'sidePanel',
-    'tabs',
-    'activeTab',
-    'scripting',
-    'storage',
-    'alarms',
-    'http://*/*',
-    'https://*/*',
-  ],
-  mcpTools: [
-    'inquest_list_tabs',
-    'inquest_get_page_state',
-    'inquest_run',
-    'inquest_get_dossier',
-    'inquest_probe_element',
-    'inquest_capture_viewport',
-    'inquest_focus_target',
-    'inquest_clear_overlay',
-    'inquest_preview_theme',
-    'inquest_restore_theme',
-  ],
-  mcpErrorCodes: [
-    'EXTENSION_NOT_CONNECTED',
-    'AUTH_FAILED',
-    'PAIRING_LOCKED',
-    'PROTOCOL_MISMATCH',
-    'ORIGIN_NOT_ALLOWED',
-    'RESTRICTED_PAGE',
-    'NO_AUTHORIZED_TAB',
-    'AMBIGUOUS_TARGET_TAB',
-    'TAB_NOT_FOUND',
-    'TAB_NOT_ACTIVE',
-    'ELEMENT_NOT_FOUND',
-    'NO_PINNED_PROBE',
-    'INJECTION_FAILED',
-    'EXECUTION_FAILED',
-    'TIMEOUT',
-  ],
+  themePresets: UPSTREAM_INQUEST_EXTENSION.themePresets,
+  requiredPermissions: UPSTREAM_INQUEST_EXTENSION.permissions.map((entry) => entry.permission),
+  mcpTools: UPSTREAM_INQUEST_MCP.mcpTools.map((tool) => tool.name),
+  mcpErrorCodes: UPSTREAM_INQUEST_MCP.protocol.errorCodes,
   protocolExports: [
     'Verdict',
     'ElementProbe',
@@ -341,9 +138,8 @@ export const CONTRACTS = {
     'formatAiCritiqueForAgent',
     'formatProbeForAgent',
   ],
-  universalInstallUrl: 'https://raw.githubusercontent.com/judexlabs/inquest-mcp/release/INSTALL.md',
-  fallbackInstallUrl:
-    'https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
+  universalInstallUrl: UPSTREAM_INQUEST_MCP.install.universalInstallUrl,
+  fallbackInstallUrl: UPSTREAM_INQUEST_MCP.install.fallbackInstallUrl,
   forbiddenPatterns: [
     'href="#"',
     'javascript:void(0)',

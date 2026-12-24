@@ -1,13 +1,15 @@
 ---
 title: 规则参考
-description: Inquest 全部 14 条确定性审计规则完整索引，涵盖硬性缺陷（Veto）、视觉秩序（Warn）与交互工艺（Warn）。
+description: Inquest 全部 22 条确定性审计规则完整索引，涵盖硬性缺陷（Veto）、视觉秩序（Warn）、交互工艺（Warn）、设计漂移（Warn）与低质模板信号（Warn）。
 ---
 
 import Badge from '../../../../../components/mdx/Badge.astro';
 import Card from '../../../../../components/mdx/Card.astro';
 import CardGrid from '../../../../../components/mdx/CardGrid.astro';
+import RuleIndexTable from '../../../../../components/mdx/RuleIndexTable.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
-Inquest 内置 **14 条标准确定性规则**，划分为三个规则分组。每条规则均拥有稳定的规则 ID、默认严重级别（`Veto` 或 `Warn`）、所属类别（`layout`、`style` 或 `interaction`）、适用作用域（`inquest-and-probe` 或 `inquest-only`），以及对应的 W3C、WCAG、WAI-ARIA 或 MDN 权威规范参考。
+Inquest 内置 **<UpstreamCount source="inquest-mcp" metric="rules" /> 条标准确定性规则**，划分为五个规则分组。每条规则均拥有稳定的规则 ID、默认严重级别（`Veto` 或 `Warn`）、所属类别（`layout`、`style`、`interaction`、`design-drift` 或 `slop`）、适用作用域（`inquest-and-probe` 或 `inquest-only`），以及对应的 W3C、WCAG、WAI-ARIA 或 MDN 权威规范参考。
 
 ## 规则分组
 
@@ -27,6 +29,16 @@ Inquest 内置 **14 条标准确定性规则**，划分为三个规则分组。�
 
     [浏览交互工艺 →](/zh-cn/inquest/rules/interaction-craft)
   </Card>
+  <Card title="设计漂移（4 条规则）" icon="setting">
+    <Badge text="Warn" variant="caution" /> 对照已绑定的 `DesignSpec` 契约或 `:root` 基线，检查色彩令牌、字体、圆角阶梯与禁用视觉模式。
+
+    [浏览设计漂移 →](/zh-cn/inquest/rules/design-drift)
+  </Card>
+  <Card title="低质模板信号（4 条规则）" icon="open-book">
+    <Badge text="Warn" variant="caution" /> 捕获占位或失效交互、虚假实时遥测指示器、眉标胶囊堆砌与过度装饰残留。
+
+    [浏览低质模板信号 →](/zh-cn/inquest/rules/slop)
+  </Card>
 </CardGrid>
 
 ## 严重级别与作用域定义
@@ -34,29 +46,14 @@ Inquest 内置 **14 条标准确定性规则**，划分为三个规则分组。�
 | 术语 | 含义 |
 | --- | --- |
 | **`Veto`** | 硬性结构缺陷，应在视觉打磨或上线发布前优先修复。 |
-| **`Warn`** | 视觉质量、可读性或可用性提示，建议结合页面上下文评估并酌情修复。 |
+| **`Warn`** | 视觉质量、可读性、设计一致性或可用性提示，建议结合页面上下文评估并酌情修复。 |
 | **`inquest-and-probe`** | 同时在整页[审计](/zh-cn/inquest/workflows/audit)与单元素检查 [Element Probe](/zh-cn/inquest/workflows/element-probe) 中运行。 |
 | **`inquest-only`** | 依赖跨元素或整页全局上下文，仅在整页审计中运行。 |
 
-## 14 条规则一览
+## 全部规则一览
 
-| 规则 ID | 分组 | 类别 | 严重级别 | 作用域 |
-| --- | --- | --- | --- | --- |
-| [`layout/horizontal-overflow`](/zh-cn/inquest/rules/hard-defects#layouthorizontal-overflow) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
-| [`layout/silent-text-clipping`](/zh-cn/inquest/rules/hard-defects#layoutsilent-text-clipping) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
-| [`layout/hit-test-occlusion`](/zh-cn/inquest/rules/hard-defects#layouthit-test-occlusion) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
-| [`layout/element-collision`](/zh-cn/inquest/rules/hard-defects#layoutelement-collision) | `hard-defects` | `layout` | <Badge text="Veto" variant="danger" /> | `inquest-and-probe` |
-| [`style/low-contrast`](/zh-cn/inquest/rules/visual-order#stylelow-contrast) | `visual-order` | `style` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
-| [`layout/distorted-image`](/zh-cn/inquest/rules/visual-order#layoutdistorted-image) | `visual-order` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
-| [`style/palette-disorder`](/zh-cn/inquest/rules/visual-order#stylepalette-disorder) | `visual-order` | `style` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
-| [`layout/spacing-rhythm`](/zh-cn/inquest/rules/visual-order#layoutspacing-rhythm) | `visual-order` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
-| [`layout/micro-misalignment`](/zh-cn/inquest/rules/visual-order#layoutmicro-misalignment) | `visual-order` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
-| [`style/weak-hierarchy`](/zh-cn/inquest/rules/visual-order#styleweak-hierarchy) | `visual-order` | `style` | <Badge text="Warn" variant="caution" /> | `inquest-only` |
-| [`layout/small-touch-target`](/zh-cn/inquest/rules/interaction-craft#layoutsmall-touch-target) | `interaction-craft` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
-| [`layout/stacking-z-index`](/zh-cn/inquest/rules/interaction-craft#layoutstacking-z-index) | `interaction-craft` | `layout` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
-| [`interaction/missing-state-feedback`](/zh-cn/inquest/rules/interaction-craft#interactionmissing-state-feedback) | `interaction-craft` | `interaction` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
-| [`interaction/form-usability`](/zh-cn/inquest/rules/interaction-craft#interactionform-usability) | `interaction-craft` | `interaction` | <Badge text="Warn" variant="caution" /> | `inquest-and-probe` |
+<RuleIndexTable source="inquest-mcp" locale="zh-cn" />
 
 ## 按规则分组过滤
 
-通过配套的本地 MCP Bridge 运行审计时，编码 Agent 可以向 `inquest_run` 传入 `ruleGroups`（`hard-defects`、`visual-order` 或 `interaction-craft`），从而将验证聚焦于特定维度。
+通过配套的本地 MCP Bridge 运行审计时，编码 Agent 可以向 `inquest_run` 传入 `ruleGroups`（`hard-defects`、`visual-order`、`interaction-craft`、`design-drift` 或 `slop`），从而将验证聚焦于特定维度。

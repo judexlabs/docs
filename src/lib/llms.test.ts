@@ -224,10 +224,10 @@ describe('normalizeMdxToMarkdown', () => {
 });
 
 describe('multi-product LLM corpora', () => {
-  it('loads all 30 English MDX files in exact canonical registry and sidebar order', () => {
+  it('loads all 33 English MDX files in exact canonical registry and sidebar order', () => {
     const records = loadEnglishLlmsRecords();
 
-    expect(records).toHaveLength(30);
+    expect(records).toHaveLength(33);
     expect(records.map((record) => record.slug)).toEqual(ALL_DOC_SLUGS);
 
     for (const record of records) {
@@ -237,7 +237,7 @@ describe('multi-product LLM corpora', () => {
     }
   });
 
-  it('builds /llms.txt with per-product links, 9 product-group sections, 30 canonical URLs, and Optional links', () => {
+  it('builds /llms.txt with per-product links, 9 product-group sections, 33 canonical URLs, and Optional links', () => {
     const records = loadEnglishLlmsRecords();
     const index = buildLlmsIndex(records);
     const lines = index.split('\n');
@@ -268,7 +268,7 @@ describe('multi-product LLM corpora', () => {
     expect(index).toContain(DOCS_CONFIG.mcpRepoUrl);
   });
 
-  it('builds /llms-full.txt across all 30 pages with zero leaked imports or MDX tags', () => {
+  it('builds /llms-full.txt across all 33 pages with zero leaked imports or MDX tags', () => {
     const records = loadEnglishLlmsRecords();
     const full = buildLlmsFull(records);
 
@@ -293,7 +293,7 @@ describe('multi-product LLM corpora', () => {
     );
   });
 
-  it('builds isolated per-product corpora for remand (12 pages) and inquest (18 pages)', () => {
+  it('builds isolated per-product corpora for remand (12 pages) and inquest (21 pages)', () => {
     const records = loadEnglishLlmsRecords();
     const remandFull = buildProductLlmsFull('remand', records);
     const inquestFull = buildProductLlmsFull('inquest', records);
@@ -302,7 +302,7 @@ describe('multi-product LLM corpora', () => {
     const inquestSlugs = getSidebarGroups('inquest').flatMap((g) => g.items.map((i) => i.slug));
 
     expect(remandSlugs).toHaveLength(12);
-    expect(inquestSlugs).toHaveLength(18);
+    expect(inquestSlugs).toHaveLength(21);
 
     for (const slug of remandSlugs) {
       expect(remandFull).toContain(`URL: ${getCanonicalUrl(toLocalePath(slug, 'en'))}`);

@@ -1,22 +1,31 @@
 ---
 title: Security & Permissions
-description: Local-first architecture, full 8-permission breakdown, and loopback MCP security model for Inquest 0.1.0.
+description: Local-first architecture, 7 data disclosures, full 8-permission breakdown, 3 Chrome Data Use certifications, and loopback MCP security model for Inquest.
 ---
 
 import Aside from '../../../../components/mdx/Aside.astro';
 
-Inquest is built **local-first**. Core audits, Element Probe, and Theme Sandbox execute entirely inside your browser against the active tab DOM. Judex Labs operates no analytics, telemetry, or backend collection servers for this extension.
+Inquest is built **local-first**. Core audits, Element Probe, and Theme Sandbox execute entirely inside your browser against the active tab DOM. Judex Labs collects zero webpage DOM snapshots, screenshots, SEO probes, or BYOK API keys on any server.
 
 ## Data Flow Summary
 
-| Feature Mode | Data Processed | Leaves Device? | Destination |
+| Feature Mode | Data Processed | Transmitted Off-Device? | Destination |
 | --- | --- | --- | --- |
-| Core Audit, Element Probe, Theme Sandbox | DOM layout, computed styles, colors, contrast, text snippets | **No** (local in browser) | None |
-| Preferences & Settings | Locale, theme, toolbar rules, pinned origins, optional API key/endpoint | **No** (browser `storage`) | None |
-| Optional Local Agent Bridge | Audit verdict, pinned probe snapshot, requested viewport screenshot | **No** (loopback only) | `ws://127.0.0.1:<port>` on your machine |
-| Optional BYOK AI Critique | Structured page summary (`websiteContent`) and optional visible-tab JPEG screenshot | **Yes — only when configured and triggered by you** | Your configured OpenAI-compatible API endpoint |
+| Core Audit, Element Probe, Theme Sandbox | DOM layout, computed styles, colors, contrast, text snippets | No (processed locally in browser) | None |
+| Preferences & Settings | Locale, theme, toolbar rules, pinned origins, API key/endpoint | No (stored in local browser storage) | None |
+| Optional Local Agent Bridge | Audit verdict, pinned probe snapshot, requested viewport screenshot | No (loopback only) | `ws://127.0.0.1:<port>` on user's machine |
+| Optional BYOK AI Critique | Structured page summary (`websiteContent`) and optional visible-tab JPEG screenshot | Yes — only when explicitly configured and triggered by user | User-configured OpenAI-compatible API endpoint |
+| On-Demand SEO/GEO Network Probe | Same-origin raw HTML, `/robots.txt`, sitemap, `/llms.txt`, and `/llms-full.txt` fetched anonymously (`credentials: 'omit'`, `cache: 'no-store'`) | Yes — user browser ↔ active site only (zero Judex Labs reporting) | Active page's own origin |
+| Optional BYOK AI SEO/GEO Suggestions | Text-only structured SEO/GEO findings and snippet context (`websiteContent`; no screenshot) | Yes — only when explicitly configured and triggered by user | User-configured OpenAI-compatible API endpoint |
+| Optional Judex Labs Account & Pro License | OAuth account identifier, email, subscription/license/trial status, and signed entitlement ticket (zero webpage DOM, screenshots, SEO probes, or BYOK keys) | Yes — only when user signs in to start a trial or activate Pro | `https://id.judexlabs.com` (Judex Labs) |
 
-Inquest never sells user data, never uses page content for advertising or unrelated purposes, and loads no remotely hosted executable code.
+### Chrome Data Use Certifications
+
+- Data is NOT sold to third parties
+- Data is NOT used for purposes unrelated to the extension's core functionality
+- Data is NOT used for creditworthiness or lending purposes
+
+Inquest also loads zero remotely hosted executable code.
 
 ## Browser Permissions
 
@@ -24,14 +33,14 @@ The extension declares minimal MV3 permissions with no `<all_urls>` wildcard.
 
 | Permission | Type | Why It Is Needed |
 | --- | --- | --- |
-| `sidePanel` | `permissions` | Hosts the persistent Inquest Side Panel workspace alongside the active webpage so you can inspect audit findings, element details, and theme previews without closing the panel. |
-| `tabs` | `permissions` | Reads the active tab's URL and title to determine whether the page is inspectable (skipping restricted browser/store URLs), updates panel context when switching tabs, and captures the visible tab screenshot only when explicitly requested for optional AI Critique or a paired local agent. |
-| `activeTab` | `permissions` | Grants user-gesture access to the currently active tab when you click the extension icon, run an audit, or toggle Element Probe with `Alt+Shift+P`. |
-| `scripting` | `permissions` | Injects the on-page inspection overlay, Element Probe UI, and theme preview styles on demand when you audit or probe a webpage, and reads page framework metadata without running permanent scripts on every page load. |
-| `storage` | `permissions` | Saves user preferences locally (language, appearance theme, floating toolbar mode, pinned origins, optional BYOK AI configuration, and optional local Agent bridge settings). |
-| `alarms` | `permissions` | Schedules lightweight periodic keepalive checks only when you enable the optional local loopback Agent bridge so the connection recovers reliably when the browser wakes up. |
-| `http://*/*` | `host_permissions` | Lets developers audit, probe, highlight, and preview theme adjustments on local HTTP development servers (such as `http://localhost` and `http://127.0.0.1`) and staging HTTP websites from the persistent Side Panel. |
-| `https://*/*` | `host_permissions` | Lets developers audit, probe, highlight, and preview theme adjustments on any HTTPS website from the persistent Side Panel, and send optional BYOK AI Critique requests to the HTTPS endpoint you configure. |
+| `sidePanel` | `permissions` | Hosts the persistent Inquest Side Panel workspace alongside the active webpage so users can inspect audit findings, element details, and theme previews without closing the panel. |
+| `tabs` | `permissions` | Reads the active tab's URL and title to determine whether the page is inspectable (skipping restricted browser/store URLs), updates panel context when switching tabs, captures the visible tab screenshot only when explicitly requested for optional AI critique or a paired local Agent, and handles optional account sign-in handoff on `id.judexlabs.com` and checkout completion detection. |
+| `activeTab` | `permissions` | Grants user-gesture access to the currently active tab when the user clicks the extension icon, runs an audit, or toggles Element Probe with the keyboard shortcut. |
+| `scripting` | `permissions` | Injects the on-page inspection overlay, Element Probe UI, and theme preview styles on demand when the user audits or probes a webpage, and detects page framework metadata in the page context without requiring permanent script injection on every page load. |
+| `storage` | `permissions` | Saves user preferences locally (language, appearance theme, floating toolbar mode, pinned origins, optional BYOK AI configuration, and optional local Agent bridge settings), as well as optional OAuth session tokens, cached JWKS public keys, and the signed entitlement ticket. |
+| `alarms` | `permissions` | Schedules lightweight periodic keepalive checks when the user enables the optional local loopback Agent bridge so the connection recovers reliably when the browser wakes up, and runs periodic background entitlement refreshes while signed in. |
+| `http://*/*` | `host_permissions` | Allows developers to audit, probe, highlight, and preview theme adjustments on local HTTP development servers (such as `http://localhost` and `http://127.0.0.1`) and staging HTTP websites from the persistent Side Panel. |
+| `https://*/*` | `host_permissions` | Allows developers to audit, probe, highlight, and preview theme adjustments on any HTTPS website they open directly from the persistent Side Panel, and to send optional BYOK AI critique requests to the HTTPS endpoint configured by the user. |
 
 ## Loopback MCP Bridge Safety
 

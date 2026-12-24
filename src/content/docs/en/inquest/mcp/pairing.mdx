@@ -5,6 +5,7 @@ description: "Enable zero-copy one-click pairing for the Inquest loopback MCP Br
 
 import Aside from '../../../../../components/mdx/Aside.astro';
 import Steps from '../../../../../components/mdx/Steps.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
 `@judexlabs/inquest-mcp` automatically creates `~/.inquest/` (`0700` permissions) and `~/.inquest/mcp-bridge.json` (`0600` permissions) on first boot with `{ "port": 17395, "token": "...", "pairedExtensionOrigin": null }`. No file copying, manual permission setup, or secrets inside plugin manifests, MCP client configurations, or git repositories are needed.
 
@@ -76,6 +77,6 @@ Because Protocol v2 enforces a strict first-pair lock, use one of the options be
 
 ## Next Steps
 
-- Explore all 10 tools in [Tools Reference](/inquest/mcp/tools).
+- Explore all <UpstreamCount source="inquest-mcp" metric="mcpTools" /> tools in [Tools Reference](/inquest/mcp/tools).
 - Follow recommended agent workflows in [Workflows](/inquest/mcp/workflows).
 - Resolve pairing or origin errors in [Troubleshooting & Protocol](/inquest/mcp/troubleshooting).

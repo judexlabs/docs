@@ -5,6 +5,7 @@ description: "在 Popup、Side Panel 或 Options #mcp 中启用 Inquest 回环 M
 
 import Aside from '../../../../../components/mdx/Aside.astro';
 import Steps from '../../../../../components/mdx/Steps.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
 `@judexlabs/inquest-mcp` 会在首次启动时自动创建 `~/.inquest/`（`0700` 权限）与 `~/.inquest/mcp-bridge.json`（`0600` 权限），初始内容形如 `{ "port": 17395, "token": "...", "pairedExtensionOrigin": null }`。全程无需手动复制文件、无需手动设置权限，任何插件清单、MCP 客户端配置或 Git 仓库中都不应出现密钥。
 
@@ -76,6 +77,6 @@ Inquest 将本地回环开发来源与外部网站隔离，确保 Agent 只能�
 
 ## 下一步
 
-- 在[工具参考](/zh-cn/inquest/mcp/tools)中查看全部 10 个工具的完整说明。
+- 在[工具参考](/zh-cn/inquest/mcp/tools)中查看全部 <UpstreamCount source="inquest-mcp" metric="mcpTools" /> 个工具的完整说明。
 - 在[工作流指南](/zh-cn/inquest/mcp/workflows)中了解推荐的 Agent 调用闭环。
 - 在[故障排查与协议](/zh-cn/inquest/mcp/troubleshooting)中解决配对或来源授权报错。

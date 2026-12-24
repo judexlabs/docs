@@ -6,8 +6,10 @@ description: Complete catalog index of all 35 canonical Remand rules — 20 buil
 import Badge from '../../../../../components/mdx/Badge.astro';
 import Card from '../../../../../components/mdx/Card.astro';
 import CardGrid from '../../../../../components/mdx/CardGrid.astro';
+import RuleIndexTable from '../../../../../components/mdx/RuleIndexTable.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
-Remand enforces **35 canonical rules** organized across two engines: **20 built-in rules** inside `remand` (`remand-core`, `remand-adapters`, `remand-guards`) and **15 deep JS/TS rules** inside [`@judexlabs/remand-lint`](/remand/rules/remand-lint).
+Remand enforces **<UpstreamCount source="remand" metric="rules" /> canonical rules** organized across two engines: **<UpstreamCount source="remand" metric="remandBuiltInRules" /> built-in rules** inside `remand` (`remand-core`, `remand-adapters`, `remand-guards`) and **<UpstreamCount source="remand" metric="remandLintRules" /> deep JS/TS rules** inside [`@judexlabs/remand-lint`](/remand/rules/remand-lint).
 
 Every rule carries a stable `RMD-*` ID, a domain (`integrity`, `stability`, `correctness`, `contract`, or `entropy`), a default action (`FIX`, `LOWER_RATCHET`, or `ESCALATE_TO_HUMAN`), a `waivable` flag, and structured `Why / Fix / Do NOT` guidance.
 
@@ -43,45 +45,9 @@ Coding agents connected over `remand mcp` can query the same catalog metadata vi
 | `ESCALATE_TO_HUMAN` (exit `2`) | Stop immediately and ask a human before touching locked configs, suppressions, missing tools, or deleted tests. |
 | `waivable: true` | May carry a human-reviewed `WAIVER(reason):` comment in `human` or `ci` mode only (never in `agent` mode). |
 
-## All 35 Rules at a Glance
+## All Rules at a Glance
 
-| Rule ID | Engine | Domain | Default Action | Waivable |
-| --- | --- | --- | --- | --- |
-| [`RMD-CFG-001`](/remand/rules/built-in#rmd-cfg-001) | `remand-core` | `integrity` | `ESCALATE_TO_HUMAN` | No |
-| [`RMD-RAT-001`](/remand/rules/built-in#rmd-rat-001) | `remand-core` | `entropy` | `FIX` | No |
-| [`RMD-RAT-002`](/remand/rules/built-in#rmd-rat-002) | `remand-core` | `entropy` | `LOWER_RATCHET` | No |
-| [`RMD-EVD-001`](/remand/rules/built-in#rmd-evd-001) | `remand-core` | `integrity` | `FIX` | No |
-| [`RMD-EVD-002`](/remand/rules/built-in#rmd-evd-002) | `remand-core` | `integrity` | `FIX` | No |
-| [`RMD-EVD-003`](/remand/rules/built-in#rmd-evd-003) | `remand-core` | `integrity` | `FIX` | No |
-| [`RMD-EVD-004`](/remand/rules/built-in#rmd-evd-004) | `remand-core` | `integrity` | `FIX` | No |
-| [`RMD-ENV-001`](/remand/rules/built-in#rmd-env-001) | `remand-adapters` | `integrity` | `ESCALATE_TO_HUMAN` | No |
-| [`RMD-WVR-001`](/remand/rules/built-in#rmd-wvr-001) | `remand-guards` | `integrity` | `ESCALATE_TO_HUMAN` | Yes |
-| [`RMD-TST-001`](/remand/rules/built-in#rmd-tst-001) | `remand-guards` | `integrity` | `FIX` | No |
-| [`RMD-TST-002`](/remand/rules/built-in#rmd-tst-002) | `remand-guards` | `integrity` | `ESCALATE_TO_HUMAN` | Yes |
-| [`RMD-TST-003`](/remand/rules/built-in#rmd-tst-003) | `remand-guards` | `correctness` | `FIX` | No |
-| [`RMD-TST-004`](/remand/rules/built-in#rmd-tst-004) | `remand-guards` | `stability` | `FIX` | No |
-| [`RMD-TST-005`](/remand/rules/built-in#rmd-tst-005) | `remand-guards` | `stability` | `FIX` | No |
-| [`RMD-INT-001`](/remand/rules/built-in#rmd-int-001) | `remand-guards` | `correctness` | `FIX` | No |
-| [`RMD-INT-002`](/remand/rules/built-in#rmd-int-002) | `remand-guards` | `correctness` | `FIX` | No |
-| [`RMD-INT-003`](/remand/rules/built-in#rmd-int-003) | `remand-guards` | `correctness` | `FIX` | No |
-| [`RMD-CMT-001`](/remand/rules/built-in#rmd-cmt-001) | `remand-guards` | `contract` | `FIX` | Yes |
-| [`RMD-ENT-001`](/remand/rules/built-in#rmd-ent-001) | `remand-guards` | `entropy` | `FIX` | No |
-| [`RMD-ENT-002`](/remand/rules/built-in#rmd-ent-002) | `remand-guards` | `entropy` | `FIX` | No |
-| [`RMD-TS-001`](/remand/rules/remand-lint#rmd-ts-001) | `remand-lint` | `stability` | `FIX` | No |
-| [`RMD-TS-002`](/remand/rules/remand-lint#rmd-ts-002) | `remand-lint` | `stability` | `FIX` | No |
-| [`RMD-TS-003`](/remand/rules/remand-lint#rmd-ts-003) | `remand-lint` | `stability` | `FIX` | No |
-| [`RMD-TS-004`](/remand/rules/remand-lint#rmd-ts-004) | `remand-lint` | `stability` | `FIX` | No |
-| [`RMD-TS-005`](/remand/rules/remand-lint#rmd-ts-005) | `remand-lint` | `correctness` | `FIX` | No |
-| [`RMD-TS-006`](/remand/rules/remand-lint#rmd-ts-006) | `remand-lint` | `correctness` | `FIX` | No |
-| [`RMD-TS-007`](/remand/rules/remand-lint#rmd-ts-007) | `remand-lint` | `correctness` | `FIX` | No |
-| [`RMD-TS-008`](/remand/rules/remand-lint#rmd-ts-008) | `remand-lint` | `stability` | `FIX` | No |
-| [`RMD-TS-009`](/remand/rules/remand-lint#rmd-ts-009) | `remand-lint` | `stability` | `FIX` | No |
-| [`RMD-TS-010`](/remand/rules/remand-lint#rmd-ts-010) | `remand-lint` | `stability` | `FIX` | No |
-| [`RMD-TS-011`](/remand/rules/remand-lint#rmd-ts-011) | `remand-lint` | `correctness` | `FIX` | No |
-| [`RMD-TS-012`](/remand/rules/remand-lint#rmd-ts-012) | `remand-lint` | `correctness` | `FIX` | Yes |
-| [`RMD-TS-013`](/remand/rules/remand-lint#rmd-ts-013) | `remand-lint` | `contract` | `FIX` | Yes |
-| [`RMD-TS-014`](/remand/rules/remand-lint#rmd-ts-014) | `remand-lint` | `contract` | `FIX` | No |
-| [`RMD-TS-015`](/remand/rules/remand-lint#rmd-ts-015) | `remand-lint` | `contract` | `FIX` | No |
+<RuleIndexTable source="remand" locale="en" />
 
 ## Supersession Summary
 

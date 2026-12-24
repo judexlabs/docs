@@ -5,8 +5,9 @@ description: Run deterministic full-page audits on live DOMs, interpret Veto and
 
 import Aside from '../../../../../components/mdx/Aside.astro';
 import Steps from '../../../../../components/mdx/Steps.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
-**Audit** is Inquest's deterministic page audit. It evaluates the live rendered DOM across 14 rules in three groups (`hard-defects`, `visual-order`, and `interaction-craft`), assigns `Veto` or `Warn` severities, and optionally draws on-page highlights over every affected node.
+**Audit** is Inquest's deterministic page audit. It evaluates the live rendered DOM across <UpstreamCount source="inquest-mcp" metric="rules" /> rules in five groups (`hard-defects`, `visual-order`, `interaction-craft`, `design-drift`, and `slop`), assigns `Veto` or `Warn` severities, and optionally draws on-page highlights over every affected node.
 
 Because Audit runs against the active browser tab, it sees real computed styles, loaded webfonts, authenticated views, open drawers or modals, and dynamic client-side state.
 
@@ -54,6 +55,6 @@ If you opt into the local loopback MCP Bridge, your coding agent can invoke `inq
 
 ## Related Guides
 
-- [Rule Reference](/inquest/rules) — Browse all 14 rule IDs and linked W3C/WCAG/MDN specifications.
+- [Rule Reference](/inquest/rules) — Browse all <UpstreamCount source="inquest-mcp" metric="rules" /> rule IDs and linked W3C/WCAG/MDN specifications.
 - [Element Probe](/inquest/workflows/element-probe) — Inspect geometry and spacing on a single element or pair of elements.
 - [Theme Sandbox](/inquest/workflows/theme-sandbox) — Preview palette and contrast fixes without editing stylesheets first.

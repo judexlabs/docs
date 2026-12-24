@@ -7,6 +7,7 @@ import Aside from '../../../../../components/mdx/Aside.astro';
 import Badge from '../../../../../components/mdx/Badge.astro';
 import Card from '../../../../../components/mdx/Card.astro';
 import CardGrid from '../../../../../components/mdx/CardGrid.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
 <Badge text="Open Source · MIT" variant="tip" />
 
@@ -61,7 +62,7 @@ Inquest complements — rather than replaces — browser automation and DevTools
 | Target session | Live authenticated **Google Chrome** tabs you already have open | Typically fresh or managed browser contexts | Attached browser tab via CDP |
 | Mutates user navigation? | **No** — never clicks, types, navigates, or resizes the viewport | Yes — drives interactions and routes | Possible via evaluation or navigation commands |
 | Steals tab focus? | **No** — `inquest_capture_viewport` fails with `TAB_NOT_ACTIVE` if unfocused | Varies by context | Varies by attach mode |
-| Built-in UI audit verdict | Yes — 14 deterministic rules across 3 groups | No | No |
+| Built-in UI audit verdict | Yes — <UpstreamCount source="inquest-mcp" metric="rules" /> deterministic rules across 5 groups | No | No |
 | Live pinned Probe handoff | Yes — reads element box model, CSSOM rules, and peer distances | No | Manual selector inspection |
 | Reversible theme sandbox | Yes — 5 presets, WCAG contrast safeguards, and `:root` CSS output | No | Manual CSS editing |
 
@@ -81,7 +82,7 @@ Pair Inquest with Playwright MCP when an agent needs to **drive** flows and with
     [Open Bridge Pairing →](/inquest/mcp/pairing)
   </Card>
   <Card title="Tools Reference" icon="open-book">
-    Complete schema reference for all 10 `inquest_*` MCP tools, parameters, defaults, return shapes, and page impact.
+    Complete schema reference for all <UpstreamCount source="inquest-mcp" metric="mcpTools" /> `inquest_*` MCP tools, parameters, defaults, return shapes, and page impact.
 
     [Open Tools Reference →](/inquest/mcp/tools)
   </Card>
@@ -91,7 +92,7 @@ Pair Inquest with Playwright MCP when an agent needs to **drive** flows and with
     [Open Workflows →](/inquest/mcp/workflows)
   </Card>
   <Card title="Troubleshooting & Protocol" icon="warning">
-    Remediation table for all 15 `McpErrorCode` values plus an overview of Protocol v2 and `@judexlabs/inquest-protocol` exports.
+    Remediation table for all <UpstreamCount source="inquest-mcp" metric="errorCodes" /> `McpErrorCode` values plus an overview of Protocol v2 and `@judexlabs/inquest-protocol` exports.
 
     [Open Troubleshooting →](/inquest/mcp/troubleshooting)
   </Card>

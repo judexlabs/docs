@@ -1,17 +1,20 @@
 ---
 title: Troubleshooting & Protocol
-description: Complete remediation table for all 15 McpErrorCode values plus Protocol v2 constants and @judexlabs/inquest-protocol public exports.
+description: Complete remediation table for all 16 McpErrorCode values plus Protocol v2 capabilities, constants, and @judexlabs/inquest-protocol public exports.
 ---
 
 import Aside from '../../../../../components/mdx/Aside.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
-When any `inquest_*` MCP tool fails, the server returns `isError: true` with a structured `[McpErrorCode]` prefix and inline guidance. Use the table below to diagnose connection, pairing, origin, tab, and execution errors.
+When any `inquest_*` MCP tool fails, the server returns `isError: true` with a structured `[McpErrorCode]` prefix and inline guidance. Use the table below to diagnose connection, pairing, origin, tab, entitlement, and execution errors.
 
 <Aside type="note" title="Browser compatibility">
   The Inquest extension, loopback MCP Bridge, and these remediation steps target **Google Chrome (Manifest V3)**.
 </Aside>
 
-## Error Code Remediation (15 `McpErrorCode` Values)
+## Error Code Remediation (`McpErrorCode`)
+
+All **<UpstreamCount source="inquest-mcp" metric="errorCodes" />** protocol error codes:
 
 | Error Code | Cause | Remediation |
 | --- | --- | --- |
@@ -30,6 +33,7 @@ When any `inquest_*` MCP tool fails, the server returns `isError: true` with a s
 | `INJECTION_FAILED` | Content script could not attach to the tab | Reload the target tab in Google Chrome and retry. |
 | `EXECUTION_FAILED` | Unexpected runtime or argument validation error | Check tool parameters and current page state, then retry. |
 | `TIMEOUT` | Extension did not respond within the RPC timeout window (`15s` fast / `30s` heavy) | Confirm Google Chrome is responsive and the tab is not paused at a DevTools debugger breakpoint. |
+| `PRO_REQUIRED` | Invoked capability requires an active trial or Pro entitlement | Sign in via the extension's Account panel (`https://id.judexlabs.com`) to start a trial or activate Pro, then retry. Free deterministic features remain available without signing in. |
 
 ## Quick Checks Before Filing an Issue
 
@@ -47,15 +51,16 @@ When any `inquest_*` MCP tool fails, the server returns `isError: true` with a s
 
 | Category | Exports |
 | --- | --- |
-| Schema & state types | `Verdict`, `ElementProbe`, `ElementDistance`, `PageDossier`, `ThemePatch`, `AiCritiqueResult`, `PageJudgeState` |
-| Rule catalog | `KNOWN_RULE_IDS`, `RULE_CATALOG`, `getRuleCatalogEntry`, `ALL_RULE_GROUPS` |
-| MCP bridge protocol | `MCP_BRIDGE_PROTOCOL_VERSION`, `DEFAULT_MCP_BRIDGE_PORT`, `McpWireFrame`, `McpRpcMethod`, `McpErrorCode` |
-| Pure agent formatters | `serializeThemePatchCss`, `formatDossierForAgent`, `formatAiCritiqueForAgent`, `formatProbeForAgent` |
+| Schema & state types | `Verdict`, `ElementProbe`, `ElementDistance`, `PageDossier`, `ThemePatch`, `AiCritiqueResult`, `PageJudgeState`, `DesignSpec`, `ReviewNote`, `SeoGeoReport` |
+| Rule & SEO/GEO catalogs | `KNOWN_RULE_IDS`, `RULE_CATALOG`, `getRuleCatalogEntry`, `ALL_RULE_GROUPS`, `SEO_GEO_CHECK_CATALOG`, `getSeoGeoCheckCatalogEntry` |
+| MCP bridge protocol | `MCP_BRIDGE_PROTOCOL_VERSION`, `DEFAULT_MCP_BRIDGE_PORT`, `MCP_CAPABILITIES`, `MCP_ERROR_CODES`, `McpWireFrame`, `McpRpcMethod`, `McpErrorCode` |
+| Pure agent formatters | `serializeThemePatchCss`, `formatDossierForAgent`, `formatAiCritiqueForAgent`, `formatProbeForAgent`, `formatDesignSpecForAgent`, `formatReviewNotesForAgent`, `formatSeoGeoReportMarkdown`, `formatSeoGeoAiAdviceMarkdown` |
 
 ### Wire Protocol Constants (Protocol v2)
 
 - `MCP_BRIDGE_PROTOCOL_VERSION`: `2` (Protocol v2)
 - `DEFAULT_MCP_BRIDGE_PORT`: `17395`
+- Advertised capabilities (`MCP_CAPABILITIES`): `design-spec`, `review-notes`, `verdict-diff`, `shadow-dom`, `seo-geo`
 - WebSocket close codes: `4001` (`MCP_WS_CLOSE_AUTH_FAILED` / `AUTH_FAILED`), `4002` (`MCP_WS_CLOSE_PAIRING_LOCKED` / `PAIRING_LOCKED`), and `4003` (`MCP_WS_CLOSE_PROTOCOL_MISMATCH` / `PROTOCOL_MISMATCH`)
-- Authenticated RPC methods (`McpRpcMethod`): `list_tabs`, `get_page_state`, `run_inquest`, `get_dossier`, `probe_element`, `capture_viewport`, `focus_target`, `clear_overlay`, `preview_theme`, `restore_theme`
+- Authenticated RPC surface (`McpRpcMethod`): `list_tabs`, `get_page_state`, `run_inquest`, `get_dossier`, `probe_element`, `capture_viewport`, `focus_target`, `clear_overlay`, `preview_theme`, `restore_theme`, plus DesignSpec, Review Notes, and SEO/GEO methods matching the <UpstreamCount source="inquest-mcp" metric="mcpTools" /> tools in [Tools Reference](/inquest/mcp/tools)
 - Wire frame types (`McpWireFrame`): `auth`, `auth_ok`, `auth_error`, `pair`, `pair_ok`, `pair_error`, `unpair`, `unpair_ok`, `ping`, `pong`, `request`, `response`

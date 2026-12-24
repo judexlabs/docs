@@ -144,6 +144,10 @@ export const PRODUCT_SIDEBARS = {
           slug: 'inquest/workflows/ai-critique',
           label: { en: 'AI Critique', 'zh-cn': 'AI 评审' },
         },
+        {
+          slug: 'inquest/workflows/seo-geo',
+          label: { en: 'SEO / GEO Audit', 'zh-cn': 'SEO / GEO 审计' },
+        },
       ],
     },
     {
@@ -168,6 +172,14 @@ export const PRODUCT_SIDEBARS = {
         {
           slug: 'inquest/rules/interaction-craft',
           label: { en: 'Interaction Craft', 'zh-cn': '交互工艺' },
+        },
+        {
+          slug: 'inquest/rules/design-drift',
+          label: { en: 'Design Drift', 'zh-cn': '设计漂移' },
+        },
+        {
+          slug: 'inquest/rules/slop',
+          label: { en: 'Slop Signals', 'zh-cn': '低质模板信号' },
         },
       ],
     },
