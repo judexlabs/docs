@@ -5,6 +5,7 @@ description: Run your first 3-minute Inquest verification loop on a localhost de
 
 import Aside from '../../../../components/mdx/Aside.astro';
 import Steps from '../../../../components/mdx/Steps.astro';
+import UpstreamCount from '../../../../components/mdx/UpstreamCount.astro';
 
 Verify a live page on `localhost` (or any `http://` / `https://` site) in about three minutes without leaving the browser or touching your source code.
 
@@ -23,7 +24,7 @@ Verify a live page on `localhost` (or any `http://` / `https://` site) in about 
 
 2. **Run an Audit**
 
-   Click the Inquest icon in the browser toolbar and run an **Audit** (or open the **Side Panel** and trigger it there). Inquest evaluates all 14 deterministic rules against the rendered DOM and paints on-page highlights for detected defects.
+   Click the Inquest icon in the browser toolbar and run an **Audit** (or open the **Side Panel** and trigger it there). Inquest evaluates all <UpstreamCount source="inquest-mcp" metric="rules" /> deterministic rules against the rendered DOM and paints on-page highlights for detected defects.
 
 3. **Review the verdict and highlights**
 

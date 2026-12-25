@@ -1,4 +1,5 @@
 import { PRODUCTS, type ProductId } from '../config/products';
+import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '../data/upstream';
 import { toLocalePath, type Locale } from './locales';
 
 interface HubProductCard {
@@ -99,12 +100,12 @@ export function getHubData(locale: Locale) {
           {
             label: '/remand/llms-full.txt',
             href: '/remand/llms-full.txt',
-            description: 'Remand 独立语料：CLI、配置、35 条规则与只读 MCP 工具',
+            description: `Remand 独立语料：CLI、配置、${UPSTREAM_REMAND.rules.length} 条规则与只读 MCP 工具`,
           },
           {
             label: '/inquest/llms-full.txt',
             href: '/inquest/llms-full.txt',
-            description: 'Inquest 独立语料：核心工作流、14 条规则与回环 MCP 桥接',
+            description: `Inquest 独立语料：核心工作流、${UPSTREAM_INQUEST_MCP.rules.length} 条规则与回环 MCP 桥接`,
           },
         ],
       },
@@ -145,12 +146,12 @@ export function getHubData(locale: Locale) {
         {
           label: '/remand/llms-full.txt',
           href: '/remand/llms-full.txt',
-          description: 'Remand-only corpus: CLI, configuration, 35 rules, and read-only MCP tools',
+          description: `Remand-only corpus: CLI, configuration, ${UPSTREAM_REMAND.rules.length} rules, and read-only MCP tools`,
         },
         {
           label: '/inquest/llms-full.txt',
           href: '/inquest/llms-full.txt',
-          description: 'Inquest-only corpus: workflows, 14 rules, and loopback MCP bridge',
+          description: `Inquest-only corpus: workflows, ${UPSTREAM_INQUEST_MCP.rules.length} rules, and loopback MCP bridge`,
         },
       ],
     },

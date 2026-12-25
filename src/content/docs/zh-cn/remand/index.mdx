@@ -7,10 +7,12 @@ import Aside from '../../../../components/mdx/Aside.astro';
 import Badge from '../../../../components/mdx/Badge.astro';
 import Card from '../../../../components/mdx/Card.astro';
 import CardGrid from '../../../../components/mdx/CardGrid.astro';
+import ProductVersion from '../../../../components/mdx/ProductVersion.astro';
+import UpstreamCount from '../../../../components/mdx/UpstreamCount.astro';
 
-<Badge text="0.1.0 · MIT" variant="note" />
+<Badge text="MIT" variant="note" />
 
-Remand 是面向代码仓库的**Agent 优先验证门禁**。它不会替代 Oxlint、Clippy、Ruff 或 golangci-lint，而是包裹仓库原有的 Linter、Formatter 与测试器，叠加基于 diff 的完整性守卫、BLAKE3 哈希测试凭证、单向熵棘轮与只读 stdio MCP 服务。
+Remand（<ProductVersion product="remand" artifact="cli" />）是面向代码仓库的**Agent 优先验证门禁**。它不会替代 Oxlint、Clippy、Ruff 或 golangci-lint，而是包裹仓库原有的 Linter、Formatter 与测试器，叠加基于 diff 的完整性守卫、BLAKE3 哈希测试凭证、单向熵棘轮与只读 stdio MCP 服务。
 
 ## 为什么仅有 Linter 还不够
 
@@ -88,13 +90,13 @@ RMD-TST-004 [stability] [FIX] src/worker.test.ts:18:9 — Fixed wall-clock sleep
 | Python | `ruff check` | `ruff format` | `pytest`（JUnit XML） | Tree-sitter 守卫 |
 | Go | `golangci-lint`（可选 `go vet`） | `gofmt` | `go test -json` | Tree-sitter 守卫 |
 
-## `0.1.0` 已发布能力与后续规划
+## 已发布能力与后续规划
 
-| 能力 | `0.1.0` 状态 |
+| 能力 | 状态 |
 | --- | --- |
 | `remand` CLI（7 个子命令，`agent` / `human` / `ci` 模式） | 已发布 |
-| 20 条内置核心、凭证、治理、熵与 Tree-sitter 规则 | 已发布 |
-| `@judexlabs/remand-lint`（15 条规则，支持 Oxlint/Vite+ 与 ESLint v9+） | 已发布 |
+| <UpstreamCount source="remand" metric="remandBuiltInRules" /> 条内置核心、凭证、治理、熵与 Tree-sitter 规则 | 已发布 |
+| `@judexlabs/remand-lint`（<UpstreamCount source="remand" metric="remandLintRules" /> 条规则，支持 Oxlint/Vite+ 与 ESLint v9+） | 已发布 |
 | TypeScript/JavaScript、Rust、Python 与 Go 原生工具链适配器 | 已发布 |
 | BLAKE3 测试凭证与 6 张单向熵棘轮表 | 已发布 |
 | 只读 stdio MCP 服务（5 个工具）与多宿主插件清单 | 已发布 |

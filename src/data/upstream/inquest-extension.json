@@ -1,0 +1,113 @@
+{
+  "chromeDataUseCertifications": [
+    "Data is NOT sold to third parties",
+    "Data is NOT used for purposes unrelated to the extension's core functionality",
+    "Data is NOT used for creditworthiness or lending purposes"
+  ],
+  "dataDisclosures": [
+    {
+      "dataProcessed": "DOM layout, computed styles, colors, contrast, text snippets",
+      "destination": "None",
+      "featureMode": "Core Audit, Element Probe, Theme Sandbox",
+      "transmittedOffDevice": "No (processed locally in browser)"
+    },
+    {
+      "dataProcessed": "Locale, theme, toolbar rules, pinned origins, API key/endpoint",
+      "destination": "None",
+      "featureMode": "Preferences & Settings",
+      "transmittedOffDevice": "No (stored in local browser storage)"
+    },
+    {
+      "dataProcessed": "Audit verdict, pinned probe snapshot, requested viewport screenshot",
+      "destination": "ws://127.0.0.1:<port> on user's machine",
+      "featureMode": "Optional Local Agent Bridge",
+      "transmittedOffDevice": "No (loopback only)"
+    },
+    {
+      "dataProcessed": "Structured page summary (websiteContent) and optional visible-tab JPEG screenshot",
+      "destination": "User-configured OpenAI-compatible API endpoint",
+      "featureMode": "Optional BYOK AI Critique",
+      "transmittedOffDevice": "Yes — only when explicitly configured and triggered by user"
+    },
+    {
+      "dataProcessed": "Same-origin raw HTML, /robots.txt, sitemap, /llms.txt, and /llms-full.txt fetched anonymously (credentials: 'omit', cache: 'no-store')",
+      "destination": "Active page's own origin",
+      "featureMode": "On-Demand SEO/GEO Network Probe",
+      "transmittedOffDevice": "Yes — user browser ↔ active site only (zero Judex Labs reporting)"
+    },
+    {
+      "dataProcessed": "Text-only structured SEO/GEO findings and snippet context (websiteContent; no screenshot)",
+      "destination": "User-configured OpenAI-compatible API endpoint",
+      "featureMode": "Optional BYOK AI SEO/GEO Suggestions",
+      "transmittedOffDevice": "Yes — only when explicitly configured and triggered by user"
+    },
+    {
+      "dataProcessed": "OAuth account identifier, email, subscription/license/trial status, and signed entitlement ticket (zero webpage DOM, screenshots, SEO probes, or BYOK keys)",
+      "destination": "https://id.judexlabs.com (Judex Labs)",
+      "featureMode": "Optional Judex Labs Account & Pro License",
+      "transmittedOffDevice": "Yes — only when user signs in to start a trial or activate Pro"
+    }
+  ],
+  "permissions": [
+    {
+      "justification": "Hosts the persistent Inquest Side Panel workspace alongside the active webpage so users can inspect audit findings, element details, and theme previews without closing the panel.",
+      "permission": "sidePanel",
+      "type": "permissions"
+    },
+    {
+      "justification": "Reads the active tab's URL and title to determine whether the page is inspectable (skipping restricted browser/store URLs), updates panel context when switching tabs, captures the visible tab screenshot only when explicitly requested for optional AI critique or a paired local Agent, and handles optional account sign-in handoff on id.judexlabs.com and checkout completion detection.",
+      "permission": "tabs",
+      "type": "permissions"
+    },
+    {
+      "justification": "Grants user-gesture access to the currently active tab when the user clicks the extension icon, runs an audit, or toggles Element Probe with the keyboard shortcut.",
+      "permission": "activeTab",
+      "type": "permissions"
+    },
+    {
+      "justification": "Injects the on-page inspection overlay, Element Probe UI, and theme preview styles on demand when the user audits or probes a webpage, and detects page framework metadata in the page context without requiring permanent script injection on every page load.",
+      "permission": "scripting",
+      "type": "permissions"
+    },
+    {
+      "justification": "Saves user preferences locally (language, appearance theme, floating toolbar mode, pinned origins, optional BYOK AI configuration, and optional local Agent bridge settings), as well as optional OAuth session tokens, cached JWKS public keys, and the signed entitlement ticket.",
+      "permission": "storage",
+      "type": "permissions"
+    },
+    {
+      "justification": "Schedules lightweight periodic keepalive checks when the user enables the optional local loopback Agent bridge so the connection recovers reliably when the browser wakes up, and runs periodic background entitlement refreshes while signed in.",
+      "permission": "alarms",
+      "type": "permissions"
+    },
+    {
+      "justification": "Allows developers to audit, probe, highlight, and preview theme adjustments on local HTTP development servers (such as http://localhost and http://127.0.0.1) and staging HTTP websites from the persistent Side Panel.",
+      "permission": "http://*/*",
+      "type": "host_permissions"
+    },
+    {
+      "justification": "Allows developers to audit, probe, highlight, and preview theme adjustments on any HTTPS website they open directly from the persistent Side Panel, and to send optional BYOK AI critique requests to the HTTPS endpoint configured by the user.",
+      "permission": "https://*/*",
+      "type": "host_permissions"
+    }
+  ],
+  "productId": "inquest",
+  "releasedAt": "2026-12-23",
+  "schemaVersion": 1,
+  "sourceId": "inquest-extension",
+  "stores": {
+    "chrome": {
+      "extensionId": "copoohfadmcdadhdghbckfnhaocpniid",
+      "liveVersion": "0.1.0",
+      "status": "live",
+      "url": "https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid"
+    }
+  },
+  "themePresets": [
+    "deep-obsidian",
+    "high-contrast",
+    "local-fix",
+    "precision-slate",
+    "warm-editorial"
+  ],
+  "version": "0.3.0"
+}

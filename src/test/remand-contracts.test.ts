@@ -40,7 +40,7 @@ describe('multi-product and per-product LLM corpora', () => {
     }
   });
 
-  it('ships isolated dist/inquest/llms-full.txt covering all 14 Inquest rules without Remand URLs', () => {
+  it('ships isolated dist/inquest/llms-full.txt covering all canonical Inquest rules without Remand URLs', () => {
     const inquestFull = readDistFile('inquest/llms-full.txt');
 
     expect(inquestFull).not.toContain('URL: https://docs.judexlabs.com/remand');

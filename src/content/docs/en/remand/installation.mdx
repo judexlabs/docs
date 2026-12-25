@@ -4,11 +4,13 @@ description: Install the remand CLI via prebuilt macOS/Linux installer, Windows 
 ---
 
 import Aside from '../../../../components/mdx/Aside.astro';
+import ProductVersion from '../../../../components/mdx/ProductVersion.astro';
+import UpstreamCount from '../../../../components/mdx/UpstreamCount.astro';
 
-Remand ships as two independently versioned MIT-licensed artifacts at `0.1.0`:
+Remand ships as two independently versioned MIT-licensed artifacts:
 
-- **`remand`** (`remand-cli` on crates.io) — the Rust CLI binary containing core governance, BLAKE3 receipts, entropy ratchets, Tree-sitter guards, native stack adapters, and the read-only `remand mcp` server.
-- **`@judexlabs/remand-lint`** (on npm) — optional deep JS/TS lint rules (15 rules) for Vite+/Oxlint and ESLint v9+.
+- **`remand`** (`remand-cli` <ProductVersion product="remand" artifact="cli" /> on crates.io) — the Rust CLI binary containing core governance, BLAKE3 receipts, entropy ratchets, Tree-sitter guards, native stack adapters, and the read-only `remand mcp` server.
+- **`@judexlabs/remand-lint`** (<ProductVersion product="remand" artifact="lint" /> on npm) — optional deep JS/TS lint rules (<UpstreamCount source="remand" metric="remandLintRules" /> rules) for Vite+/Oxlint and ESLint v9+.
 
 ## Prebuilt Binary (macOS & Linux)
 
@@ -22,7 +24,7 @@ Customize the download with environment variables when pinning versions or insta
 
 | Variable | Purpose |
 | --- | --- |
-| `REMAND_VERSION` | Install a specific release version (for example, `0.1.0`) instead of `latest`. |
+| `REMAND_VERSION` | Install a specific release version (for example, <ProductVersion product="remand" artifact="cli" />) instead of `latest`. |
 | `REMAND_INSTALL_DIR` | Override the destination directory for the `remand` binary. |
 
 Prebuilt release archives are published for five targets:

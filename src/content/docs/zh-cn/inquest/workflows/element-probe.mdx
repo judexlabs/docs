@@ -5,6 +5,7 @@ description: 通过 Alt+Shift+P 切换 Element Probe，实时查看盒模型几�
 
 import Aside from '../../../../../components/mdx/Aside.astro';
 import Steps from '../../../../../components/mdx/Steps.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
 **Element Probe** 是 Inquest 的交互式实时元素检查器。按下 **`Alt+Shift+P`**（或在 Popup / 浮动工具栏中点击 **Probe**）即可激活，无需打开 DevTools 面板就能直接检查任意已渲染元素。
 
@@ -55,5 +56,5 @@ import Steps from '../../../../../components/mdx/Steps.astro';
 
 ## 相关指南
 
-- [审计](/zh-cn/inquest/workflows/audit) — 在整页范围内运行全部 14 条确定性规则。
+- [审计](/zh-cn/inquest/workflows/audit) — 在整页范围内运行全部 <UpstreamCount source="inquest-mcp" metric="rules" /> 条确定性规则。
 - [规则参考](/zh-cn/inquest/rules) — 查看哪些规则属于 `inquest-and-probe` 或 `inquest-only` 作用域。

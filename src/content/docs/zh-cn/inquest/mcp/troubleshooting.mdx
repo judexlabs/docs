@@ -1,17 +1,20 @@
 ---
 title: 故障排查与协议
-description: 全部 15 个 McpErrorCode 错误码的完整排查方案，以及 Protocol v2 常量与 @judexlabs/inquest-protocol 公共导出概览。
+description: 全部 16 个 McpErrorCode 错误码的完整排查方案，以及 Protocol v2 能力清单、常量与 @judexlabs/inquest-protocol 公共导出概览。
 ---
 
 import Aside from '../../../../../components/mdx/Aside.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
-当任意 `inquest_*` MCP 工具调用失败时，服务端会返回 `isError: true`，并附带结构化的 `[McpErrorCode]` 前缀与内联指引。请对照下表诊断连接、配对、来源授权、标签页与执行阶段的问题。
+当任意 `inquest_*` MCP 工具调用失败时，服务端会返回 `isError: true`，并附带结构化的 `[McpErrorCode]` 前缀与内联指引。请对照下表诊断连接、配对、来源授权、标签页、权益与执行阶段的问题。
 
 <Aside type="note" title="浏览器兼容性">
   Inquest 扩展、本地回环 MCP Bridge 以及以下排查步骤均面向 **Google Chrome（Manifest V3）**。
 </Aside>
 
-## 错误码排查表（15 个 `McpErrorCode`）
+## 错误码排查表（`McpErrorCode`）
+
+全部 **<UpstreamCount source="inquest-mcp" metric="errorCodes" />** 个协议错误码：
 
 | 错误码 | 原因 | 排查与修复方案 |
 | --- | --- | --- |
@@ -30,6 +33,7 @@ import Aside from '../../../../../components/mdx/Aside.astro';
 | `INJECTION_FAILED` | 内容脚本无法注入目标标签页 | 在 Google Chrome 中刷新目标标签页后重试。 |
 | `EXECUTION_FAILED` | 未预期的运行时异常或参数校验失败 | 检查工具入参与当前页面状态后重试。 |
 | `TIMEOUT` | 扩展在 RPC 超时窗口（快速调用 `15s` / 重型调用 `30s`）内未响应 | 确认 Google Chrome 响应正常，且目标标签页未停留在 DevTools 调试断点上。 |
+| `PRO_REQUIRED` | 所调用的能力需要有效的试用或 Pro 权益 | 在扩展账户面板中登录（`https://id.judexlabs.com`）以开启试用或激活 Pro，随后重试；免费确定性功能无需登录即可继续使用。 |
 
 ## 提交 Issue 前的快速核查
 
@@ -47,15 +51,16 @@ import Aside from '../../../../../components/mdx/Aside.astro';
 
 | 类别 | 导出符号 |
 | --- | --- |
-| Schema 与状态类型 | `Verdict`、`ElementProbe`、`ElementDistance`、`PageDossier`、`ThemePatch`、`AiCritiqueResult`、`PageJudgeState` |
-| 规则目录 | `KNOWN_RULE_IDS`、`RULE_CATALOG`、`getRuleCatalogEntry`、`ALL_RULE_GROUPS` |
-| MCP 桥接协议 | `MCP_BRIDGE_PROTOCOL_VERSION`、`DEFAULT_MCP_BRIDGE_PORT`、`McpWireFrame`、`McpRpcMethod`、`McpErrorCode` |
-| 纯函数 Agent 格式化器 | `serializeThemePatchCss`、`formatDossierForAgent`、`formatAiCritiqueForAgent`、`formatProbeForAgent` |
+| Schema 与状态类型 | `Verdict`、`ElementProbe`、`ElementDistance`、`PageDossier`、`ThemePatch`、`AiCritiqueResult`、`PageJudgeState`、`DesignSpec`、`ReviewNote`、`SeoGeoReport` |
+| 规则与 SEO/GEO 目录 | `KNOWN_RULE_IDS`、`RULE_CATALOG`、`getRuleCatalogEntry`、`ALL_RULE_GROUPS`、`SEO_GEO_CHECK_CATALOG`、`getSeoGeoCheckCatalogEntry` |
+| MCP 桥接协议 | `MCP_BRIDGE_PROTOCOL_VERSION`、`DEFAULT_MCP_BRIDGE_PORT`、`MCP_CAPABILITIES`、`MCP_ERROR_CODES`、`McpWireFrame`、`McpRpcMethod`、`McpErrorCode` |
+| 纯函数 Agent 格式化器 | `serializeThemePatchCss`、`formatDossierForAgent`、`formatAiCritiqueForAgent`、`formatProbeForAgent`、`formatDesignSpecForAgent`、`formatReviewNotesForAgent`、`formatSeoGeoReportMarkdown`、`formatSeoGeoAiAdviceMarkdown` |
 
 ### 线协议常量（Protocol v2）
 
 - `MCP_BRIDGE_PROTOCOL_VERSION`：`2`（Protocol v2）
 - `DEFAULT_MCP_BRIDGE_PORT`：`17395`
+- 协议声明能力（`MCP_CAPABILITIES`）：`design-spec`、`review-notes`、`verdict-diff`、`shadow-dom`、`seo-geo`
 - WebSocket 关闭码：`4001`（`MCP_WS_CLOSE_AUTH_FAILED` / `AUTH_FAILED`）、`4002`（`MCP_WS_CLOSE_PAIRING_LOCKED` / `PAIRING_LOCKED`）与 `4003`（`MCP_WS_CLOSE_PROTOCOL_MISMATCH` / `PROTOCOL_MISMATCH`）
-- 已认证 RPC 方法（`McpRpcMethod`）：`list_tabs`、`get_page_state`、`run_inquest`、`get_dossier`、`probe_element`、`capture_viewport`、`focus_target`、`clear_overlay`、`preview_theme`、`restore_theme`
+- 已认证 RPC 方法（`McpRpcMethod`）：`list_tabs`、`get_page_state`、`run_inquest`、`get_dossier`、`probe_element`、`capture_viewport`、`focus_target`、`clear_overlay`、`preview_theme`、`restore_theme`，以及与[工具参考](/zh-cn/inquest/mcp/tools)中全部 <UpstreamCount source="inquest-mcp" metric="mcpTools" /> 个工具对应的 DesignSpec、Review Notes 与 SEO/GEO 方法
 - 线帧类型（`McpWireFrame`）：`auth`、`auth_ok`、`auth_error`、`pair`、`pair_ok`、`pair_error`、`unpair`、`unpair_ok`、`ping`、`pong`、`request`、`response`

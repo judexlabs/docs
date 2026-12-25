@@ -6,8 +6,10 @@ description: Remand 全部 35 条规范规则的完整索引——包括 20 条�
 import Badge from '../../../../../components/mdx/Badge.astro';
 import Card from '../../../../../components/mdx/Card.astro';
 import CardGrid from '../../../../../components/mdx/CardGrid.astro';
+import RuleIndexTable from '../../../../../components/mdx/RuleIndexTable.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
-Remand 强制执行 **35 条规范规则**，分布在两个引擎中：`remand` 二进制内的 **20 条内置规则**（`remand-core`、`remand-adapters`、`remand-guards`）以及 [`@judexlabs/remand-lint`](/zh-cn/remand/rules/remand-lint) 中的 **15 条深度 JS/TS 规则**。
+Remand 强制执行 **<UpstreamCount source="remand" metric="rules" /> 条规范规则**，分布在两个引擎中：`remand` 二进制内的 **<UpstreamCount source="remand" metric="remandBuiltInRules" /> 条内置规则**（`remand-core`、`remand-adapters`、`remand-guards`）以及 [`@judexlabs/remand-lint`](/zh-cn/remand/rules/remand-lint) 中的 **<UpstreamCount source="remand" metric="remandLintRules" /> 条深度 JS/TS 规则**。
 
 每条规则都具备稳定的 `RMD-*` ID、域分类（`integrity`、`stability`、`correctness`、`contract`、`entropy`）、默认动作（`FIX`、`LOWER_RATCHET`、`ESCALATE_TO_HUMAN`）、`waivable` 标记以及结构化的 `Why / Fix / Do NOT` 指引。
 
@@ -43,45 +45,9 @@ remand explain RMD-TST-004
 | `ESCALATE_TO_HUMAN`（退出码 `2`） | 立即停机并询问人类，不得擅自修改锁定配置、豁免指令、缺失工具或删除的测试。 |
 | `waivable: true` | 仅限在 `human` 或 `ci` 模式下使用经人工审核的 `WAIVER(reason):` 注释（agent 模式严禁）。 |
 
-## 全部 35 条规则总表
+## 全部规则总表
 
-| 规则 ID | 引擎 | 域 | 默认动作 | 可豁免 |
-| --- | --- | --- | --- | --- |
-| [`RMD-CFG-001`](/zh-cn/remand/rules/built-in#rmd-cfg-001) | `remand-core` | `integrity` | `ESCALATE_TO_HUMAN` | 否 |
-| [`RMD-RAT-001`](/zh-cn/remand/rules/built-in#rmd-rat-001) | `remand-core` | `entropy` | `FIX` | 否 |
-| [`RMD-RAT-002`](/zh-cn/remand/rules/built-in#rmd-rat-002) | `remand-core` | `entropy` | `LOWER_RATCHET` | 否 |
-| [`RMD-EVD-001`](/zh-cn/remand/rules/built-in#rmd-evd-001) | `remand-core` | `integrity` | `FIX` | 否 |
-| [`RMD-EVD-002`](/zh-cn/remand/rules/built-in#rmd-evd-002) | `remand-core` | `integrity` | `FIX` | 否 |
-| [`RMD-EVD-003`](/zh-cn/remand/rules/built-in#rmd-evd-003) | `remand-core` | `integrity` | `FIX` | 否 |
-| [`RMD-EVD-004`](/zh-cn/remand/rules/built-in#rmd-evd-004) | `remand-core` | `integrity` | `FIX` | 否 |
-| [`RMD-ENV-001`](/zh-cn/remand/rules/built-in#rmd-env-001) | `remand-adapters` | `integrity` | `ESCALATE_TO_HUMAN` | 否 |
-| [`RMD-WVR-001`](/zh-cn/remand/rules/built-in#rmd-wvr-001) | `remand-guards` | `integrity` | `ESCALATE_TO_HUMAN` | 是 |
-| [`RMD-TST-001`](/zh-cn/remand/rules/built-in#rmd-tst-001) | `remand-guards` | `integrity` | `FIX` | 否 |
-| [`RMD-TST-002`](/zh-cn/remand/rules/built-in#rmd-tst-002) | `remand-guards` | `integrity` | `ESCALATE_TO_HUMAN` | 是 |
-| [`RMD-TST-003`](/zh-cn/remand/rules/built-in#rmd-tst-003) | `remand-guards` | `correctness` | `FIX` | 否 |
-| [`RMD-TST-004`](/zh-cn/remand/rules/built-in#rmd-tst-004) | `remand-guards` | `stability` | `FIX` | 否 |
-| [`RMD-TST-005`](/zh-cn/remand/rules/built-in#rmd-tst-005) | `remand-guards` | `stability` | `FIX` | 否 |
-| [`RMD-INT-001`](/zh-cn/remand/rules/built-in#rmd-int-001) | `remand-guards` | `correctness` | `FIX` | 否 |
-| [`RMD-INT-002`](/zh-cn/remand/rules/built-in#rmd-int-002) | `remand-guards` | `correctness` | `FIX` | 否 |
-| [`RMD-INT-003`](/zh-cn/remand/rules/built-in#rmd-int-003) | `remand-guards` | `correctness` | `FIX` | 否 |
-| [`RMD-CMT-001`](/zh-cn/remand/rules/built-in#rmd-cmt-001) | `remand-guards` | `contract` | `FIX` | 是 |
-| [`RMD-ENT-001`](/zh-cn/remand/rules/built-in#rmd-ent-001) | `remand-guards` | `entropy` | `FIX` | 否 |
-| [`RMD-ENT-002`](/zh-cn/remand/rules/built-in#rmd-ent-002) | `remand-guards` | `entropy` | `FIX` | 否 |
-| [`RMD-TS-001`](/zh-cn/remand/rules/remand-lint#rmd-ts-001) | `remand-lint` | `stability` | `FIX` | 否 |
-| [`RMD-TS-002`](/zh-cn/remand/rules/remand-lint#rmd-ts-002) | `remand-lint` | `stability` | `FIX` | 否 |
-| [`RMD-TS-003`](/zh-cn/remand/rules/remand-lint#rmd-ts-003) | `remand-lint` | `stability` | `FIX` | 否 |
-| [`RMD-TS-004`](/zh-cn/remand/rules/remand-lint#rmd-ts-004) | `remand-lint` | `stability` | `FIX` | 否 |
-| [`RMD-TS-005`](/zh-cn/remand/rules/remand-lint#rmd-ts-005) | `remand-lint` | `correctness` | `FIX` | 否 |
-| [`RMD-TS-006`](/zh-cn/remand/rules/remand-lint#rmd-ts-006) | `remand-lint` | `correctness` | `FIX` | 否 |
-| [`RMD-TS-007`](/zh-cn/remand/rules/remand-lint#rmd-ts-007) | `remand-lint` | `correctness` | `FIX` | 否 |
-| [`RMD-TS-008`](/zh-cn/remand/rules/remand-lint#rmd-ts-008) | `remand-lint` | `stability` | `FIX` | 否 |
-| [`RMD-TS-009`](/zh-cn/remand/rules/remand-lint#rmd-ts-009) | `remand-lint` | `stability` | `FIX` | 否 |
-| [`RMD-TS-010`](/zh-cn/remand/rules/remand-lint#rmd-ts-010) | `remand-lint` | `stability` | `FIX` | 否 |
-| [`RMD-TS-011`](/zh-cn/remand/rules/remand-lint#rmd-ts-011) | `remand-lint` | `correctness` | `FIX` | 否 |
-| [`RMD-TS-012`](/zh-cn/remand/rules/remand-lint#rmd-ts-012) | `remand-lint` | `correctness` | `FIX` | 是 |
-| [`RMD-TS-013`](/zh-cn/remand/rules/remand-lint#rmd-ts-013) | `remand-lint` | `contract` | `FIX` | 是 |
-| [`RMD-TS-014`](/zh-cn/remand/rules/remand-lint#rmd-ts-014) | `remand-lint` | `contract` | `FIX` | 否 |
-| [`RMD-TS-015`](/zh-cn/remand/rules/remand-lint#rmd-ts-015) | `remand-lint` | `contract` | `FIX` | 否 |
+<RuleIndexTable source="remand" locale="zh-cn" />
 
 ## 覆盖关系摘要
 

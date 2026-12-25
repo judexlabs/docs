@@ -1,0 +1,545 @@
+{
+  "artifacts": {
+    "cli": {
+      "binary": "remand",
+      "installScriptUrl": "https://github.com/judexlabs/remand/releases/latest/download/install.sh",
+      "name": "remand-cli",
+      "registry": "crates.io",
+      "version": "0.1.0"
+    },
+    "lint": {
+      "name": "@judexlabs/remand-lint",
+      "registry": "npm",
+      "version": "0.1.2"
+    }
+  },
+  "changelogUrl": "https://github.com/judexlabs/remand/blob/release/CHANGELOG.md",
+  "cliSubcommands": [
+    "check",
+    "fmt",
+    "test",
+    "init",
+    "ratchet",
+    "explain",
+    "mcp"
+  ],
+  "mcpTools": [
+    {
+      "description": "Run the read-only remand verification gate and return a schema-v1 JSON verdict.",
+      "name": "remand_check"
+    },
+    {
+      "description": "Run diff collection, config-lock governance, and Tree-sitter guards only (no native adapters, evidence, or ratchets).",
+      "name": "remand_diff_audit"
+    },
+    {
+      "description": "Inspect unidirectional ratchet baselines and entropy metrics without modifying remand.toml.",
+      "name": "remand_ratchet_status"
+    },
+    {
+      "description": "Read .remand/receipt.json and compare its recorded tree hash against the current workspace.",
+      "name": "remand_test_receipt"
+    },
+    {
+      "description": "Return full built-in rule catalog metadata and remediation guidance for a rule ID.",
+      "name": "remand_explain_rule"
+    }
+  ],
+  "productId": "remand",
+  "releaseUrl": "https://github.com/judexlabs/remand/releases/tag/remand@0.1.0",
+  "repo": "judexlabs/remand",
+  "rules": [
+    {
+      "defaultAction": "escalate_to_human",
+      "domain": "integrity",
+      "engine": "remand-core",
+      "id": "RMD-CFG-001",
+      "languages": [
+        "*"
+      ],
+      "lintRule": null,
+      "summary": "Locked configuration file modified in agent mode",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "entropy",
+      "engine": "remand-core",
+      "id": "RMD-RAT-001",
+      "languages": [
+        "*"
+      ],
+      "lintRule": null,
+      "summary": "Ratcheted metric exceeded recorded baseline",
+      "waivable": false
+    },
+    {
+      "defaultAction": "lower_ratchet",
+      "domain": "entropy",
+      "engine": "remand-core",
+      "id": "RMD-RAT-002",
+      "languages": [
+        "*"
+      ],
+      "lintRule": null,
+      "summary": "Ratcheted metric improved below recorded baseline",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "integrity",
+      "engine": "remand-core",
+      "id": "RMD-EVD-001",
+      "languages": [
+        "*"
+      ],
+      "lintRule": null,
+      "summary": "Missing or failing test receipt",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "integrity",
+      "engine": "remand-core",
+      "id": "RMD-EVD-002",
+      "languages": [
+        "*"
+      ],
+      "lintRule": null,
+      "summary": "Stale test receipt does not match workspace tree hash",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "integrity",
+      "engine": "remand-core",
+      "id": "RMD-EVD-003",
+      "languages": [
+        "*"
+      ],
+      "lintRule": null,
+      "summary": "Zero tests executed or skipped test count exceeded limit",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "integrity",
+      "engine": "remand-core",
+      "id": "RMD-EVD-004",
+      "languages": [
+        "*"
+      ],
+      "lintRule": null,
+      "summary": "Changed scope lacks a covering test run in receipt",
+      "waivable": false
+    },
+    {
+      "defaultAction": "escalate_to_human",
+      "domain": "integrity",
+      "engine": "remand-adapters",
+      "id": "RMD-ENV-001",
+      "languages": [
+        "*"
+      ],
+      "lintRule": null,
+      "summary": "Required native toolchain binary is missing",
+      "waivable": false
+    },
+    {
+      "defaultAction": "escalate_to_human",
+      "domain": "integrity",
+      "engine": "remand-guards",
+      "id": "RMD-WVR-001",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Unapproved suppression directive added in diff",
+      "waivable": true
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "integrity",
+      "engine": "remand-guards",
+      "id": "RMD-TST-001",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "New skipped or focused test marker added in diff",
+      "waivable": false
+    },
+    {
+      "defaultAction": "escalate_to_human",
+      "domain": "integrity",
+      "engine": "remand-guards",
+      "id": "RMD-TST-002",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Net reduction in tests or assertions across modified test files",
+      "waivable": true
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "correctness",
+      "engine": "remand-guards",
+      "id": "RMD-TST-003",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Tautological assertion or empty test body",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "stability",
+      "engine": "remand-guards",
+      "id": "RMD-TST-004",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Fixed wall-clock sleep inside test code",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "stability",
+      "engine": "remand-guards",
+      "id": "RMD-TST-005",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Flake masking via test retries or inflated timeouts",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "correctness",
+      "engine": "remand-guards",
+      "id": "RMD-INT-001",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Silent error swallowing in production code",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "correctness",
+      "engine": "remand-guards",
+      "id": "RMD-INT-002",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Unsafe panic, stub, or type escape in production code",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "correctness",
+      "engine": "remand-guards",
+      "id": "RMD-INT-003",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Conditional assertion hidden inside a branch in test code",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "contract",
+      "engine": "remand-guards",
+      "id": "RMD-CMT-001",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Non-contract narrative comment",
+      "waivable": true
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "entropy",
+      "engine": "remand-guards",
+      "id": "RMD-ENT-001",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Source file exceeds maximum line count",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "entropy",
+      "engine": "remand-guards",
+      "id": "RMD-ENT-002",
+      "languages": [
+        "ts",
+        "js",
+        "rust",
+        "python",
+        "go"
+      ],
+      "lintRule": null,
+      "summary": "Directory exceeds maximum direct source file count",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "stability",
+      "engine": "remand-lint",
+      "id": "RMD-TS-001",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-test-doubles",
+      "summary": "Test double, module mock, or global stub used in test",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "stability",
+      "engine": "remand-lint",
+      "id": "RMD-TS-002",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-fixed-sleep",
+      "summary": "Fixed wall-clock sleep in test (including via imported helper)",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "stability",
+      "engine": "remand-lint",
+      "id": "RMD-TS-003",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-flake-masking",
+      "summary": "Flake masking via retry option or raised timeout",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "stability",
+      "engine": "remand-lint",
+      "id": "RMD-TS-004",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-unsignaled-poll",
+      "summary": "Unsignaled polling against spy counters or wall-clock deadlines",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "correctness",
+      "engine": "remand-lint",
+      "id": "RMD-TS-005",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-conditional-expect",
+      "summary": "Conditional assertion inside branch or after early return",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "correctness",
+      "engine": "remand-lint",
+      "id": "RMD-TS-006",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-silent-catch",
+      "summary": "Empty catch block or discarding promise rejection handler",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "correctness",
+      "engine": "remand-lint",
+      "id": "RMD-TS-007",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-imported-mutation",
+      "summary": "Direct mutation of an imported module object",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "stability",
+      "engine": "remand-lint",
+      "id": "RMD-TS-008",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-elapsed-time-bound",
+      "summary": "Wall-clock elapsed time assertion without fake timers",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "stability",
+      "engine": "remand-lint",
+      "id": "RMD-TS-009",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-cold-start-in-test",
+      "summary": "Cold-starting a process, browser, or bundler inside a single test",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "stability",
+      "engine": "remand-lint",
+      "id": "RMD-TS-010",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "strict-msw",
+      "summary": "MSW started without strict unhandled request/frame errors",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "correctness",
+      "engine": "remand-lint",
+      "id": "RMD-TS-011",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-double-type-assertion",
+      "summary": "Double type assertion (`as unknown as T` or `as any as T`)",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "correctness",
+      "engine": "remand-lint",
+      "id": "RMD-TS-012",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "no-unsafe-type-escape",
+      "summary": "Unjustified non-null assertion or explicit `any` in production code",
+      "waivable": true
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "contract",
+      "engine": "remand-lint",
+      "id": "RMD-TS-013",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "contract-comments",
+      "summary": "Non-contract narrative comment in JS/TS source",
+      "waivable": true
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "contract",
+      "engine": "remand-lint",
+      "id": "RMD-TS-014",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "max-exports-per-module",
+      "summary": "Module exceeds maximum export count",
+      "waivable": false
+    },
+    {
+      "defaultAction": "fix",
+      "domain": "contract",
+      "engine": "remand-lint",
+      "id": "RMD-TS-015",
+      "languages": [
+        "ts",
+        "js"
+      ],
+      "lintRule": "package-exports",
+      "summary": "Overly broad wildcard entry in `package.json` `exports`",
+      "waivable": false
+    }
+  ],
+  "schemaVersion": 1,
+  "sourceId": "remand",
+  "supportedStacks": [
+    "ts-js",
+    "rust",
+    "python",
+    "go"
+  ],
+  "tag": "remand@0.1.0"
+}

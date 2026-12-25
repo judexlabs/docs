@@ -1,3 +1,4 @@
+import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '../data/upstream';
 import type { Locale } from '../i18n/locales';
 import { DOCS_CONFIG } from './docs';
 
@@ -48,7 +49,10 @@ export const PRODUCTS: readonly ProductDefinition[] = [
       },
       {
         slug: 'remand/rules',
-        label: { en: '35 Rules', 'zh-cn': '35 条规则' },
+        label: {
+          en: `${UPSTREAM_REMAND.rules.length} Rules`,
+          'zh-cn': `${UPSTREAM_REMAND.rules.length} 条规则`,
+        },
       },
       {
         slug: 'remand/configuration',
@@ -91,7 +95,10 @@ export const PRODUCTS: readonly ProductDefinition[] = [
       },
       {
         slug: 'inquest/rules',
-        label: { en: '14 Rules', 'zh-cn': '14 条规则' },
+        label: {
+          en: `${UPSTREAM_INQUEST_MCP.rules.length} Rules`,
+          'zh-cn': `${UPSTREAM_INQUEST_MCP.rules.length} 条规则`,
+        },
       },
       {
         slug: 'inquest/mcp',

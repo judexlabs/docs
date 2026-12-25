@@ -1,0 +1,25 @@
+---
+import { resolveUpstreamCount } from '../../lib/upstream-markdown';
+
+interface Props {
+  source: 'inquest-mcp' | 'remand';
+  metric:
+    | 'rules'
+    | 'seoGeoChecks'
+    | 'mcpTools'
+    | 'errorCodes'
+    | 'remandBuiltInRules'
+    | 'remandLintRules';
+}
+
+const { source, metric } = Astro.props;
+const count = resolveUpstreamCount(source, metric);
+---
+
+<span class="judex-upstream-value">{count}</span>
+
+<style>
+  .judex-upstream-value {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

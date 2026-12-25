@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+import { DOCS_CONFIG } from '../config/docs';
 import { getProductById, getProductForSlug, PRODUCTS } from '../config/products';
 import { getHubData } from './hub';
 import { getAlternateUrls, getCanonicalUrl, getHtmlLang, toLocalePath } from './locales';
@@ -65,17 +66,17 @@ describe('locales', () => {
 });
 
 describe('product-isolated sidebar', () => {
-  it('defines 4 remand groups (12 slugs) and 5 inquest groups (18 slugs) totaling 30 unique slugs', () => {
+  it('defines 4 remand groups (12 slugs) and 5 inquest groups (21 slugs) totaling 33 unique slugs', () => {
     expect(PRODUCT_SIDEBARS.remand).toHaveLength(4);
     expect(getSidebarGroups('remand')).toBe(PRODUCT_SIDEBARS.remand);
     expect(PRODUCT_SIDEBARS.inquest).toHaveLength(5);
     expect(getSidebarGroups('inquest')).toBe(PRODUCT_SIDEBARS.inquest);
-    expect(ALL_DOC_SLUGS).toHaveLength(30);
-    expect(new Set(ALL_DOC_SLUGS).size).toBe(30);
+    expect(ALL_DOC_SLUGS).toHaveLength(33);
+    expect(new Set(ALL_DOC_SLUGS).size).toBe(33);
     expect(ALL_DOC_SLUGS[0]).toBe('remand');
     expect(ALL_DOC_SLUGS[11]).toBe('remand/ci-and-troubleshooting');
     expect(ALL_DOC_SLUGS[12]).toBe('inquest');
-    expect(ALL_DOC_SLUGS[29]).toBe('inquest/security-and-permissions');
+    expect(ALL_DOC_SLUGS[32]).toBe('inquest/security-and-permissions');
   });
 
   it('keeps pagination strictly scoped within each product', () => {
@@ -155,7 +156,10 @@ describe('ui copy and hub data', () => {
     expect(zhHub.productCards.map((card) => card.title)).toEqual(['Remand', 'Inquest']);
 
     for (const card of zhHub.productCards) {
-      expect(card.version).toBe('0.1.0');
+      expect(card.version).toBe(
+        card.id === 'remand' ? DOCS_CONFIG.remandVersion : DOCS_CONFIG.version,
+      );
+
       expect(card.quickLinks).toHaveLength(4);
       expect(card.cta.href).toBe(`/zh-cn/${card.id}`);
 

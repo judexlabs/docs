@@ -5,6 +5,7 @@ description: Toggle Element Probe with Alt+Shift+P to inspect box geometry, spac
 
 import Aside from '../../../../../components/mdx/Aside.astro';
 import Steps from '../../../../../components/mdx/Steps.astro';
+import UpstreamCount from '../../../../../components/mdx/UpstreamCount.astro';
 
 **Element Probe** is Inquest's interactive live inspector. Activate it with **`Alt+Shift+P`** (or click **Probe** in the Popup or Floating Toolbar) to inspect any rendered element without opening DevTools panels.
 
@@ -55,5 +56,5 @@ You can remap `Alt+Shift+P` anytime in Chrome's extension shortcut settings at `
 
 ## Related Guides
 
-- [Audit](/inquest/workflows/audit) — Run all 14 deterministic rules across the entire page.
+- [Audit](/inquest/workflows/audit) — Run all <UpstreamCount source="inquest-mcp" metric="rules" /> deterministic rules across the entire page.
 - [Rule Reference](/inquest/rules) — Check which rules run in `inquest-and-probe` vs. `inquest-only` scope.

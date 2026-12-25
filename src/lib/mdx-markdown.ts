@@ -1,3 +1,9 @@
+import {
+  renderRuleIndexMarkdown,
+  resolveProductVersion,
+  resolveUpstreamCount,
+} from './upstream-markdown';
+
 interface FencedBlock {
   openingIndent: string;
   lines: string[];
@@ -334,20 +340,112 @@ function formatAside(attrs: string, inner: string) {
   ].join('\n');
 }
 
+function parseProduct(raw: string) {
+  if (raw === 'inquest' || raw === 'remand') {
+    return raw;
+  }
+
+  throw new Error(`Invalid ProductVersion product="${raw}".`);
+}
+
+function parseArtifact(raw: string) {
+  if (raw === '') {
+    return undefined;
+  }
+
+  if (
+    raw === 'extension' ||
+    raw === 'liveChrome' ||
+    raw === 'mcp' ||
+    raw === 'protocol' ||
+    raw === 'cli' ||
+    raw === 'lint'
+  ) {
+    return raw;
+  }
+
+  throw new Error(`Invalid ProductVersion artifact="${raw}".`);
+}
+
+function parseUpstreamSource(raw: string) {
+  if (raw === 'inquest-mcp' || raw === 'remand') {
+    return raw;
+  }
+
+  throw new Error(`Invalid upstream source="${raw}".`);
+}
+
+function parseUpstreamMetric(raw: string) {
+  if (
+    raw === 'rules' ||
+    raw === 'seoGeoChecks' ||
+    raw === 'mcpTools' ||
+    raw === 'errorCodes' ||
+    raw === 'remandBuiltInRules' ||
+    raw === 'remandLintRules'
+  ) {
+    return raw;
+  }
+
+  throw new Error(`Invalid UpstreamCount metric="${raw}".`);
+}
+
+function parseLocale(raw: string) {
+  if (raw === '' || raw === 'en') {
+    return 'en';
+  }
+
+  if (raw === 'zh-cn') {
+    return 'zh-cn';
+  }
+
+  throw new Error(`Invalid RuleIndexTable locale="${raw}".`);
+}
+
+function expandInlineOrPairedTag(
+  input: string,
+  tagName: string,
+  render: (attrs: string) => string,
+) {
+  const pattern = new RegExp(`<${tagName}\\b([^>]*?)\\s*(?:\\/>|>\\s*<\\/${tagName}>)`, 'g');
+
+  return input.replace(pattern, (_m, attrs: string) => render(attrs));
+}
+
 export function normalizeMdxToMarkdown(rawBody: string) {
   const { text: fencedText, blocks } = extractFencedBlocks(rawBody.replaceAll('\r\n', '\n'));
   const withoutImports = stripTopLevelImports(fencedText);
 
-  const withBadges = withoutImports.replace(
-    /<Badge\b([^>]*?)\s*(?:\/>|><\/Badge>)/g,
-    (_m, attrs: string) => {
-      const label = extractAttr(attrs, 'text');
+  const withBadges = expandInlineOrPairedTag(withoutImports, 'Badge', (attrs) => {
+    const label = extractAttr(attrs, 'text');
 
-      return label === '' ? '' : `\`${label}\``;
-    },
+    return label === '' ? '' : `\`${label}\``;
+  });
+
+  const withVersions = expandInlineOrPairedTag(withBadges, 'ProductVersion', (attrs) =>
+    resolveProductVersion(
+      parseProduct(extractAttr(attrs, 'product')),
+      parseArtifact(extractAttr(attrs, 'artifact')),
+    ),
   );
 
-  const withAsides = withBadges.replace(
+  const withCounts = expandInlineOrPairedTag(withVersions, 'UpstreamCount', (attrs) =>
+    String(
+      resolveUpstreamCount(
+        parseUpstreamSource(extractAttr(attrs, 'source')),
+        parseUpstreamMetric(extractAttr(attrs, 'metric')),
+      ),
+    ),
+  );
+
+  const withRuleTables = expandInlineOrPairedTag(withCounts, 'RuleIndexTable', (attrs) =>
+    renderRuleIndexMarkdown(
+      parseUpstreamSource(extractAttr(attrs, 'source')),
+      parseLocale(extractAttr(attrs, 'locale')),
+    ),
+  );
+
+  const withAsides = withRuleTables.replace(
     /[ \t]*<Aside\b([^>]*)>([\s\S]*?)<\/Aside>[ \t]*/g,
     (_m, attrs: string, inner: string) => formatAside(attrs, inner),
   );

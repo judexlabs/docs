@@ -1,25 +1,29 @@
 ---
 title: Installation
-description: Install Inquest 0.1.0 from the Chrome Web Store, review browser compatibility, supported MV3 platforms, and runtime language switching.
+description: Install Inquest from the Chrome Web Store, compare the live store build with the latest submitted release, and configure runtime language switching.
 ---
 
 import Aside from '../../../../components/mdx/Aside.astro';
 import Badge from '../../../../components/mdx/Badge.astro';
+import ProductVersion from '../../../../components/mdx/ProductVersion.astro';
 
-<Badge text="0.1.0 · Live on Chrome Web Store" variant="tip" />
+<Badge text="Live on Chrome Web Store" variant="tip" />
 
-Inquest `0.1.0` for **Google Chrome (Manifest V3)** is live on the Chrome Web Store.
+Inquest for **Google Chrome (Manifest V3)** is live on the Chrome Web Store.
+
+- **Live installable version on Chrome Web Store:** <ProductVersion product="inquest" artifact="liveChrome" />
+- **Latest submitted release:** <ProductVersion product="inquest" artifact="extension" /> (matches `@judexlabs/inquest-mcp` <ProductVersion product="inquest" artifact="mcp" />)
 
 [Install Inquest from Chrome Web Store](https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid)
 
 ## Extension Store
 
-| Browser | Marketplace | Status | Notes |
-| --- | --- | --- | --- |
-| Google Chrome | Chrome Web Store | `0.1.0` · [Install from Chrome Web Store](https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid) | Manifest V3 extension and optional local MCP Bridge |
+| Browser | Marketplace | Live Version | Latest Submitted | Notes |
+| --- | --- | --- | --- | --- |
+| Google Chrome | Chrome Web Store | <ProductVersion product="inquest" artifact="liveChrome" /> · [Install from Chrome Web Store](https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid) | <ProductVersion product="inquest" artifact="extension" /> | Manifest V3 extension and optional local MCP Bridge |
 
-<Aside type="note" title="Official distribution">
-  Inquest is distributed and updated automatically through the Chrome Web Store. Visit [judexlabs.com](https://judexlabs.com) for product updates and release information.
+<Aside type="note" title="Store update rollout">
+  Inquest is distributed and updated automatically through the Chrome Web Store. While a newer submitted release goes through Chrome Web Store review, the live listing continues serving the previously approved build. Visit [judexlabs.com](https://judexlabs.com) for release announcements.
 </Aside>
 
 ## Browser Compatibility
@@ -34,7 +38,7 @@ Chrome blocks extension script injection on internal surfaces such as `chrome://
 
 ### Optional Local Agent Bridge
 
-The optional local loopback MCP Bridge (`127.0.0.1`) connects directly to **Google Chrome**. See the open-source [inquest-mcp repository](https://github.com/judexlabs/inquest-mcp) for the companion protocol and MCP server.
+The optional local loopback MCP Bridge (`127.0.0.1`) connects directly to **Google Chrome**. See the open-source [inquest-mcp repository](https://github.com/judexlabs/inquest-mcp) for the companion protocol and MCP server (<ProductVersion product="inquest" artifact="mcp" />).
 
 ## Language & Appearance Settings
 
@@ -44,7 +48,7 @@ Inquest ships with runtime localization for **English** and **Simplified Chinese
 2. Choose **English** or **Simplified Chinese** under Language.
 3. Choose your preferred appearance theme and floating toolbar visibility rules.
 
-All settings persist locally using browser `storage` and never sync to Judex Labs servers.
+All preferences persist locally using browser `storage` and never sync to Judex Labs servers.
 
 ## Verify Your Install
 

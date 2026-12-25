@@ -1,0 +1,66 @@
+---
+import { getRuleIndexHeaders, renderRuleIndexRows } from '../../lib/upstream-markdown';
+import Badge from './Badge.astro';
+
+interface Props {
+  source: 'inquest-mcp' | 'remand';
+  locale?: 'en' | 'zh-cn';
+}
+
+const { source, locale = 'en' } = Astro.props;
+const headers = getRuleIndexHeaders(source, locale);
+const rows = renderRuleIndexRows(source, locale);
+
+function getBadgeVariant(label: string) {
+  if (label === 'Veto' || label === 'ESCALATE_TO_HUMAN') {
+    return 'danger';
+  }
+
+  if (label === 'Warn' || label === 'FIX') {
+    return 'caution';
+  }
+
+  if (label === 'LOWER_RATCHET') {
+    return 'note';
+  }
+
+  return 'default';
+}
+---
+
+<table>
+  <thead>
+    <tr>
+      {headers.map((header) => <th>{header}</th>)}
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          <td>
+            {row.href ? (
+              <a href={row.href}>
+                <code>{row.id}</code>
+              </a>
+            ) : (
+              <code>{row.id}</code>
+            )}
+          </td>
+          <td>
+            <code>{row.groupOrDomain}</code>
+          </td>
+          <td>
+            <code>{row.meta}</code>
+          </td>
+          <td>
+            <Badge text={row.badgeOrAction} variant={getBadgeVariant(row.badgeOrAction)} />
+          </td>
+          <td>
+            <code>{row.scopeOrLanguages}</code>
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

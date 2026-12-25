@@ -4,11 +4,13 @@ description: 通过预编译 macOS/Linux 安装脚本、Windows 归档包、crat
 ---
 
 import Aside from '../../../../components/mdx/Aside.astro';
+import ProductVersion from '../../../../components/mdx/ProductVersion.astro';
+import UpstreamCount from '../../../../components/mdx/UpstreamCount.astro';
 
-Remand 在 `0.1.0` 提供两个独立版本化的 MIT 许可产物：
+Remand 提供两个独立版本化的 MIT 许可产物：
 
-- **`remand`**（crates.io 包名为 `remand-cli`）—— 包含核心治理、BLAKE3 凭证、熵棘轮、Tree-sitter 守卫、原生适配器与只读 `remand mcp` 服务的 Rust CLI 二进制。
-- **`@judexlabs/remand-lint`**（npm 包）—— 面向 Vite+/Oxlint 与 ESLint v9+ 的可选深度 JS/TS 规则插件（15 条规则）。
+- **`remand`**（crates.io 包名为 `remand-cli`，当前版本 <ProductVersion product="remand" artifact="cli" />）—— 包含核心治理、BLAKE3 凭证、熵棘轮、Tree-sitter 守卫、原生适配器与只读 `remand mcp` 服务的 Rust CLI 二进制。
+- **`@judexlabs/remand-lint`**（npm 包，当前版本 <ProductVersion product="remand" artifact="lint" />）—— 面向 Vite+/Oxlint 与 ESLint v9+ 的可选深度 JS/TS 规则插件（<UpstreamCount source="remand" metric="remandLintRules" /> 条规则）。
 
 ## 预编译二进制（macOS 与 Linux）
 
@@ -22,7 +24,7 @@ curl -fsSL https://github.com/judexlabs/remand/releases/latest/download/install.
 
 | 环境变量 | 用途 |
 | --- | --- |
-| `REMAND_VERSION` | 安装指定版本（例如 `0.1.0`）而非 `latest`。 |
+| `REMAND_VERSION` | 安装指定版本（例如 <ProductVersion product="remand" artifact="cli" />）而非 `latest`。 |
 | `REMAND_INSTALL_DIR` | 覆盖 `remand` 二进制的安装目录。 |
 
 预编译归档包覆盖五个目标平台：
