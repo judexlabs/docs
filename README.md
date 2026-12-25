@@ -1,3 +1,10 @@
+> [!IMPORTANT]
+> **Migrated to [`judexlabs/website`](https://github.com/judexlabs/website)**
+>
+> Judex Labs documentation now lives at **[judexlabs.com/docs](https://judexlabs.com/docs)** (Simplified Chinese: **[judexlabs.com/zh-cn/docs](https://judexlabs.com/zh-cn/docs)**) and is maintained in **[github.com/judexlabs/website](https://github.com/judexlabs/website)**.
+>
+> This repository is being archived read-only after migration.
+
 # Judex Labs Docs
 
 Official public documentation for Judex Labs products, hosted at [docs.judexlabs.com](https://docs.judexlabs.com).
